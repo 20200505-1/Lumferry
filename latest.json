@@ -1,39 +1,36 @@
 {
-  "version": "0.1.5",
-  "version_code": 1005,
+  "version": "0.1.6",
+  "version_code": 1006,
   "released": "2026-12-24",
   "notes": [
-    "扫描状态气泡的「重新开启 / 重新扫描」按钮改为相对气泡垂直居中，上下留白一致；左侧文字按内容自动换行并撑开气泡，不再挤压按钮。",
-    "项目官网与仓库地址统一为 Lumferry（github.com/20200505-1/Lumferry），关于页、检查更新与下载链接同步更新，旧地址自动跳转。",
-    "扫描状态气泡中的「重新开启 / 重新扫描」操作按钮加大至 30px 高、11.5px 字号，更醒目易点；扫描图标垂直居中，上下留白一致。",
-    "雷达扫描同心圆与「本机」、附近设备圆球精准同心；窗口或侧栏尺寸变化后自动重算布局，始终保持居中。",
-    "本机与附近直传设备（LocalSend / 华为分享）的圆球、光晕与选中光环跟随主题色切换；旧款 SMB 设备保留琥珀色以便区分。",
-    "提供 0.1.4 → 0.1.5 与 0.1.3 → 0.1.5 增量补丁，升级仅覆盖原主程序并自动重启，配置、保存位置与已收文件保持不变。",
+    "扫描状态提示重新设计为居中停靠的液态玻璃浮岛，位于雷达下方留白区，与雷达中轴对称，不再压在左上角遮挡外圈；新增主题色描边、顶部流光高光、渐变图标与上浮入场动效。",
+    "精简扫描提示文案，动作按钮放大至 34px 并统一圆角、图标与排版；窄窗口自动适配宽度，不遮挡本机名称与底部图例。",
+    "提供 0.1.5 → 0.1.6 与 0.1.4 → 0.1.6 增量补丁，升级仅覆盖原主程序并自动重启，配置、保存位置与已收文件保持不变。",
     "更新日志不含任何设备名、IP、文件路径或运行环境隐私信息。"
   ],
   "full": {
-    "file": "Lumferry-0.1.5.exe",
-    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.5/Lumferry-0.1.5.exe",
+    "file": "Lumferry-0.1.6.exe",
+    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.6/Lumferry-0.1.6.exe",
     "size": 16338432,
-    "sha256": "1dfe57da1f6b5ea20859ed2073011e1d88f409222feac173b86c33ff13e5dd64"
+    "sha256": "22cd354ff81e76e1cd9d37534aced451ee506d9d8dcf5cba0c7ca3dada5df923"
   },
   "patches": [
     {
-      "from": "0.1.4",
-      "file": "Lumferry-0.1.4-to-0.1.5.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.5/Lumferry-0.1.4-to-0.1.5.patch",
-      "size": 2315993,
-      "sha256": "71706bcd67c84956f3aefa0bfa267146325c488d1d51dd35443bd12ce705c5bd",
-      "targetSha256": "1dfe57da1f6b5ea20859ed2073011e1d88f409222feac173b86c33ff13e5dd64",
+      "from": "0.1.5",
+      "file": "Lumferry-0.1.5-to-0.1.6.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.6/Lumferry-0.1.5-to-0.1.6.patch",
+      "size": 2838573,
+      "sha256": "aad710759d3aa30e0ecbf62fc208f5da1e92e21b9f44a54dac36bd396ffa829b",
+      "targetSha256": "22cd354ff81e76e1cd9d37534aced451ee506d9d8dcf5cba0c7ca3dada5df923",
       "targetSize": 16338432
     },
     {
-      "from": "0.1.3",
-      "file": "Lumferry-0.1.3-to-0.1.5.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.5/Lumferry-0.1.3-to-0.1.5.patch",
-      "size": 2390959,
-      "sha256": "7256754508558633b1894cfb15ad75166843720e00aead1a4474a5e5ae3c186d",
-      "targetSha256": "1dfe57da1f6b5ea20859ed2073011e1d88f409222feac173b86c33ff13e5dd64",
+      "from": "0.1.4",
+      "file": "Lumferry-0.1.4-to-0.1.6.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.6/Lumferry-0.1.4-to-0.1.6.patch",
+      "size": 2844531,
+      "sha256": "d9dd2dc3715f1d8a57f984e673d332cf7956331daeb32ef288c60cee0444ea89",
+      "targetSha256": "22cd354ff81e76e1cd9d37534aced451ee506d9d8dcf5cba0c7ca3dada5df923",
       "targetSize": 16338432
     }
   ]

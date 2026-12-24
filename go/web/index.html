@@ -240,36 +240,39 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .self-label b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.1em}
 .self-label span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 
-/* 扫描状态对话气泡：停靠在雷达上方的留白区，不再压住外圈与底部图例 */
-.radar-empty{position:absolute;left:2px;top:2px;width:min(356px,calc(100% - 318px));z-index:5;display:flex;align-items:center;gap:10px;
-  padding:8px 11px 8px 10px;border-radius:16px;text-align:left;background:rgba(255,255,255,.9);
-  box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96);
-  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
-  pointer-events:none;opacity:1;visibility:visible;transform:none;transform-origin:left top;
+/* 扫描状态浮岛：居中停靠在雷达下方留白，与雷达同心轴对称，不压住本机标签与底部图例 */
+.radar-empty{position:absolute;left:50%;bottom:48px;width:min(540px,calc(100% - 36px));z-index:5;display:flex;align-items:center;gap:13px;
+  padding:12px 12px 12px 14px;border-radius:22px;text-align:left;
+  background:
+    radial-gradient(130% 200% at 0% 0%,rgba(var(--acc-rgb),.14),transparent 48%),
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(245,248,255,.88));
+  box-shadow:0 26px 52px -26px rgba(24,66,150,.5),0 8px 20px -12px rgba(24,66,150,.24),0 0 0 1px rgba(var(--acc-rgb),.17),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  pointer-events:none;opacity:1;visibility:visible;transform:translateX(-50%);transform-origin:center bottom;
   transition:opacity .32s ease,transform .42s var(--lb-spring),visibility .32s;}
-.radar-empty::before{content:"";position:absolute;right:42px;bottom:-5px;width:10px;height:10px;transform:rotate(45deg);border-radius:2px;
-  background:rgba(255,255,255,.92);box-shadow:3px 3px 0 rgba(104,146,214,.16);z-index:0;pointer-events:none;}
+.radar-empty::after{content:"";position:absolute;left:26px;right:26px;top:0;height:1px;pointer-events:none;opacity:.8;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 18%,rgba(var(--acc-rgb),.5) 50%,rgba(255,255,255,.95) 82%,transparent);}
 .radar-empty>*{position:relative;z-index:1}
-.radar-empty.off{opacity:0;visibility:hidden;transform:translateY(-8px) scale(.94);pointer-events:none}
-.radar-empty:not(.off){animation:reBubbleIn .5s var(--lb-spring) both,reGlow 3.2s ease-in-out .45s infinite}
-@keyframes reBubbleIn{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes reGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96)}
-  50%{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.46),0 14px 32px -12px rgba(var(--acc-deep-rgb),.44),0 0 0 4px rgba(var(--acc-rgb),.08),inset 0 1px 0 rgba(255,255,255,.98)}}
-.re-empty-ic{width:38px;height:38px;flex:none;align-self:center;border-radius:13px;display:grid;place-items:center;color:var(--acc-deep);
-  background:linear-gradient(150deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-2-rgb),.08));
-  box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),inset 0 1px 0 rgba(255,255,255,.8);position:relative;}
-.re-empty-ic svg{width:19px;height:19px;display:block}
-.re-empty-ic.scanning::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:1.5px solid rgba(var(--acc-rgb),.5);animation:reIconPulse 1.8s ease-out infinite;pointer-events:none}
+.radar-empty.off{opacity:0;visibility:hidden;transform:translateX(-50%) translateY(10px) scale(.94);pointer-events:none}
+.radar-empty:not(.off){animation:reBubbleIn .52s var(--lb-spring) both,reGlow 3.2s ease-in-out .5s infinite}
+@keyframes reBubbleIn{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.9)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes reGlow{0%,100%{box-shadow:0 26px 52px -26px rgba(24,66,150,.5),0 8px 20px -12px rgba(24,66,150,.24),0 0 0 1px rgba(var(--acc-rgb),.17),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.6)}
+  50%{box-shadow:0 30px 58px -24px rgba(24,66,150,.54),0 10px 24px -12px rgba(var(--acc-deep-rgb),.3),0 0 0 1px rgba(var(--acc-rgb),.34),0 0 0 5px rgba(var(--acc-rgb),.06),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.6)}}
+.re-empty-ic{width:42px;height:42px;flex:none;align-self:center;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(150deg,var(--acc-hi),var(--acc));
+  box-shadow:0 10px 20px -9px rgba(var(--acc-deep-rgb),.6),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(20,20,80,.18);position:relative;}
+.re-empty-ic svg{width:20px;height:20px;display:block}
+.re-empty-ic.scanning::after{content:"";position:absolute;inset:-4px;border-radius:18px;border:1.5px solid rgba(var(--acc-rgb),.5);animation:reIconPulse 1.8s ease-out infinite;pointer-events:none}
 .re-empty-ic.scanning svg{animation:spin 2.4s linear infinite}
-.re-empty-ic.error{color:#b45309;background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.06));box-shadow:inset 0 0 0 1px rgba(217,119,6,.32),inset 0 1px 0 rgba(255,255,255,.8)}
+.re-empty-ic.error{color:#fff;background:linear-gradient(150deg,#fbbf24,#d97706);box-shadow:0 10px 20px -9px rgba(180,83,9,.5),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(60,20,0,.18)}
 @keyframes reIconPulse{0%{transform:scale(.86);opacity:.8}100%{transform:scale(1.18);opacity:0}}
 .re-empty-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.re-empty-title{min-width:0;font-size:12px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.3;overflow-wrap:anywhere}
-.re-empty-sub{margin-top:2px;font-size:10.5px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
-.re-empty-btn{flex:none;align-self:center;height:30px;padding:0 13px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;pointer-events:auto;
-  background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 6px 14px -6px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.4);
+.re-empty-title{min-width:0;font-size:13px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.35;overflow-wrap:anywhere}
+.re-empty-sub{margin-top:3px;font-size:11.5px;color:rgba(61,79,115,.74);line-height:1.45;overflow-wrap:anywhere;text-wrap:pretty}
+.re-empty-btn{flex:none;align-self:center;height:34px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:750;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;pointer-events:auto;
+  background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 10px 20px -9px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.45);
   transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,filter .22s;}
-.re-empty-btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 8px 16px -7px rgba(var(--acc-deep-rgb),.68),inset 0 1px 0 rgba(255,255,255,.45)}
+.re-empty-btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 12px 24px -9px rgba(var(--acc-deep-rgb),.68),inset 0 1px 0 rgba(255,255,255,.5)}
 .re-empty-btn:active{transform:scale(.96)}
 .re-empty-btn[hidden]{display:none}
 .radar-legend{position:absolute;left:2px;bottom:2px;display:flex;flex-wrap:wrap;gap:3px 14px;max-width:calc(100% - 178px);font-size:11px;color:var(--dim);z-index:3;pointer-events:none}
@@ -689,8 +692,7 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
 .self-avatar::before{border-color:rgba(var(--acc-rgb),.46)}
 .self-label{text-shadow:0 1px 0 rgba(255,255,255,.95)}
 .self-label b{color:#07182f}
-.radar-empty{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96)}
-.radar-empty::before{background:rgba(255,255,255,.94);box-shadow:3px 3px 0 rgba(104,146,214,.16)}
+/* 扫描提示浮岛样式统一在基础样式中定义，并跟随 --acc 主题色 */
 .re-empty-title{color:#0a1e40}
 .radar-hint.strong{color:#0757d6}
 
@@ -1281,9 +1283,8 @@ body{overflow:hidden}
 #viewLan{min-height:100%}
 #viewLan .radar-card{min-height:0;padding:22px 26px 18px}
 #viewLan .radar-stage{min-height:360px;margin-top:0}
-#viewLan .radar-empty{left:2px;top:2px;bottom:auto;padding:8px 11px 8px 10px}
 @media (max-width:860px){
-  .radar-empty{width:min(356px,calc(100% - 12px))}
+  .radar-empty{width:calc(100% - 24px);gap:10px;padding:10px 10px 10px 12px}
 }
 #viewLan .radar-legend{bottom:0;gap:2px 12px;font-size:10.5px;max-width:calc(100% - 168px)}
 #viewLan .radar-hint{bottom:0}
@@ -1310,6 +1311,7 @@ body{overflow:hidden}
 @media (max-width:1120px){
   #viewLan .radar-card{min-height:540px}
   #viewLan .radar-stage{min-height:420px}
+  #viewLan .radar-empty{bottom:42px}
 }
 </style>
 <style id="motionAndAbout">
@@ -1546,7 +1548,7 @@ html{scroll-behavior:smooth}
           <span class="re-empty-ic scanning" id="reIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 20a8 8 0 0 1-8-8"/></svg></span>
           <div class="re-empty-copy">
             <div class="re-empty-title" id="reTitle">正在寻找附近的鸿蒙设备…</div>
-            <div class="re-empty-sub" id="reSub">手机 / 平板打开“华为分享”会出现在雷达上；鸿蒙 4.0 旧平板请打开“华为分享 → 共享至电脑”。</div>
+            <div class="re-empty-sub" id="reSub">手机 / 平板打开「华为分享」；鸿蒙 4.0 旧平板选「共享至电脑」</div>
           </div>
           <button class="re-empty-btn" id="reAction" type="button" hidden></button>
         </div>
@@ -1892,7 +1894,7 @@ html{scroll-behavior:smooth}
             <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
             <div>
               <h3>光埠快传 <span>LUMFERRY</span></h3>
-              <p>版本 <b id="aboutVer">0.1.5</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              <p>版本 <b id="aboutVer">0.1.6</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
             </div>
           </div>
           <div class="about-actions">
@@ -2634,16 +2636,16 @@ function renderScanChip(){
   if (n === 0){
     if (!S.scanEnabled){
       setBubble('off', svg('<path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M5 5l14 14"/>'),
-        '扫描已关闭', '打开右上角「扫描」开关即可重新发现附近设备；接收台不受影响，手机仍可发文件到本机。', '重新开启', 'scan-on');
+        '扫描已关闭', '接收台不受影响；点「重新开启」或打开右上角开关恢复扫描', '重新开启', 'scan-on');
     } else if (S.scanError){
       setBubble('error', I.alert,
         '设备发现暂时不可用', S.scanError + '（可点「重试」或右上角刷新按钮）', '重试', 'scan-retry');
     } else if (S.scanning){
       setBubble('scanning', svg('<circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 20a8 8 0 0 1-8-8"/>'),
-        '正在寻找附近的鸿蒙设备…', '手机 / 平板打开「华为分享」会出现在雷达上；鸿蒙 4.0 旧平板请打开「华为分享 → 共享至电脑」。', '', '');
+        '正在寻找附近的鸿蒙设备…', '手机 / 平板打开「华为分享」；鸿蒙 4.0 旧平板选「共享至电脑」', '', '');
     } else {
       setBubble('idle', svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
-        '暂未发现附近设备', '确认设备与电脑在同一 Wi-Fi：鸿蒙 6 / 7 打开「华为分享」，旧平板打开「华为分享 → 共享至电脑」。', '重新扫描', 'rescan');
+        '暂未发现附近设备', '确认设备与电脑在同一 Wi-Fi，打开「华为分享」即可出现在雷达上', '重新扫描', 'rescan');
     }
   }
   const hint = $('#radarHint');

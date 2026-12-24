@@ -84,7 +84,7 @@ func TestCompareVersionsAndChooseAsset(t *testing.T) {
 func TestAboutPayload(t *testing.T) {
 	a := &uiApp{hub: newEventHub()}
 	p := a.aboutPayload()
-	if p["version"] != "0.1.5" || p["license"] != "GPL-3.0-only" {
+	if p["version"] != "0.1.6" || p["license"] != "GPL-3.0-only" {
 		t.Fatalf("关于信息版本/许可不符: %v %v", p["version"], p["license"])
 	}
 	langs, ok := p["languages"].([]aboutLanguage)
