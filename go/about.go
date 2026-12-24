@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// about.go: 设置页「关于」需要的静态信息：版本、语言成分、引用方案、许可、
+// 优势、免责声明与特别感谢。内容全部随程序内嵌，不联网获取。
+
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/url"
+	"os/exec"
+	"runtime"
+	"strings"
+)
+
+// 语言成分按项目随软件交付的源码字节数估算，保留整数百分比（合计 100%）。
+// 统计口径：Go（go/*.go，含内嵌网页互传模板，不含 _test.go）、HTML/CSS/JS
+// （go/web/index.html 与 webshare_nacl.js）、C#（blewatch.cs → 内嵌 blewatch.exe）、
+// PowerShell（构建/测试/辅助脚本）。2026-12-24 发版前实测：62.1% / 36.3% / 0.75% / 0.84%。
+const (
+	langGoPct  = 62
+	langWebPct = 36
+	langCSPct  = 1
+	langPS1Pct = 1
+)
+
+type aboutCredit struct {
+	Name     string `json:"name"`
+	Role     string `json:"role"`
+	License  string `json:"license"`
+	Author   string `json:"author"`
+	URL      string `json:"url"`
+	Note     string `json:"note"`
+	Bundled  bool   `json:"bundled"`
+	Modified string `json:"modified,omitempty"`
+}
+
+type aboutLanguage struct {
+	Name  string `json:"name"`
+	Pct   int    `json:"pct"`
+	Color string `json:"color"`
+	Note  string `json:"note"`
+}
+
+type aboutLink struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
+}
+
+func (a *uiApp) aboutPayload() map[string]any {
+	links := []aboutLink{
+		{Label: "GitHub 仓库", URL: appGithubURL},
+		{Label: "GitHub Releases", URL: appReleasesURL},
+		{Label: "项目官网", URL: appPagesURL},
+		{Label: "问题反馈", URL: appIssuesURL},
+		{Label: "GPL-3.0 许可证", URL: appGithubURL + "/blob/main/LICENSE"},
+		{Label: "第三方声明", URL: appGithubURL + "/blob/main/THIRD_PARTY_NOTICES.md"},
+	}
+	if appGiteeURL != "" {
+		links = append(links, aboutLink{Label: "Gitee 镜像", URL: appGiteeURL})
+	}
+
+	langs := []aboutLanguage{
+		{Name: "Go", Pct: langGoPct, Color: "#00add8", Note: "核心服务、协议、发现、传输、投屏客户端与本地 API"},
+		{Name: "HTML / CSS / JavaScript", Pct: langWebPct, Color: "#f59e0b", Note: "内嵌桌面界面、手机网页互传页与交互动效（含 TweetNaCl 加密库）"},
+		{Name: "C#", Pct: langCSPct, Color: "#8b5cf6", Note: "Windows BLE 广播扫描辅助工具 blewatch（.NET Framework，随软件内嵌）"},
+		{Name: "PowerShell / 其他", Pct: langPS1Pct, Color: "#64748b", Note: "构建、打包、测试与发行脚本"},
+	}
+
+	credits := []aboutCredit{
+		{
+			Name: "anDrop", Role: "华为分享局域网协议研究（协议事实来源）",
+			License: "GPL-3.0-only", Author: "Copyright (c) 2026 anDrop contributors",
+			URL:     "https://github.com/TakeruF/androp",
+			Note:    "本项目参考并改写其华为分享发现（CoAP/UDP 5684）、RSA 身份、AES-GCM 握手与 DFile 文件传输逻辑，整体同样以 GPL-3.0-only 发布。",
+			Bundled: true, Modified: "协议逻辑改写为 Go 实现，未内嵌其 Python/脚本源码",
+		},
+		{
+			Name:    "NekoDrop · nekodrop-huaweishare / win_compat.py",
+			Role:    "Rust 参考实现与 Windows 适配思路",
+			License: "GPL-3.0-only",
+			Author:  "NekoDrop contributors（Copyright (c) 2026 anDrop contributors 等）",
+			URL:     "https://github.com/zheznanohana/nekodrop",
+			Note:    "discovery.rs、dfile.rs、files.rs、handshake.rs、identity.rs、receive.rs、send.rs、wire.rs 等移植来源；win_compat.py 为 Windows 上的兼容适配。仅使用其 GPL-3.0-only 的 nekodrop-huaweishare 与 win_compat.py 组件，NekoDrop 主项目的 GPL-2.0 代码未使用。",
+			Bundled: true, Modified: "移植并改写为 Go 实现；NekoDrop 主项目的 GPL-2.0 代码未使用",
+		},
+		{
+			Name: "LocalSend 协议 v2", Role: "局域网闪传联盟兼容协议",
+			License: "Apache-2.0", Author: "LocalSend contributors",
+			URL:     "https://github.com/localsend/localsend",
+			Note:    "依据公开协议实现 HTTPS 发现与文件传输兼容，未内嵌 LocalSend 客户端源码。",
+			Bundled: false,
+		},
+		{
+			Name: "Genymobile scrcpy（scrcpy-server.jar v3.1）", Role: "Android / 鸿蒙 4.0 投屏设备端服务",
+			License: "Apache-2.0", Author: "Copyright (c) 2018 Genymobile",
+			URL:     "https://github.com/Genymobile/scrcpy",
+			Note:    "内嵌原版 scrcpy-server.jar（gzip 封装，首次投屏时解压到本机数据目录）。PC 端采集与鼠标控制为自研 Go/WebCodecs 实现，不调用 scrcpy.exe 或 FFmpeg。",
+			Bundled: true, Modified: "原版 jar 未经修改",
+		},
+		{
+			Name: "Android Debug Bridge（platform-tools 37.0.3）", Role: "USB/Wi-Fi 调试与设备通信",
+			License: "Apache-2.0", Author: "Copyright (c) Google LLC",
+			URL:     "https://developer.android.com/tools/releases/platform-tools",
+			Note:    "内嵌原版 adb.exe、AdbWinApi.dll、AdbWinUsbApi.dll（仅 gzip 封装，首次投屏时解压到本机数据目录）。",
+			Bundled: true, Modified: "原版二进制未经修改",
+		},
+		{
+			Name: "go-webview2", Role: "原生窗口 WebView2 封装",
+			License: "MIT", Author: "Copyright (c) 2020 John Chadwick；部分 Copyright (c) 2017 Serge Zaitsev",
+			URL:  "https://github.com/jchv/go-webview2",
+			Note: "链接进可执行文件，用于 Win32 原生窗口与 WebView2 宿主。", Bundled: true,
+		},
+		{
+			Name: "go-winloader", Role: "Win32 动态库与内嵌资源加载",
+			License: "ISC", Author: "Copyright (c) 2021 John Chadwick",
+			URL:  "https://github.com/jchv/go-winloader",
+			Note: "作为 go-webview2 的间接依赖链接进可执行文件。", Bundled: true,
+		},
+		{
+			Name: "go-qrcode", Role: "网页互传二维码生成",
+			License: "MIT", Author: "Copyright (c) 2014 Tom Harwood",
+			URL:  "https://github.com/skip2/go-qrcode",
+			Note: "链接进可执行文件，二维码在本地生成，不经过第三方服务。", Bundled: true,
+		},
+		{
+			Name: "Go 编程语言与标准库", Role: "核心运行时（linux/windows 编译目标）",
+			License: "BSD-3-Clause", Author: "Copyright 2009 The Go Authors",
+			URL:  "https://go.dev/",
+			Note: "Go 运行时、标准库与 net/http 等随 exe 分发；本项目使用 Go 1.27 工具链、go.mod 声明 go 1.26。", Bundled: true,
+		},
+		{
+			Name:    "golang.org/x/crypto · sys · net · term · text",
+			Role:    "密码学与系统调用基础库",
+			License: "BSD-3-Clause", Author: "Copyright 2009 The Go Authors",
+			URL:     "https://cs.opensource.google/go/x",
+			Note:    "实际编译进 exe：x/crypto v0.62.0、x/sys v0.51.0；模块依赖图另解析 x/net v0.65.0、x/term v0.49.0、x/text v0.45.0（均为 BSD-3-Clause）。",
+			Bundled: true,
+		},
+		{
+			Name: "TweetNaCl.js v1.0.3", Role: "网页互传端到端加密（LB-E2E v1）",
+			License: "Unlicense（公有领域）", Author: "Dmitry Chestnykh",
+			URL:     "https://github.com/dchest/tweetnacl-js",
+			Note:    "压缩版内嵌为 webshare_nacl.js，用于浏览器端 X25519 / XSalsa20-Poly1305 加密，密钥不出浏览器。",
+			Bundled: true, Modified: "使用官方压缩版，未修改算法",
+		},
+		{
+			Name: "Microsoft Edge WebView2 Runtime", Role: "桌面界面渲染运行时（系统组件）",
+			License: "Microsoft 专有许可（不随本软件分发）",
+			Author:  "Microsoft Corporation",
+			URL:     "https://developer.microsoft.com/microsoft-edge/webview2/",
+			Note:    "Windows 10/11 通常已自带；本软件仅调用系统已安装的 WebView2 Runtime，不打包其二进制。",
+			Bundled: false,
+		},
+	}
+
+	return map[string]any{
+		"name":         appDisplayName,
+		"englishName":  appEnglishName,
+		"version":      appVersion,
+		"versionCode":  appVersionCode,
+		"license":      appLicenseSPDX,
+		"platform":     "Windows 10 / 11（x64）",
+		"runtime":      runtime.Version(),
+		"form":         "免安装单文件（LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。",
+		"tagline":      "隔空互传 · 共享至电脑 · 投屏控制 · 网页互传 · 闪传联盟兼容",
+		"copyright":    "Copyright (c) 2026 LinkBeam contributors · 按 GPL-3.0-only 发布，不含任何担保。",
+		"links":        links,
+		"languages":    langs,
+		"languageNote": "成分按项目随软件交付的源码字节数估算（Go 源码、内嵌界面与网页加密库、BLE 辅助工具及构建脚本；不含测试），四舍五入到整数百分比。",
+		"credits":      credits,
+		"advantages": []string{
+			"免安装单文件：一个 LinkBeam.exe 直接运行，不写注册表、不需要管理员权限；配置保存在 %LOCALAPPDATA%\\hwshare。",
+			"多协议同屏：鸿蒙 6/7 华为分享直传、鸿蒙 4.0 共享至电脑（SMB1）、LocalSend v2 局域网闪传、浏览器扫码网页互传，四路入口统一在一个界面。",
+			"本地直连、隐私优先：文件与剪贴板只在本机与局域网设备之间流转，不经过云端、不上传任何服务器；网页互传使用 LB-E2E v1 端到端加密。",
+			"跨品牌识别：通过 mDNS / BLE 广播识别小米、OPPO、vivo、荣耀等品牌设备并给出可用操作提示，不伪装官方协议。",
+			"投屏与反向控制：自研 Go scrcpy 协议客户端 + WebCodecs 解码，支持鼠标操作、拖拽传文件、手机剪贴板同步到电脑。",
+			"白色液态玻璃界面：主题色、自定义背景裁剪、全局一致动效，可随系统窗口自适应。",
+			"增量自更新：检查更新优先下发 LBPATCH1 二进制补丁，只传输变化部分；覆盖 LinkBeam.exe，原有配置、保存目录和互传文件保持不变。",
+			"开放透明：核心与协议实现以 GPL-3.0-only 开源，第三方组件清单、许可证与对应源码全部公开可查。",
+		},
+		"disclaimer": []string{
+			"光束传送（LinkBeam）是独立的第三方开源工具，与华为、荣耀、小米、OPPO、vivo、苹果、Google 等公司无任何隶属、合作或背书关系；文中出现的品牌与商标归各自权利人所有，仅用于说明兼容性或设备识别。",
+			"“华为分享”“共享至电脑”“小米互传”“OPPO 互传”“vivo 互传”“荣耀信任环”等协议细节可能随系统版本更新而变化，跨品牌识别结果仅供参考，不保证所有机型或系统版本可用。",
+			"投屏功能依赖 ADB 调试与 scrcpy 协议，仅适用于已开启开发者选项 / USB 调试的 Android 或鸿蒙 4.0 设备；鸿蒙 6/7 新设备暂不支持投屏。",
+			"本软件不提供任何云中转、内容分发或账号服务；请仅在自己拥有或已获授权的设备之间传输合法文件，并遵守所在地区法律法规。",
+			"软件按“现状”提供，不附带任何明示或默示担保；使用本软件产生的数据丢失、设备兼容或网络中断等风险由使用者自行承担。",
+		},
+		"thanks": []string{
+			"感谢 anDrop 作者 TakeruF 及贡献者开源华为分享局域网协议研究，让 Windows 端跨生态互传成为可能。",
+			"感谢 NekoDrop 贡献者的 nekodrop-huaweishare 与 win_compat.py，为本项目的协议移植和 Windows 适配提供了清晰参考。",
+			"感谢 LocalSend、Genymobile scrcpy、Android Debug Bridge、go-webview2、go-qrcode、TweetNaCl.js 与 Go 社区的开源工作。",
+			"感谢“小幕 Xiaomu”官网在页面结构与产品呈现上的启发；本软件官网为独立设计与实现，未复制其代码或素材。",
+			"感谢每一位在真实手机上测试互传、投屏和反馈问题的使用者。",
+		},
+		"changelog": []string{
+			"0.1.1：设置页新增「关于与更新」，集中展示版本、语言成分、第三方引用方案、许可证、优势、免责声明与特别感谢。",
+			"0.1.1：新增检查更新与 LBPATCH1 增量更新：优先下载二进制差异补丁，校验 SHA-256 后覆盖主程序并自动重启。",
+			"0.1.1：更新仅替换 LinkBeam.exe，安装目录、用户配置、保存位置、身份密钥与已收到的文件保持不变；更新日志不含任何设备或文件隐私。",
+			"0.1.1：全局界面动效统一升级（页面切换、卡片入场、按钮反馈、设置弹层、主题过渡），并遵循系统“减少动态效果”设置。",
+			"0.1.1：设置页进一步加宽，新增关于与更新面板；修复若干视觉细节并统一浅色液态玻璃质感。",
+		},
+	}
+}
+
+func (a *uiApp) aboutRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/about", a.handleAbout)
+	mux.HandleFunc("/api/open-url", a.handleOpenURL)
+	mux.HandleFunc("/api/update/check", a.handleUpdateCheck)
+	mux.HandleFunc("/api/update/apply", a.handleUpdateApply)
+	mux.HandleFunc("/api/update/state", a.handleUpdateState)
+	mux.HandleFunc("/api/update/restart", a.handleUpdateRestart)
+}
+
+// handleOpenURL 用系统默认浏览器打开 https 链接（关于页里的仓库、许可证等外链）。
+// 只接受 https，避免本地接口被当成任意命令/协议启动器。
+func (a *uiApp) handleOpenURL(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	var body struct {
+		URL string `json:"url"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, map[string]any{"ok": false, "error": "请求格式错误"})
+		return
+	}
+	raw := strings.TrimSpace(body.URL)
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		writeJSON(w, map[string]any{"ok": false, "error": "只允许打开 https 链接"})
+		return
+	}
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", u.String())
+	case "darwin":
+		cmd = exec.Command("open", u.String())
+	default:
+		cmd = exec.Command("xdg-open", u.String())
+	}
+	if err := cmd.Start(); err != nil {
+		writeJSON(w, map[string]any{"ok": false, "error": "无法打开浏览器：" + err.Error()})
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true})
+}
+
+func (a *uiApp) handleAbout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "GET only", http.StatusMethodNotAllowed)
+		return
+	}
+	writeJSON(w, a.aboutPayload())
+}

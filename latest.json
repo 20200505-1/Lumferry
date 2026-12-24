@@ -1,0 +1,29 @@
+{
+  "version": "0.1.1",
+  "version_code": 1001,
+  "released": "2026-12-24",
+  "notes": [
+    "设置页新增「关于与更新」：版本、语言成分、引用方案与许可证、优势、免责声明与特别感谢。",
+    "新增检查更新与 LBPATCH1 增量更新：优先下载二进制差异补丁，SHA-256 校验后仅覆盖 LinkBeam.exe 并自动重启。",
+    "更新不触碰用户配置、保存位置、身份密钥、已收文件和安装目录结构。",
+    "全局界面动效统一升级，设置页加宽为双栏布局，顶栏居中与矮窗口布局修复。",
+    "引用与许可信息逐项公开；更新日志不含任何设备、文件或运行环境隐私信息。"
+  ],
+  "full": {
+    "file": "LinkBeam-0.1.1.exe",
+    "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.1.exe",
+    "size": 16323584,
+    "sha256": "907d94f103528ecea5c5840adba028cb0b1ff2e9b81825b1e39e782398f1ed51"
+  },
+  "patches": [
+    {
+      "from": "0.1.0",
+      "file": "LinkBeam-0.1.0-to-0.1.1.patch",
+      "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.0-to-0.1.1.patch",
+      "size": 3359982,
+      "sha256": "fa8d8fac108069d9ea4da7cc1b128e827f3fd1fc3675cc29a90035275f16b120",
+      "targetSha256": "907d94f103528ecea5c5840adba028cb0b1ff2e9b81825b1e39e782398f1ed51",
+      "targetSize": 16323584
+    }
+  ]
+}

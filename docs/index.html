@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光束传送 LinkBeam · Windows 局域网互传、扫码互传与手机投屏</title>
+<meta name="description" content="光束传送 LinkBeam 0.1.1：一个窗口聚合华为分享、共享至电脑、LocalSend、网页扫码互传与手机投屏。免安装单文件、本地直连、网页互传端到端加密、增量自更新、GPL-3.0 开源。">
+<meta name="theme-color" content="#f4f7ff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="光束传送 LinkBeam · 一束光，连起电脑与手机">
+<meta property="og:description" content="免安装的 Windows 局域网互传与手机投屏工具：多协议同屏、扫码网页互传、端到端加密、跨品牌发现、增量自更新。">
+<meta property="og:url" content="https://20200505-1.github.io/LinkBeam/">
+<meta property="og:image" content="https://20200505-1.github.io/LinkBeam/assets/app-main.png">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --ink:#111a33;
+  --ink-2:#35405e;
+  --muted:#68738f;
+  --faint:#8e98b3;
+  --line:rgba(116,138,188,.18);
+  --line-2:rgba(116,138,188,.28);
+  --blue:#3568ff;
+  --indigo:#5b5cf6;
+  --violet:#9360f6;
+  --cyan:#1fb6f2;
+  --green:#16b877;
+  --amber:#f29a16;
+  --grad:linear-gradient(135deg,#3568ff 0%,#655cf6 52%,#9a62f6 100%);
+  --grad-soft:linear-gradient(135deg,rgba(53,104,255,.14),rgba(147,96,246,.14));
+  --glass:rgba(255,255,255,.64);
+  --glass-2:rgba(255,255,255,.78);
+  --radius:28px;
+  --shadow:0 30px 80px -44px rgba(42,58,128,.42), inset 0 1px 0 rgba(255,255,255,.92);
+  --shadow-sm:0 16px 40px -24px rgba(42,58,128,.34), inset 0 1px 0 rgba(255,255,255,.9);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.24,1.22,.36,1);
+  --font:"Segoe UI Variable Display","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  font-family:var(--font);color:var(--ink);background:#f3f6ff;line-height:1.65;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 12% -4%,rgba(122,156,255,.38),transparent 62%),
+    radial-gradient(820px 620px at 92% 8%,rgba(186,148,255,.32),transparent 60%),
+    radial-gradient(900px 700px at 50% 108%,rgba(126,224,255,.28),transparent 62%),
+    linear-gradient(180deg,#f7f9ff 0%,#eef3ff 44%,#f6f1ff 100%);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(98,120,180,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(98,120,180,.075) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 62% at 50% 32%,#000 24%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 62% at 50% 32%,#000 24%,transparent 78%);
+}
+.aurora{position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;pointer-events:none;opacity:.6}
+.aurora.a1{width:520px;height:520px;left:-140px;top:110px;background:radial-gradient(circle,rgba(84,126,255,.45),transparent 68%);animation:drift 22s ease-in-out infinite alternate}
+.aurora.a2{width:560px;height:560px;right:-160px;top:320px;background:radial-gradient(circle,rgba(168,118,255,.4),transparent 68%);animation:drift 26s ease-in-out infinite alternate-reverse}
+.aurora.a3{width:480px;height:480px;left:34%;top:64%;background:radial-gradient(circle,rgba(70,206,255,.32),transparent 68%);animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(42px,-34px,0) scale(1.12)}}
+::selection{background:rgba(91,92,246,.22)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1180px,calc(100% - 40px));margin:0 auto}
+section[id]{scroll-margin-top:104px}
+
+/* ---------- scroll progress ---------- */
+#progress{position:fixed;left:0;top:0;height:2.5px;width:0;z-index:120;background:var(--grad);border-radius:0 2px 2px 0;transition:width .1s linear;box-shadow:0 0 14px rgba(91,92,246,.55)}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100;
+  width:min(1180px,calc(100% - 28px));height:62px;border-radius:20px;
+  display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;
+  background:rgba(255,255,255,.62);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:0 18px 46px -30px rgba(44,60,130,.42), inset 0 1px 0 rgba(255,255,255,.95);
+  transition:height .32s var(--ease),top .32s var(--ease),background .32s var(--ease),box-shadow .32s var(--ease);
+}
+.nav.scrolled{top:8px;height:54px;background:rgba(255,255,255,.82);box-shadow:0 16px 40px -26px rgba(44,60,130,.5), inset 0 1px 0 #fff}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 6px 14px -6px rgba(40,80,200,.45);transition:transform .4s var(--spring)}
+.brand:hover img{transform:rotate(-6deg) scale(1.06)}
+.brand b{font-size:16px;font-weight:800;letter-spacing:.06em;line-height:1.1;display:block}
+.brand small{display:block;font-size:8.5px;letter-spacing:.24em;color:var(--faint);font-weight:700;margin-top:2px}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:12px}
+.nav-links a{font-size:13.5px;font-weight:600;color:var(--ink-2);padding:7px 13px;border-radius:11px;transition:background .22s,color .22s;white-space:nowrap}
+.nav-links a:hover{background:rgba(91,92,246,.08);color:var(--indigo)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-ghost{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--ink-2);padding:8px 12px;border-radius:11px;transition:background .22s,color .22s}
+.nav-ghost:hover{background:rgba(91,92,246,.08);color:var(--indigo)}
+.nav-ghost svg{width:15px;height:15px}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;padding:9px 15px;border-radius:12px;background:var(--grad);box-shadow:0 10px 22px -10px rgba(72,86,235,.75),inset 0 1px 0 rgba(255,255,255,.34);transition:transform .22s var(--ease),box-shadow .22s;white-space:nowrap}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 14px 26px -10px rgba(72,86,235,.82),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav-cta svg{width:14px;height:14px}
+.nav-toggle{display:none;width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}
+.nav-toggle span{width:17px;height:2px;border-radius:2px;background:var(--ink);position:relative;transition:transform .3s var(--ease),opacity .2s}
+.nav-toggle span::before,.nav-toggle span::after{content:"";position:absolute;left:0;width:17px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s var(--ease)}
+.nav-toggle span::before{top:-5.5px}.nav-toggle span::after{top:5.5px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;padding:13px 22px;border-radius:15px;transition:transform .22s var(--ease),box-shadow .28s var(--ease),background .28s;white-space:nowrap}
+.btn svg{width:17px;height:17px;flex:none}
+.btn-primary{color:#fff;background:var(--grad);box-shadow:0 16px 32px -14px rgba(70,84,235,.8),inset 0 1px 0 rgba(255,255,255,.36);position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 46%,transparent 60%);transform:translateX(-130%);transition:transform .75s var(--ease)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 38px -14px rgba(70,84,235,.88),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary:hover::after{transform:translateX(130%)}
+.btn-ghost{color:var(--ink);background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(120,140,190,.24),0 10px 24px -18px rgba(40,58,120,.4),inset 0 1px 0 #fff;backdrop-filter:blur(14px)}
+.btn-ghost:hover{transform:translateY(-2px);background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(91,92,246,.32),0 14px 28px -16px rgba(40,58,120,.45),inset 0 1px 0 #fff}
+.btn:active{transform:scale(.97)}
+.btn-sm{padding:9px 14px;font-size:12.5px;border-radius:11px}
+.btn-sm svg{width:14px;height:14px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:148px 0 72px}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--indigo);background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 24px -18px rgba(60,70,160,.5),inset 0 1px 0 #fff;padding:6px 13px 6px 9px;border-radius:999px;backdrop-filter:blur(14px);margin-bottom:22px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,184,119,.16)}
+.eyebrow b{color:var(--ink);font-weight:750}
+.hero h1{font-size:clamp(40px,5.2vw,68px);line-height:1.1;letter-spacing:-.035em;font-weight:850;color:#0e1730}
+.hero h1 .grad{display:inline-block;background:linear-gradient(120deg,#2e63ff 0%,#6658f5 48%,#a057f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.hero h1 .grad::after{content:"";position:absolute;left:2%;right:2%;bottom:.04em;height:.09em;border-radius:99px;background:linear-gradient(90deg,rgba(53,104,255,.35),rgba(160,87,245,.35));filter:blur(1px)}
+.hero-sub{margin-top:22px;font-size:17px;color:var(--ink-2);max-width:560px;line-height:1.8}
+.hero-sub b{color:var(--ink);font-weight:750}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:12.5px;color:var(--muted);font-weight:600}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero-meta svg{width:14px;height:14px;color:var(--green);flex:none}
+.protocol-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.proto-pill{font-size:11.5px;font-weight:650;color:var(--ink-2);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.82),0 6px 16px -14px rgba(50,64,130,.5);backdrop-filter:blur(10px)}
+.proto-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--blue)}
+.proto-pill:nth-child(2) i{background:var(--violet)}.proto-pill:nth-child(3) i{background:var(--cyan)}.proto-pill:nth-child(4) i{background:var(--amber)}.proto-pill:nth-child(5) i{background:var(--green)}
+
+.hero-art{position:relative;perspective:1400px;min-height:430px;display:flex;align-items:center;justify-content:center}
+.halo{position:absolute;width:112%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 20deg,rgba(88,124,255,.45),rgba(170,120,255,.42),rgba(84,206,255,.4),rgba(255,255,255,0) 72%);filter:blur(46px);opacity:.75;animation:spin 26s linear infinite;z-index:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-window{
+  position:relative;z-index:2;width:100%;border-radius:22px;overflow:hidden;
+  background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 50px 100px -44px rgba(40,52,130,.62),0 22px 44px -28px rgba(68,84,220,.45),inset 0 1px 0 #fff;
+  transform:rotateY(calc(-7deg + var(--px,0)*4deg)) rotateX(calc(3.2deg + var(--py,0)*-3deg)) translateZ(0);
+  transition:transform .32s var(--ease);backdrop-filter:blur(20px);will-change:transform;
+}
+.hero-window .win-bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 15px;border-bottom:1px solid rgba(120,140,190,.14);background:rgba(255,255,255,.58)}
+.win-dots{display:flex;gap:6px}
+.win-dots i{width:9px;height:9px;border-radius:50%;background:#ff6b6b;display:block}
+.win-dots i:nth-child(2){background:#ffbe4d}.win-dots i:nth-child(3){background:#37d078}
+.win-title{margin-left:6px;font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.03em}
+.win-live{margin-left:auto;font-size:10px;font-weight:700;color:#0c8a5a;display:flex;align-items:center;gap:5px;background:rgba(22,184,119,.1);padding:3px 8px;border-radius:999px}
+.win-live i{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.hero-window img{width:100%;height:auto;display:block;aspect-ratio:1280/860;object-fit:cover;object-position:50% 40%}
+.float-card{
+  position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 11px;border-radius:16px;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 22px 44px -22px rgba(42,56,130,.48),inset 0 1px 0 #fff;
+  backdrop-filter:blur(22px) saturate(160%);font-size:11.5px;line-height:1.3;font-weight:650;color:var(--ink);
+  animation:floaty 6.5s ease-in-out infinite alternate;
+}
+.float-card small{display:block;font-weight:550;color:var(--muted);font-size:10px;margin-top:1px}
+.float-card .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 8px 16px -8px rgba(60,80,220,.6)}
+.float-card .ic svg{width:16px;height:16px}
+.fc1{top:2%;right:-18px;animation-delay:-1.2s}
+.fc1 .ic{background:linear-gradient(140deg,#22c58b,#0f9d6b)}
+.fc2{bottom:8%;left:-28px;animation-delay:-3.4s}
+.fc2 .ic{background:linear-gradient(140deg,#5b6cf6,#8b5cf6)}
+.fc3{top:40%;right:-30px;animation-delay:-5s}
+.fc3 .ic{background:linear-gradient(140deg,#2d9bff,#22b8f5)}
+@keyframes floaty{0%{transform:translateY(-5px)}100%{transform:translateY(6px)}}
+
+/* ---------- trust strip ---------- */
+.trust{padding:10px 0 0}
+.trust-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 26px;padding:18px 24px;border-radius:20px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(16px)}
+.trust-label{font-size:11px;letter-spacing:.14em;font-weight:750;color:var(--faint);text-transform:uppercase}
+.trust-item{font-size:13px;font-weight:650;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.trust-item i{width:6px;height:6px;border-radius:50%;background:var(--indigo);opacity:.7}
+
+/* ---------- sections ---------- */
+.section{padding:92px 0;position:relative}
+.sec-head{max-width:700px;margin-bottom:38px}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:750;letter-spacing:.1em;color:var(--indigo);text-transform:uppercase;margin-bottom:14px}
+.kicker::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--grad)}
+.sec-head h2{font-size:clamp(30px,3.7vw,46px);line-height:1.16;letter-spacing:-.028em;font-weight:850;color:#0e1730}
+.sec-head p{margin-top:14px;font-size:15.5px;color:var(--muted);line-height:1.8}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-head.center .kicker{justify-content:center}
+.glass{background:var(--glass);border:1px solid rgba(255,255,255,.86);box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-radius:var(--radius)}
+
+/* reveal */
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- bento features ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.bento-card{position:relative;padding:26px 26px 24px;overflow:hidden;display:flex;flex-direction:column;min-height:285px;transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .3s}
+.bento-card:hover{transform:translateY(-5px);box-shadow:0 38px 84px -40px rgba(48,64,150,.5),inset 0 1px 0 #fff;border-color:rgba(255,255,255,1)}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+.bento-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px 240px at 88% -10%,rgba(124,148,255,.22),transparent 70%);opacity:.9}
+.bento-card.violet::before{background:radial-gradient(420px 240px at 88% -10%,rgba(168,120,255,.24),transparent 70%)}
+.bento-card.cyan::before{background:radial-gradient(420px 240px at 88% -10%,rgba(70,200,255,.22),transparent 70%)}
+.bento-card.green::before{background:radial-gradient(420px 240px at 88% -10%,rgba(54,210,150,.2),transparent 70%)}
+.bento-head{position:relative;z-index:2;display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.b-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none;background:var(--grad);box-shadow:0 12px 24px -12px rgba(64,82,230,.72),inset 0 1px 0 rgba(255,255,255,.4)}
+.b-ico svg{width:21px;height:21px}
+.b-ico.g{background:linear-gradient(140deg,#1ec98e,#0f9f70);box-shadow:0 12px 24px -12px rgba(22,170,116,.65)}
+.b-ico.c{background:linear-gradient(140deg,#26a9ff,#1c7ff0);box-shadow:0 12px 24px -12px rgba(32,130,240,.62)}
+.b-ico.v{background:linear-gradient(140deg,#9a63f6,#7160f5);box-shadow:0 12px 24px -12px rgba(126,90,240,.62)}
+.b-ico.o{background:linear-gradient(140deg,#ff9f43,#f2742a);box-shadow:0 12px 24px -12px rgba(240,130,50,.6)}
+.bento-card h3{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.3;color:var(--ink)}
+.bento-card .sub{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:550}
+.bento-card p.desc{position:relative;z-index:2;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin-top:auto;padding-top:12px}
+.bento-art{position:relative;z-index:2;margin-top:16px;flex:1;display:flex;align-items:center;justify-content:center;min-height:130px}
+
+/* proto rows */
+.proto-rows{width:100%;display:grid;gap:8px}
+.proto-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(255,255,255,.86),0 8px 18px -16px rgba(50,64,130,.4);font-size:12px;font-weight:650;color:var(--ink-2);transition:transform .25s var(--ease),background .25s}
+.bento-card:hover .proto-row{background:rgba(255,255,255,.86)}
+.proto-row .tag{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex:none;letter-spacing:.02em}
+.proto-row:nth-child(1) .tag{background:linear-gradient(140deg,#3568ff,#5b5cf6)}
+.proto-row:nth-child(2) .tag{background:linear-gradient(140deg,#20b7f2,#2c86f5)}
+.proto-row:nth-child(3) .tag{background:linear-gradient(140deg,#8c63f6,#b16af5)}
+.proto-row:nth-child(4) .tag{background:linear-gradient(140deg,#1ac48a,#11a071)}
+.proto-row .ok{margin-left:auto;font-size:10px;font-weight:750;color:#0b8a5b;background:rgba(22,184,119,.12);padding:2px 8px;border-radius:999px}
+.proto-row .path{color:var(--faint);font-weight:550;font-size:11px}
+
+/* qr art */
+.qr-stage{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0}
+.qr-box{width:122px;height:122px;padding:9px;border-radius:18px;background:#fff;box-shadow:0 18px 34px -18px rgba(40,56,130,.5),inset 0 0 0 1px rgba(120,140,190,.14);position:relative;overflow:hidden;flex:none}
+.qr-box svg{width:100%;height:100%;display:block}
+.qr-box::after{content:"";position:absolute;left:9px;right:9px;height:2px;top:12px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(53,104,255,.75),transparent);animation:scan 2.8s ease-in-out infinite;box-shadow:0 0 12px rgba(53,104,255,.5)}
+@keyframes scan{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(96px);opacity:1}}
+.qr-side{display:flex;flex-direction:column;gap:7px}
+.qr-chip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--ink-2);padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 8px 16px -14px rgba(40,56,130,.4);white-space:nowrap}
+.qr-chip svg{width:12px;height:12px;color:var(--indigo)}
+.qr-chip.green svg{color:var(--green)}
+
+/* mirror art */
+.mirror-stage{position:relative;width:100%;height:160px;display:flex;align-items:center;justify-content:center}
+.phone-mock{width:78px;height:150px;border-radius:20px;background:linear-gradient(160deg,#202a4a,#10162c);padding:5px;box-shadow:0 22px 38px -20px rgba(20,30,80,.65),inset 0 0 0 1px rgba(255,255,255,.14);position:relative;z-index:2;transform:rotate(-5deg)}
+.phone-screen{width:100%;height:100%;border-radius:15px;background:radial-gradient(120% 80% at 20% 0%,#7c9bff,#5a5cf6 54%,#9a62f6);position:relative;overflow:hidden}
+.phone-screen::before{content:"";position:absolute;inset:12px 9px auto;height:28px;border-radius:9px;background:rgba(255,255,255,.18);box-shadow:0 38px 0 rgba(255,255,255,.12),0 76px 0 rgba(255,255,255,.1)}
+.phone-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:24px;height:5px;border-radius:99px;background:rgba(8,12,30,.85);z-index:3}
+.mirror-side{position:absolute;z-index:3;display:flex;flex-direction:column;gap:8px}
+.mirror-side.left{left:0;top:20px}.mirror-side.right{right:0;bottom:12px}
+.m-chip{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:var(--ink-2);padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 10px 22px -16px rgba(40,56,130,.44);white-space:nowrap}
+.m-chip svg{width:13px;height:13px;color:var(--indigo)}
+.cursor-dot{position:absolute;z-index:4;left:56%;top:54%;width:16px;height:16px;animation:cursorMove 4.6s ease-in-out infinite alternate}
+.cursor-dot svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px rgba(20,30,80,.35))}
+@keyframes cursorMove{0%{transform:translate(-24px,-18px)}50%{transform:translate(2px,16px)}100%{transform:translate(26px,-2px)}}
+
+/* radar art */
+.radar-stage{position:relative;width:100%;height:170px;display:flex;align-items:center;justify-content:center}
+.radar-rings{position:absolute;width:164px;height:164px;border-radius:50%;border:1px solid rgba(100,120,200,.16);box-shadow:0 0 0 26px rgba(100,120,200,.06),0 0 0 54px rgba(100,120,200,.035)}
+.radar-rings::before{content:"";position:absolute;inset:34px;border-radius:50%;border:1px dashed rgba(100,120,200,.22)}
+.radar-sweep{position:absolute;width:164px;height:164px;border-radius:50%;background:conic-gradient(from 0deg,rgba(91,92,246,.34),rgba(91,92,246,0) 30%);animation:spin 7s linear infinite;mask-image:radial-gradient(circle,transparent 12%,#000 70%);-webkit-mask-image:radial-gradient(circle,transparent 12%,#000 70%)}
+.radar-core{position:relative;z-index:2;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 34% 28%,#6b8cff,#5147e6 58%,#3529b8);box-shadow:0 16px 30px -14px rgba(62,62,220,.8),inset 0 1px 0 rgba(255,255,255,.45);font-size:10px;font-weight:750;letter-spacing:.02em}
+.brand-node{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:750;color:var(--ink-2);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 8px 18px -12px rgba(40,56,130,.42)}
+.brand-node i{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.brand-node:nth-of-type(1){left:12%;top:22%}.brand-node:nth-of-type(2){right:8%;top:16%}.brand-node:nth-of-type(2) i{background:var(--green)}.brand-node:nth-of-type(3){left:8%;bottom:14%}.brand-node:nth-of-type(3) i{background:var(--cyan)}.brand-node:nth-of-type(4){right:12%;bottom:18%}.brand-node:nth-of-type(4) i{background:var(--violet)}
+.radar-cap{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;background:rgba(255,255,255,.72);padding:3px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+
+/* theme art */
+.theme-stage{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:20px;padding:4px 0}
+.theme-mini{width:172px;height:112px;border-radius:16px;padding:8px;background:rgba(255,255,255,.72);box-shadow:0 16px 30px -20px rgba(40,56,130,.5),inset 0 0 0 1px rgba(255,255,255,.95);position:relative;overflow:hidden;flex:none}
+.theme-mini .tm-bg{position:absolute;inset:0;background:linear-gradient(140deg,#dce8ff,#f0e4ff 48%,#d9f4ff);opacity:.95}
+.theme-mini .tm-win{position:relative;z-index:1;height:100%;border-radius:11px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 20px -14px rgba(40,56,130,.4);padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.tm-top{display:flex;align-items:center;gap:5px}.tm-top i{width:24px;height:24px;border-radius:8px;background:var(--grad);display:block}.tm-top span{width:52px;height:5px;border-radius:9px;background:rgba(40,58,110,.22);display:block}.tm-top em{margin-left:auto;width:20px;height:8px;border-radius:9px;background:rgba(91,92,246,.28)}
+.tm-body{flex:1;border-radius:8px;background:linear-gradient(135deg,rgba(53,104,255,.12),rgba(147,96,246,.14));border:1px dashed rgba(91,92,246,.24)}
+.swatches{display:flex;flex-direction:column;gap:8px}
+.swatch{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 6px 12px -6px rgba(40,56,130,.5);transition:transform .25s var(--spring)}
+.bento-card:hover .swatch{transform:scale(1.16)}
+.swatch:nth-child(1){background:#5b6cf6}.swatch:nth-child(2){background:#1fa8f0}.swatch:nth-child(3){background:#9a5ed8}.swatch:nth-child(4){background:linear-gradient(135deg,#ff8fb1,#ffb86b)}
+
+/* update art */
+.upd-stage{width:100%;display:flex;flex-direction:column;gap:11px}
+.upd-ver{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--ink)}
+.upd-ver .old{color:var(--faint);font-weight:650}
+.upd-ver .arrow{color:var(--indigo);font-size:15px}
+.upd-ver .new{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.upd-ver .badge{margin-left:auto;font-size:10px;font-weight:750;color:#0b8a5b;background:rgba(22,184,119,.12);padding:3px 8px;border-radius:999px}
+.upd-bar{height:9px;border-radius:99px;background:rgba(100,120,190,.14);overflow:hidden;position:relative}
+.upd-bar i{display:block;height:100%;width:20.6%;border-radius:inherit;background:var(--grad);box-shadow:0 0 12px rgba(91,92,246,.55);position:relative;overflow:hidden}
+.upd-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 74%);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(140%)}}
+.upd-meta{display:flex;flex-wrap:wrap;gap:7px}
+.upd-pill{font-size:10.5px;font-weight:650;color:var(--ink-2);background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);padding:4px 9px;border-radius:9px;display:inline-flex;align-items:center;gap:5px}
+.upd-pill svg{width:11px;height:11px;color:var(--green)}
+
+/* ---------- interface showcase ---------- */
+.showcase-frame{position:relative;padding:14px;border-radius:32px}
+.showcase-frame::before{content:"";position:absolute;inset:-1px;border-radius:33px;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(150,170,255,.35),rgba(255,255,255,.8));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.showcase-bar{display:flex;align-items:center;gap:8px;padding:4px 8px 13px}
+.showcase-bar .win-dots i{width:10px;height:10px}
+.showcase-bar span{font-size:12px;font-weight:650;color:var(--muted);margin-left:4px}
+.showcase-bar .live{margin-left:auto;font-size:10.5px;font-weight:700;color:#0c8a5a;background:rgba(22,184,119,.1);padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.showcase-bar .live i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.showcase-img{border-radius:22px;overflow:hidden;box-shadow:0 24px 54px -32px rgba(36,50,120,.55),0 0 0 1px rgba(255,255,255,.8);background:#fff}
+.showcase-img img{width:100%;height:auto;display:block}
+.showcase-caps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.cap{display:flex;gap:12px;align-items:flex-start;padding:16px 17px;border-radius:19px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.86);box-shadow:0 16px 36px -28px rgba(40,56,130,.45),inset 0 1px 0 #fff;backdrop-filter:blur(18px);transition:transform .3s var(--ease),background .3s}
+.cap:hover{transform:translateY(-3px);background:rgba(255,255,255,.82)}
+.cap .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;background:var(--grad);flex:none;box-shadow:0 8px 16px -8px rgba(64,80,230,.7)}
+.cap b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.cap span{display:block;font-size:12px;color:var(--muted);line-height:1.65}
+
+/* ---------- compatibility ---------- */
+.compat-list{overflow:hidden;border-radius:26px}
+.compat-row{display:grid;grid-template-columns:1.05fr 1.5fr 1.2fr;gap:18px;align-items:center;padding:19px 26px;border-bottom:1px solid rgba(120,140,190,.13);transition:background .25s}
+.compat-row:last-child{border-bottom:0}
+.compat-row:hover{background:rgba(255,255,255,.4)}
+.compat-row.head{font-size:11px;letter-spacing:.12em;font-weight:750;color:var(--faint);text-transform:uppercase;padding-top:16px;padding-bottom:13px;background:rgba(255,255,255,.35)}
+.compat-name{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:750;color:var(--ink)}
+.compat-name i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex:none;background:var(--grad)}
+.compat-row:nth-child(3) .compat-name i{background:linear-gradient(140deg,#20b7f2,#2c86f5)}
+.compat-row:nth-child(4) .compat-name i{background:linear-gradient(140deg,#8c63f6,#b16af5)}
+.compat-row:nth-child(5) .compat-name i{background:linear-gradient(140deg,#1ac48a,#11a071)}
+.compat-row:nth-child(6) .compat-name i{background:linear-gradient(140deg,#ff9f43,#f2742a)}
+.compat-row:nth-child(7) .compat-name i{background:linear-gradient(140deg,#6c7a9e,#4c5878)}
+.compat-how{font-size:12.5px;color:var(--muted);line-height:1.65}
+.status{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.status svg{width:11px;height:11px}
+.status.full{color:#087a50;background:rgba(22,184,119,.12)}
+.status.compat{color:#1a5fc9;background:rgba(53,104,255,.11)}
+.status.id{color:#6250c9;background:rgba(140,99,246,.12)}
+.compat-note{margin-top:14px;font-size:11.5px;color:var(--faint);line-height:1.7}
+
+/* ---------- security ---------- */
+.security-panel{position:relative;border-radius:34px;overflow:hidden;padding:46px 44px;color:#eaf0ff;background:linear-gradient(140deg,#1a2456 0%,#283078 46%,#442c86 100%);box-shadow:0 44px 90px -44px rgba(26,30,110,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+.security-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 320px at 88% 0%,rgba(120,160,255,.36),transparent 65%),radial-gradient(480px 320px at 0% 100%,rgba(180,120,255,.28),transparent 68%);pointer-events:none}
+.security-panel::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse 70% 80% at 68% 30%,#000,transparent 78%);-webkit-mask-image:radial-gradient(ellipse 70% 80% at 68% 30%,#000,transparent 78%);pointer-events:none}
+.security-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.02fr;gap:38px;align-items:center}
+.security-panel .kicker{color:#b7c8ff}
+.security-panel .kicker::before{background:linear-gradient(90deg,#7ee7ff,#b79cff)}
+.security-panel h2{font-size:clamp(28px,3.3vw,42px);line-height:1.18;letter-spacing:-.028em;font-weight:850;color:#fff}
+.security-panel .lead{margin-top:14px;font-size:14.5px;line-height:1.85;color:#c5d0f2}
+.sec-points{display:grid;gap:10px;margin-top:24px}
+.sec-point{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#dbe4ff;line-height:1.65}
+.sec-point svg{width:17px;height:17px;color:#7fe3b5;flex:none;margin-top:2px}
+.sec-point b{color:#fff;font-weight:750}
+.sec-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sec-card{padding:17px 16px;border-radius:19px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(16px);transition:transform .3s var(--ease),background .3s}
+.sec-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.14)}
+.sec-card .si{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#a8e6ff;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+.sec-card .si svg{width:17px;height:17px}
+.sec-card b{display:block;font-size:13px;font-weight:800;color:#fff;margin-bottom:3px}
+.sec-card span{display:block;font-size:11px;color:#b8c5ea;line-height:1.6}
+
+/* ---------- download ---------- */
+.dl-card{padding:34px;position:relative;overflow:hidden}
+.dl-card::before{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(124,144,255,.3),transparent 68%);pointer-events:none}
+.dl-top{position:relative;z-index:2;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.dl-top .app-ico{width:62px;height:62px;border-radius:19px;box-shadow:0 16px 30px -14px rgba(40,80,200,.55),inset 0 1px 0 rgba(255,255,255,.5);flex:none}
+.dl-top h3{font-size:22px;font-weight:850;letter-spacing:-.015em;color:var(--ink);line-height:1.3}
+.dl-top p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.dl-top .dl-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px}
+.asset-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.asset{padding:19px 20px;border-radius:20px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 36px -28px rgba(40,56,130,.4),inset 0 1px 0 #fff;min-width:0}
+.asset-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}
+.asset-head .tag{font-size:10px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:8px;color:#fff;background:var(--grad)}
+.asset.patch .tag{background:linear-gradient(140deg,#1ec98e,#0f9f70)}
+.asset-head b{font-size:14px;font-weight:800;color:var(--ink)}
+.asset-head .size{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.asset-fname{font-size:12px;font-weight:650;color:var(--ink-2);font-family:"Cascadia Code","SF Mono",Consolas,monospace;word-break:break-all}
+.asset-desc{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:6px}
+.hash-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 8px 7px 11px;border-radius:11px;background:rgba(240,244,255,.8);box-shadow:inset 0 0 0 1px rgba(120,140,190,.15)}
+.hash-row code{flex:1;min-width:0;font-size:10.5px;color:var(--ink-2);font-family:"Cascadia Code","SF Mono",Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{flex:none;font-size:10.5px;font-weight:750;color:var(--indigo);padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(91,92,246,.2);transition:background .2s,color .2s,transform .2s}
+.copy-btn:hover{background:#fff;color:#4050e8;transform:translateY(-1px)}
+.copy-btn.copied{color:#087a50;box-shadow:inset 0 0 0 1px rgba(22,184,119,.3)}
+.dl-steps{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.dl-step{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.82);font-size:12px;color:var(--muted);line-height:1.65}
+.dl-step b{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:12.5px;margin-bottom:3px}
+.dl-step b i{width:19px;height:19px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;flex:none}
+.dl-foot{position:relative;z-index:2;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:var(--faint)}
+.dl-foot a{color:var(--indigo);font-weight:650}
+.dl-foot a:hover{text-decoration:underline}
+
+/* ---------- open source ---------- */
+.oss-grid{display:grid;grid-template-columns:.94fr 1.06fr;gap:18px;align-items:stretch}
+.lang-card{padding:28px}
+.lang-card h3,.credits-card h3,.legal-card h3{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-bottom:6px}
+.lang-card .hint,.credits-card .hint,.legal-card .hint{font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:18px}
+.lang-bar{height:14px;border-radius:99px;overflow:hidden;display:flex;background:rgba(100,120,190,.12);box-shadow:inset 0 1px 3px rgba(40,56,130,.14)}
+.lang-bar i{display:block;height:100%;width:0;transition:width 1.3s var(--ease);transition-delay:var(--d,0s)}
+.seg-go{background:linear-gradient(90deg,#00a5cf,#19c2e6);--w:62.2%}
+.seg-web{background:linear-gradient(90deg,#f5a623,#ffc65c);--w:36.3%}
+.seg-cs{background:linear-gradient(90deg,#8b5cf6,#b18cff);--w:.75%}
+.seg-ps{background:linear-gradient(90deg,#64748b,#8b9ab3);--w:.84%}
+.lang-bar.animate i{width:var(--w)}
+.lang-legend{display:grid;gap:10px;margin-top:20px}
+.lang-item{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
+.lang-item .dot{width:9px;height:9px;border-radius:3px}
+.lang-item b{display:block;font-size:12.5px;font-weight:750;color:var(--ink)}
+.lang-item small{display:block;font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:1px}
+.lang-item .pct{font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.lang-note{margin-top:16px;padding-top:13px;border-top:1px dashed rgba(120,140,190,.24);font-size:10.5px;color:var(--faint);line-height:1.7}
+.credits-card{padding:28px;display:flex;flex-direction:column}
+.credit-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.credit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.82);font-size:11.5px;min-width:0}
+.credit b{font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.credit em{margin-left:auto;flex:none;font-style:normal;font-size:9.5px;font-weight:750;color:var(--indigo);background:rgba(91,92,246,.09);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.oss-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
+.legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.legal-card{padding:28px}
+.legal-card ul{display:grid;gap:9px;list-style:none}
+.legal-card li{position:relative;padding-left:16px;font-size:12px;color:var(--ink-2);line-height:1.75}
+.legal-card li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--indigo);opacity:.65}
+.legal-card.thanks li::before{background:var(--amber)}
+.legal-card li b{font-weight:750;color:var(--ink)}
+
+/* ---------- footer ---------- */
+.footer{padding:34px 0 42px;position:relative}
+.footer-inner{padding:26px 28px;border-radius:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.82);box-shadow:0 18px 42px -34px rgba(40,56,130,.45),inset 0 1px 0 #fff;backdrop-filter:blur(18px)}
+.footer-brand{display:flex;align-items:center;gap:11px}
+.footer-brand img{width:34px;height:34px;border-radius:10px}
+.footer-brand b{display:block;font-size:13.5px;font-weight:800;letter-spacing:.04em}
+.footer-brand small{display:block;font-size:9.5px;color:var(--faint);letter-spacing:.16em;font-weight:650;margin-top:1px}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.footer-links a{font-size:12px;font-weight:650;color:var(--ink-2);padding:6px 10px;border-radius:9px;transition:background .2s,color .2s}
+.footer-links a:hover{background:rgba(91,92,246,.08);color:var(--indigo)}
+.footer-note{width:100%;padding-top:14px;border-top:1px solid rgba(120,140,190,.16);font-size:10.5px;color:var(--faint);line-height:1.75}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:200;padding:10px 18px;border-radius:14px;background:rgba(20,28,60,.88);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 18px 40px -16px rgba(10,20,60,.65);opacity:0;pointer-events:none;transition:opacity .28s var(--ease),transform .28s var(--spring);backdrop-filter:blur(14px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1040px){
+  .hero-grid{grid-template-columns:1fr;gap:56px}
+  .hero{padding-top:132px}
+  .hero-art{max-width:760px;margin:0 auto;width:100%}
+  .fc2{left:0}.fc3{right:0}
+  .security-grid,.oss-grid{grid-template-columns:1fr}
+  .span-7,.span-5,.span-6{grid-column:span 12}
+  .bento-card{min-height:0}
+}
+@media (max-width:880px){
+  .nav-links{display:none}
+  .nav-toggle{display:flex}
+  .nav.open .nav-links{display:flex;position:absolute;left:0;right:0;top:calc(100% + 10px);flex-direction:column;align-items:stretch;gap:3px;padding:10px;border-radius:18px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 50px -26px rgba(40,56,130,.5);backdrop-filter:blur(22px)}
+  .nav.open .nav-links a{padding:11px 13px}
+  .nav-ghost{display:none}
+  .nav-right{gap:6px}
+  .compat-row{grid-template-columns:1fr 1fr;gap:8px 16px;padding:16px 20px}
+  .compat-row.head{display:none}
+  .compat-how{grid-column:1 / -1;padding-left:43px}
+  .compat-row .status{grid-column:2;grid-row:1;justify-self:end}
+  .showcase-caps{grid-template-columns:1fr}
+  .legal-grid{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .wrap{width:calc(100% - 28px)}
+  .section{padding:68px 0}
+  .hero{padding-top:118px;padding-bottom:48px}
+  .hero h1{font-size:clamp(34px,10.4vw,48px)}
+  .hero-sub{font-size:15px}
+  .btn{padding:12px 17px;font-size:13.5px}
+  .cta-row .btn{flex:1 1 auto}
+  .hero-art{min-height:0;padding:12px 0 26px}
+  .float-card{font-size:10.5px;padding:8px 10px 8px 8px;border-radius:13px}
+  .float-card .ic{width:27px;height:27px;border-radius:8px}
+  .fc1{top:-14px;right:0}.fc2{bottom:-6px;left:0}.fc3{display:none}
+  .trust-inner{gap:8px 16px;padding:14px 16px}
+  .trust-label{width:100%;text-align:center}
+  .bento-card{padding:22px 20px}
+  .asset-grid{grid-template-columns:minmax(0,1fr)}
+  .dl-card{padding:22px 18px}
+  .dl-top .dl-actions{margin-left:0;width:100%}
+  .dl-top .dl-actions .btn{flex:1}
+  .dl-steps{grid-template-columns:1fr}
+  .security-panel{padding:30px 20px;border-radius:26px}
+  .sec-cards{grid-template-columns:1fr 1fr}
+  .credit-list{grid-template-columns:1fr}
+  .lang-card,.credits-card,.legal-card{padding:22px 20px}
+  .nav-cta{padding:8px 12px;font-size:12px}
+  .brand small{display:none}
+  .footer-inner{padding:20px}
+  .footer-links{margin-left:0}
+  .qr-stage{flex-wrap:wrap;gap:12px}
+  .mirror-side.left{left:-4px}.mirror-side.right{right:-4px}
+}
+@media (max-width:420px){
+  .sec-cards{grid-template-columns:1fr}
+  .compat-row{grid-template-columns:1fr}
+  .compat-row .status{grid-column:1;grid-row:auto;justify-self:start;margin-top:2px}
+  .compat-how{padding-left:0}
+  .brand b{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .js .reveal{opacity:1 !important;transform:none !important}
+  .hero-window{transform:none !important}
+  .lang-bar i{width:var(--w) !important}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="aurora a1" aria-hidden="true"></div>
+<div class="aurora a2" aria-hidden="true"></div>
+<div class="aurora a3" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="光束传送 LinkBeam 首页">
+    <img src="assets/icon.png" alt="光束传送图标" width="36" height="36">
+    <span><b>光束传送</b><small>LINKBEAM</small></span>
+  </a>
+  <nav class="nav-links" aria-label="页面导航">
+    <a href="#features">特性</a>
+    <a href="#interface">界面</a>
+    <a href="#compat">协议</a>
+    <a href="#security">隐私</a>
+    <a href="#download">下载</a>
+    <a href="#opensource">开源</a>
+  </nav>
+  <div class="nav-right">
+    <a class="nav-ghost" href="https://github.com/20200505-1/LinkBeam" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.89-.01-1.75-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.98c.85 0 1.71.12 2.51.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.38-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      GitHub
+    </a>
+    <a class="nav-cta" href="https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.1.exe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
+      下载 0.1.1
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="打开导航菜单" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span><b>v0.1.1</b> · 2026-12-24 发布 · 免安装绿色版</div>
+      <h1>一束光，<br>连起<span class="grad">电脑与手机</span>。</h1>
+      <p class="hero-sub">一个窗口，聚合隔空互传、共享至电脑、LocalSend、<b>扫码网页互传</b>与<b>手机投屏反向控制</b>。不注册、不经过云端，支持<b>端到端加密</b>与<b>增量自更新</b>。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.1.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
+          下载 Windows 版 · 15.6 MB
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/20200505-1/LinkBeam" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.89-.01-1.75-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.98c.85 0 1.71.12 2.51.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.38-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+          查看源码
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>Windows 10 / 11 x64</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>单文件免安装</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>GPL-3.0 开源</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>不写注册表</span>
+      </div>
+      <div class="protocol-strip" aria-label="支持的协议与能力">
+        <span class="proto-pill"><i></i>华为分享 · 鸿蒙 6 / 7</span>
+        <span class="proto-pill"><i></i>共享至电脑 · 鸿蒙 4.0</span>
+        <span class="proto-pill"><i></i>LocalSend v2</span>
+        <span class="proto-pill"><i></i>网页扫码互传 · E2E</span>
+        <span class="proto-pill"><i></i>手机投屏 · 鼠标控制</span>
+      </div>
+    </div>
+
+    <div class="hero-art" id="heroArt" aria-label="光束传送主界面预览（已脱敏）">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="hero-window">
+        <div class="win-bar">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">光束传送 · 隔空互传</span>
+          <span class="win-live"><i></i>本地直连</span>
+        </div>
+        <img src="assets/app-main.png" width="1280" height="860" alt="光束传送主界面：左侧雷达发现，右侧发送台与接收台" fetchpriority="high">
+      </div>
+      <div class="float-card fc1">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span>LB-E2E v1<small>网页互传端到端加密</small></span>
+      </div>
+      <div class="float-card fc2">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg></span>
+        <span>增量更新 3.20 MB<small>仅为完整包的 20.6%</small></span>
+      </div>
+      <div class="float-card fc3">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7v4m0 0L6.5 16.4M12 11l5.5 5.4"/></svg></span>
+        <span>多网卡并行<small>Wi-Fi · 有线 · 热点同时启用</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST STRIP ================= -->
+<div class="trust">
+  <div class="wrap">
+    <div class="trust-inner reveal">
+      <span class="trust-label">一个窗口全部搞定</span>
+      <span class="trust-item"><i></i>隔空互传</span>
+      <span class="trust-item"><i></i>扫码网页互传</span>
+      <span class="trust-item"><i></i>手机投屏</span>
+      <span class="trust-item"><i></i>剪贴板同步</span>
+      <span class="trust-item"><i></i>跨品牌雷达</span>
+      <span class="trust-item"><i></i>增量自更新</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Features</div>
+      <h2>四种互传方式，<br>不再装一堆软件。</h2>
+      <p>光束传送把华为分享、共享至电脑、LocalSend 与浏览器扫码整合在同一个界面里。该直连的直连，该扫码的扫码，手机不用装 App 也能收发。</p>
+    </div>
+
+    <div class="bento">
+      <article class="bento-card glass span-7 reveal">
+        <div class="bento-head">
+          <span class="b-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.4"/></svg></span>
+          <div><h3>多协议同屏</h3><div class="sub">鸿蒙 6/7 直连 · 鸿蒙 4.0 共享 · LocalSend · 网页</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="proto-rows">
+            <div class="proto-row"><span class="tag">鸿蒙</span>华为分享直连<span class="path">· 双向传输</span><span class="ok">已启用</span></div>
+            <div class="proto-row"><span class="tag">4.0</span>共享至电脑<span class="path">· 兼容旧设备</span><span class="ok">已启用</span></div>
+            <div class="proto-row"><span class="tag">LS</span>LocalSend 协议 v2<span class="path">· 闪传联盟</span><span class="ok">已启用</span></div>
+            <div class="proto-row"><span class="tag">QR</span>网页扫码互传<span class="path">· 浏览器 / 微信 / 相机</span><span class="ok">E2E 加密</span></div>
+          </div>
+        </div>
+        <p class="desc">Wi-Fi、有线、移动热点可以同时广播，也可以只绑定某一张网卡；发送与接收在同一个窗口完成，雷达会自动列出附近设备。</p>
+      </article>
+
+      <article class="bento-card glass violet span-5 reveal" style="--d:.06s">
+        <div class="bento-head">
+          <span class="b-ico v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM19 14h2M14 19h2"/></svg></span>
+          <div><h3>扫码即传，端到端加密</h3><div class="sub">手机无需安装任何 App</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="qr-stage">
+            <div class="qr-box" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="#1c2a55">
+                <rect x="4" y="4" width="24" height="24" rx="4" fill="none" stroke="#1c2a55" stroke-width="6"/><rect x="12" y="12" width="8" height="8" rx="1.5"/>
+                <rect x="72" y="4" width="24" height="24" rx="4" fill="none" stroke="#1c2a55" stroke-width="6"/><rect x="80" y="12" width="8" height="8" rx="1.5"/>
+                <rect x="4" y="72" width="24" height="24" rx="4" fill="none" stroke="#1c2a55" stroke-width="6"/><rect x="12" y="80" width="8" height="8" rx="1.5"/>
+                <rect x="36" y="6" width="8" height="8" rx="1.6"/><rect x="50" y="10" width="6" height="10" rx="1.6"/><rect x="38" y="20" width="12" height="6" rx="1.6"/><rect x="58" y="24" width="10" height="6" rx="1.6"/>
+                <rect x="8" y="38" width="14" height="6" rx="1.6"/><rect x="28" y="34" width="8" height="16" rx="1.6"/><rect x="42" y="34" width="12" height="8" rx="1.6"/><rect x="60" y="36" width="8" height="8" rx="1.6"/><rect x="74" y="36" width="18" height="6" rx="1.6"/>
+                <rect x="10" y="52" width="6" height="12" rx="1.6"/><rect x="22" y="54" width="10" height="6" rx="1.6"/><rect x="40" y="48" width="6" height="12" rx="1.6"/><rect x="52" y="50" width="12" height="6" rx="1.6"/><rect x="70" y="48" width="8" height="14" rx="1.6"/><rect x="84" y="52" width="10" height="6" rx="1.6"/>
+                <rect x="36" y="64" width="10" height="8" rx="1.6"/><rect x="52" y="64" width="6" height="10" rx="1.6"/><rect x="62" y="70" width="10" height="6" rx="1.6"/><rect x="78" y="68" width="6" height="12" rx="1.6"/>
+                <rect x="36" y="80" width="6" height="14" rx="1.6"/><rect x="46" y="84" width="12" height="6" rx="1.6"/><rect x="64" y="80" width="8" height="8" rx="1.6"/><rect x="76" y="86" width="12" height="6" rx="1.6"/><rect x="90" y="78" width="6" height="8" rx="1.6"/>
+              </svg>
+            </div>
+            <div class="qr-side">
+              <span class="qr-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>X25519 + XSalsa20</span>
+              <span class="qr-chip green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>密钥仅存内存</span>
+              <span class="qr-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zM8 10h8M8 14h5"/></svg>微信 / 相机 / 浏览器</span>
+            </div>
+          </div>
+        </div>
+        <p class="desc">电脑显示二维码与短链，手机扫码打开网页即可发送文件或文字；网页端与桌面端共享主题色，并使用 LB-E2E v1 端到端加密。</p>
+      </article>
+
+      <article class="bento-card glass cyan span-5 reveal">
+        <div class="bento-head">
+          <span class="b-ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.8" width="12" height="18.4" rx="3"/><path d="M10 6h4M9 15.5l2 2 4-4"/></svg></span>
+          <div><h3>投屏 + 鼠标反向控制</h3><div class="sub">Android / 鸿蒙 4.0 · 需 ADB 调试</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="mirror-stage">
+            <div class="phone-mock"><span class="phone-notch"></span><div class="phone-screen"></div></div>
+            <div class="mirror-side left">
+              <span class="m-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>拖拽文件传到手机</span>
+              <span class="m-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M4 4h16v16H4z"/></svg>剪贴板双向同步</span>
+            </div>
+            <div class="mirror-side right">
+              <span class="m-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 6 16 2.4-5.6L19 12 5 4Z"/></svg>鼠标点击 / 滑动 / 返回</span>
+            </div>
+            <span class="cursor-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#1c2a55"><path d="M5 3l14 7.5-6 2.2-2.6 6L5 3z"/></svg></span>
+          </div>
+        </div>
+        <p class="desc">自研 Go scrcpy 协议客户端 + WebCodecs 解码，实时显示手机画面；支持拖拽传文件，并把手机剪贴板内容一键粘贴到电脑。</p>
+      </article>
+
+      <article class="bento-card glass span-7 reveal" style="--d:.06s">
+        <div class="bento-head">
+          <span class="b-ico o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+          <div><h3>跨品牌设备雷达</h3><div class="sub">mDNS + BLE 广播识别 · 不伪装私有协议</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="radar-stage">
+            <div class="radar-rings" aria-hidden="true"></div>
+            <div class="radar-sweep" aria-hidden="true"></div>
+            <div class="radar-core">本机</div>
+            <span class="brand-node"><i></i>小米</span>
+            <span class="brand-node"><i></i>OPPO</span>
+            <span class="brand-node"><i></i>vivo</span>
+            <span class="brand-node"><i></i>荣耀</span>
+            <span class="radar-cap">识别品牌并给出可用操作提示</span>
+          </div>
+        </div>
+        <p class="desc">蓝牙与 Wi-Fi 雷达协同，发现附近设备并识别品牌；对仅支持识别、未公开私有协议的品牌，界面会明确标注能力边界，不诱导安装来源不明的组件。</p>
+      </article>
+
+      <article class="bento-card glass green span-6 reveal">
+        <div class="bento-head">
+          <span class="b-ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 2.4 6 8.2c0 4.3-2.4 7-6 9.8-3.6-2.8-6-5.5-6-9.8C6 5.4 12 3 12 3Z"/><path d="M9 12.2 11.2 14.4 15.2 10.4"/></svg></span>
+          <div><h3>浅色液态玻璃，也听得进你的审美</h3><div class="sub">主题色 · 自定义背景裁剪 · 全局动效</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="theme-stage">
+            <div class="theme-mini" aria-hidden="true">
+              <div class="tm-bg"></div>
+              <div class="tm-win"><div class="tm-top"><i></i><span></span><em></em></div><div class="tm-body"></div></div>
+            </div>
+            <div class="swatches" aria-label="可选主题色示意">
+              <span class="swatch"></span><span class="swatch"></span><span class="swatch"></span><span class="swatch"></span>
+            </div>
+          </div>
+        </div>
+        <p class="desc">上传一张喜欢的图片，软件自动按窗口比例裁剪，也支持手动微调；主题色、卡片、弹层与按钮动效全局保持一致，并遵循系统「减少动态效果」。</p>
+      </article>
+
+      <article class="bento-card glass span-6 reveal" style="--d:.06s">
+        <div class="bento-head">
+          <span class="b-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14"/><path d="M19 5h2v2"/></svg></span>
+          <div><h3>只更新变化的部分</h3><div class="sub">LBPATCH1 增量补丁 · SHA-256 校验 · 失败回退</div></div>
+        </div>
+        <div class="bento-art">
+          <div class="upd-stage">
+            <div class="upd-ver"><span class="old">0.1.0</span><span class="arrow">→</span><span class="new">0.1.1</span><span class="badge">增量补丁 20.6%</span></div>
+            <div class="upd-bar" aria-hidden="true"><i></i></div>
+            <div class="upd-meta">
+              <span class="upd-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>完整包 15.6 MB</span>
+              <span class="upd-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>补丁 3.20 MB</span>
+              <span class="upd-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>只覆盖 LinkBeam.exe</span>
+            </div>
+          </div>
+        </div>
+        <p class="desc">设置页「关于与更新」一键检查更新；优先下载二进制差异补丁，校验失败自动回退完整包。升级只替换主程序，原有配置、保存位置与已收文件保持不变。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTERFACE ================= -->
+<section class="section" id="interface" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="kicker">Interface</div>
+      <h2>干净的界面，<br>把复杂留在后台。</h2>
+      <p>左侧是雷达与协议状态，右侧是发送台与接收台，底部是实时传输动态。没有弹窗广告，没有多余入口。</p>
+    </div>
+    <div class="showcase-frame glass reveal">
+      <div class="showcase-bar">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span>光束传送 · 隔空互传</span>
+        <span class="live"><i></i>本地直连 · 界面示意（已脱敏）</span>
+      </div>
+      <div class="showcase-img">
+        <img src="assets/app-main.png" width="1280" height="860" loading="lazy" alt="光束传送桌面端主界面：隔空互传雷达、发送台、接收台与传输动态">
+      </div>
+      <div class="showcase-caps">
+        <div class="cap"><span class="n">01</span><div><b>雷达发现</b><span>自动发现附近的华为分享与 LocalSend 设备，雷达粒子在空闲时自动降帧，减少占用。</span></div></div>
+        <div class="cap"><span class="n">02</span><div><b>发送台 & 接收台</b><span>拖入多个文件或粘贴路径即可发送；接收目录可自定义并记忆，支持一键打开所在文件夹。</span></div></div>
+        <div class="cap"><span class="n">03</span><div><b>传输动态</b><span>实时显示传输方式、速度与进度；每条通道都会如实标注是否额外加密，不夸大安全承诺。</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPATIBILITY ================= -->
+<section class="section" id="compat" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Compatibility</div>
+      <h2>支持什么，写明什么。</h2>
+      <p>跨生态互传没有“万能协议”。光束传送把能直连的做到位，把只能识别的讲清楚，不夸大、不伪装。</p>
+    </div>
+    <div class="compat-list glass reveal">
+      <div class="compat-row head"><span>协议 / 设备</span><span>能力说明</span><span>支持程度</span></div>
+      <div class="compat-row">
+        <div class="compat-name"><i>鸿蒙</i>华为分享直连（鸿蒙 6 / 7）</div>
+        <div class="compat-how">局域网发现、RSA 身份交换、AES-GCM 握手与 DFile 双向传输；手机「华为分享」里可直接发现本机。</div>
+        <span class="status full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>完整支持</span>
+      </div>
+      <div class="compat-row">
+        <div class="compat-name"><i>4.0</i>共享至电脑（鸿蒙 4.0）</div>
+        <div class="compat-how">兼容旧版华为分享的 SMB1 接收方式，手机在「共享至电脑」列表里看到本机并发送文件。</div>
+        <span class="status compat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>兼容支持</span>
+      </div>
+      <div class="compat-row">
+        <div class="compat-name"><i>LS</i>LocalSend 协议 v2</div>
+        <div class="compat-how">与「闪传联盟」兼容设备互相发现并通过 HTTPS 传输文件与文本，独立 Go 实现。</div>
+        <span class="status compat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>兼容支持</span>
+      </div>
+      <div class="compat-row">
+        <div class="compat-name"><i>QR</i>网页互传（扫码）</div>
+        <div class="compat-how">系统相机、微信或任意浏览器扫码即可打开网页收发；LB-E2E v1 端到端加密，密钥仅在内存中。</div>
+        <span class="status full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>完整支持</span>
+      </div>
+      <div class="compat-row">
+        <div class="compat-name"><i>投屏</i>投屏、反向控制与剪贴板</div>
+        <div class="compat-how">基于 ADB + scrcpy 协议，适用于已开启开发者选项 / USB 调试的 Android 或鸿蒙 4.0 设备；鸿蒙 6/7 暂不支持。</div>
+        <span class="status full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg>完整支持</span>
+      </div>
+      <div class="compat-row">
+        <div class="compat-name"><i>品牌</i>小米 / OPPO / vivo / 荣耀</div>
+        <div class="compat-how">通过 mDNS 与 BLE 广播识别品牌与设备类型，在雷达上展示品牌徽标并给出可用操作提示；不伪造官方私有协议。</div>
+        <span class="status id"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></svg>品牌识别</span>
+      </div>
+    </div>
+    <p class="compat-note">协议细节可能随手机系统版本更新而变化；以上能力以 0.1.1 版本实际测试与实现为准。</p>
+  </div>
+</section>
+
+<!-- ================= SECURITY ================= -->
+<section class="section" id="security" style="padding-top:24px">
+  <div class="wrap">
+    <div class="security-panel reveal">
+      <div class="security-grid">
+        <div>
+          <div class="kicker">Privacy by design</div>
+          <h2>文件不离开你的局域网。</h2>
+          <p class="lead">没有账号、没有云中转、没有统计上报。收到的文件只写入你指定的本机目录；网页互传使用端到端加密，密钥只在浏览器与电脑内存中。</p>
+          <div class="sec-points">
+            <div class="sec-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg><span><b>只允许本机网段：</b>拒绝陌生来源地址，不监听公网，不开放远程访问。</span></div>
+            <div class="sec-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg><span><b>如实标注加密：</b>网页互传为 LB-E2E v1 端到端加密、LocalSend 为 HTTPS；华为分享直传 / SMB1 为局域网原生传输，界面明确提示不额外加密。</span></div>
+            <div class="sec-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg><span><b>保存位置可控：</b>默认在软件所在位置建立「光束传送」文件夹，可自定义并记忆，支持打开所在文件夹。</span></div>
+            <div class="sec-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.3"/></svg><span><b>更新不夹带隐私：</b>更新检查只读取公开清单，不携带设备名、IP、文件列表或任何标识；更新日志同样不含个人设备信息。</span></div>
+          </div>
+        </div>
+        <div class="sec-cards">
+          <div class="sec-card"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>LB-E2E v1</b><span>X25519 + XSalsa20-Poly1305，密钥不出内存</span></div>
+          <div class="sec-card"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM8 7V5h8v2"/><path d="m9 13 2 2 4-4"/></svg></span><b>只落盘本机</b><span>文件只保存在你选择的本地文件夹</span></div>
+          <div class="sec-card"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 2.4 6 8.2c0 4.3-2.4 7-6 9.8-3.6-2.8-6-5.5-6-9.8C6 5.4 12 3 12 3Z"/></svg></span><b>无云端 · 无账号</b><span>不注册、不登录、不经过第三方服务器</span></div>
+          <div class="sec-card"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg></span><b>可校验更新</b><span>完整包与补丁均校验 SHA-256，失败自动回退</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section class="section" id="download" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="kicker">Download</div>
+      <h2>下载即用，不需要安装。</h2>
+      <p>一个 <code style="font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:rgba(91,92,246,.08);padding:2px 6px;border-radius:6px">LinkBeam.exe</code> 就是全部。放到任意文件夹双击运行；配置只写入当前用户目录。</p>
+    </div>
+
+    <div class="dl-card glass reveal">
+      <div class="dl-top">
+        <img class="app-ico" src="assets/icon.png" width="62" height="62" alt="光束传送图标">
+        <div>
+          <h3>光束传送 · LinkBeam <span style="font-size:12px;font-weight:750;color:var(--indigo);background:rgba(91,92,246,.09);padding:3px 9px;border-radius:999px;vertical-align:middle">v0.1.1</span></h3>
+          <p>发布于 2026-12-24 · Windows 10 / 11 x64 · GPL-3.0-only 开源 · 免安装单文件</p>
+        </div>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.1.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
+            下载完整包
+          </a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1" target="_blank" rel="noopener" style="padding:12px 17px;border-radius:15px;font-size:13px">Releases 页面</a>
+        </div>
+      </div>
+
+      <div class="asset-grid">
+        <div class="asset">
+          <div class="asset-head"><span class="tag">完整包</span><b>首次使用 / 全新安装</b><span class="size">15.57 MiB · 16,323,584 B</span></div>
+          <div class="asset-fname">LinkBeam-0.1.1.exe</div>
+          <div class="asset-desc">免安装绿色版，双击直接运行。若系统缺少 WebView2 Runtime 或出现 SmartScreen 提示，软件会自动引导，点击「仍要运行」即可。</div>
+          <div class="hash-row"><code title="完整包 SHA-256">907d94f103528ecea5c5840adba028cb0b1ff2e9b81825b1e39e782398f1ed51</code><button class="copy-btn" data-copy="907d94f103528ecea5c5840adba028cb0b1ff2e9b81825b1e39e782398f1ed51" data-label="完整包 SHA-256">复制校验码</button></div>
+        </div>
+        <div class="asset patch">
+          <div class="asset-head"><span class="tag">增量补丁</span><b>已在使用 0.1.0</b><span class="size">3.20 MiB · 3,359,982 B</span></div>
+          <div class="asset-fname">LinkBeam-0.1.0-to-0.1.1.patch</div>
+          <div class="asset-desc">LBPATCH1 差异补丁，只包含变化部分（约完整包的 20.6%）。推荐直接在软件「设置 → 关于与更新」中一键升级，无需手动下载。</div>
+          <div class="hash-row"><code title="增量补丁 SHA-256">fa8d8fac108069d9ea4da7cc1b128e827f3fd1fc3675cc29a90035275f16b120</code><button class="copy-btn" data-copy="fa8d8fac108069d9ea4da7cc1b128e827f3fd1fc3675cc29a90035275f16b120" data-label="增量补丁 SHA-256">复制校验码</button></div>
+        </div>
+      </div>
+
+      <div class="dl-steps">
+        <div class="dl-step"><b><i>1</i>下载并运行</b>将 LinkBeam.exe 放到任意文件夹双击运行；首次运行会创建配置与默认接收目录。</div>
+        <div class="dl-step"><b><i>2</i>连接同一局域网</b>手机打开「华为分享 / 共享至电脑」，或点击「网页互传」用相机 / 微信 / 浏览器扫码。</div>
+        <div class="dl-step"><b><i>3</i>保持更新</b>在「设置 → 关于与更新」检查更新；后续补丁只替换主程序，保留全部个人设置与文件。</div>
+      </div>
+
+      <div class="dl-foot">
+        <span>系统要求：Windows 10 / 11 x64，Microsoft Edge WebView2 Runtime（多数系统已内置）。</span>
+        <span>校验码可在 PowerShell 中用 <code style="font-family:Consolas,monospace">Get-FileHash 文件 -Algorithm SHA256</code> 核对。</span>
+        <a href="https://github.com/20200505-1/LinkBeam/releases" target="_blank" rel="noopener">全部版本与更新清单 latest.json →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPEN SOURCE ================= -->
+<section class="section" id="opensource" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Open source &amp; credits</div>
+      <h2>站在开源社区的肩膀上。</h2>
+      <p>LinkBeam 以 GPL-3.0-only 开源。每一份引用方案、每一个依赖版本、每一项许可证与修改说明都公开可查；仓库只包含软件本体与构建源码。</p>
+    </div>
+
+    <div class="oss-grid">
+      <div class="lang-card glass reveal">
+        <h3>语言成分</h3>
+        <div class="hint">按随软件交付的源码字节数估算（2026-12-24 实测，排除测试文件；四舍五入到整数百分比）。</div>
+        <div class="lang-bar" id="langBar" role="img" aria-label="Go 62%，HTML/CSS/JavaScript 36%，C# 1%，PowerShell 及其他 1%">
+          <i class="seg-go" style="--d:0s"></i><i class="seg-web" style="--d:.1s"></i><i class="seg-cs" style="--d:.2s"></i><i class="seg-ps" style="--d:.3s"></i>
+        </div>
+        <div class="lang-legend">
+          <div class="lang-item"><span class="dot" style="background:#12b4d9"></span><div><b>Go</b><small>核心服务、协议、发现、传输、投屏客户端、更新与本地 API · 588,224 B</small></div><span class="pct">62%</span></div>
+          <div class="lang-item"><span class="dot" style="background:#f7b335"></span><div><b>HTML / CSS / JavaScript</b><small>内嵌桌面界面、手机网页互传页与交互动效（含 TweetNaCl.js） · 343,060 B</small></div><span class="pct">36%</span></div>
+          <div class="lang-item"><span class="dot" style="background:#9360f6"></span><div><b>C#</b><small>Windows BLE 广播扫描辅助工具 blewatch（.NET Framework） · 7,116 B</small></div><span class="pct">1%</span></div>
+          <div class="lang-item"><span class="dot" style="background:#74839a"></span><div><b>PowerShell / 其他</b><small>构建、打包、测试与发行脚本 · 7,928 B</small></div><span class="pct">1%</span></div>
+        </div>
+        <div class="lang-note">实测精确占比：Go 62.2% · HTML/CSS/JS 36.3% · C# 0.75% · PowerShell 0.84%，合计约 946,328 B。多语言带来优势：Go 单文件原生性能与并发、Web 技术快速打磨界面、C# 直接读取系统 BLE 广播、脚本化可复现构建。</div>
+      </div>
+
+      <div class="credits-card glass reveal" style="--d:.06s">
+        <h3>引用方案与许可</h3>
+        <div class="hint">完整逐项声明见仓库 <a href="https://github.com/20200505-1/LinkBeam/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" style="color:var(--indigo);font-weight:650">THIRD_PARTY_NOTICES.md</a>；许可证全文收录于 <code style="font-family:Consolas,monospace">LICENSES/</code>。</div>
+        <div class="credit-list">
+          <div class="credit"><b>anDrop</b><em>GPL-3.0-only</em></div>
+          <div class="credit"><b>NekoDrop · 华为分享组件</b><em>GPL-3.0-only</em></div>
+          <div class="credit"><b>LocalSend 协议 v2</b><em>Apache-2.0</em></div>
+          <div class="credit"><b>scrcpy-server.jar v3.1</b><em>Apache-2.0</em></div>
+          <div class="credit"><b>Android Debug Bridge 37.0.3</b><em>Apache-2.0</em></div>
+          <div class="credit"><b>go-webview2</b><em>MIT</em></div>
+          <div class="credit"><b>go-winloader</b><em>ISC</em></div>
+          <div class="credit"><b>go-qrcode</b><em>MIT</em></div>
+          <div class="credit"><b>Go 运行时与标准库</b><em>BSD-3-Clause</em></div>
+          <div class="credit"><b>golang.org/x/crypto · sys · …</b><em>BSD-3-Clause</em></div>
+          <div class="credit"><b>TweetNaCl.js v1.0.3</b><em>Unlicense</em></div>
+          <div class="credit"><b>winres v0.3.1（仅构建期）</b><em>ISC / 0BSD</em></div>
+        </div>
+        <div class="oss-actions">
+          <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/LinkBeam/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">第三方声明</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/LinkBeam/tree/main/LICENSES" target="_blank" rel="noopener">许可证全文</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/LinkBeam/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0-only</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/LinkBeam" target="_blank" rel="noopener">GitHub 源码</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal-grid">
+      <div class="legal-card glass reveal">
+        <h3>免责声明</h3>
+        <div class="hint">使用前请阅读；详细条款以仓库文档为准。</div>
+        <ul>
+          <li>光束传送（LinkBeam）是独立的第三方开源工具，与<b>华为、荣耀、小米、OPPO、vivo、苹果、Google</b> 等公司无任何隶属、合作或背书关系；文中品牌与商标归各自权利人所有，仅用于说明兼容性或设备识别。</li>
+          <li>「华为分享」「共享至电脑」「小米互传」「OPPO 互传」「vivo 互传」「荣耀信任环」等协议细节可能随系统版本更新而变化，<b>跨品牌识别结果仅供参考</b>，不保证所有机型或系统版本可用。</li>
+          <li>投屏功能依赖 ADB 调试与 scrcpy 协议，仅适用于已开启开发者选项 / USB 调试的 Android 或鸿蒙 4.0 设备；<b>鸿蒙 6/7 新设备暂不支持投屏</b>。</li>
+          <li>本软件不提供任何云中转、内容分发或账号服务；请仅在自己拥有或已获授权的设备之间传输合法文件，并遵守所在地区法律法规。</li>
+          <li>软件按“现状”提供，不附带任何明示或默示担保；使用本软件产生的数据丢失、设备兼容或网络中断等风险由使用者自行承担。</li>
+        </ul>
+      </div>
+      <div class="legal-card thanks glass reveal" style="--d:.06s">
+        <h3>特别感谢</h3>
+        <div class="hint">没有这些开源工作，就没有光束传送。</div>
+        <ul>
+          <li>感谢 <b>anDrop</b> 作者 TakeruF 及贡献者开源华为分享局域网协议研究，让 Windows 端跨生态互传成为可能。</li>
+          <li>感谢 <b>NekoDrop</b> 贡献者的 <code style="font-family:Consolas,monospace">nekodrop-huaweishare</code> 与 <code style="font-family:Consolas,monospace">win_compat.py</code>，为本项目的协议移植和 Windows 适配提供了清晰参考。</li>
+          <li>感谢 <b>LocalSend、Genymobile scrcpy、Android Debug Bridge、go-webview2、go-qrcode、TweetNaCl.js</b> 与 <b>Go 社区</b>的开源工作。</li>
+          <li>感谢 <b>“小幕 Xiaomu”</b> 官网在页面结构与产品呈现上的启发；本页面为独立设计与实现，未复制其代码或素材。</li>
+          <li>感谢每一位在真实手机上测试互传、投屏和反馈问题的使用者。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <a class="footer-brand" href="#top">
+        <img src="assets/icon.png" width="34" height="34" alt="光束传送图标">
+        <span><b>光束传送 · LinkBeam</b><small>LINKBEAM · LIQUID GLASS</small></span>
+      </a>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="https://github.com/20200505-1/LinkBeam" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/20200505-1/LinkBeam/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/20200505-1/LinkBeam/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/20200505-1/LinkBeam/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>
+        <a href="https://github.com/20200505-1/LinkBeam/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">第三方声明</a>
+        <a href="https://github.com/20200505-1/LinkBeam/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>
+      </nav>
+      <p class="footer-note">Copyright &copy; 2026 LinkBeam contributors · 按 GPL-3.0-only 发布，不含任何担保。本页面为独立设计与实现；品牌与商标归各自权利人所有，与华为、荣耀、小米、OPPO、vivo、Google 等公司无隶属或背书关系。</p>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var doc = document, root = doc.documentElement;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* mobile nav */
+  var nav = doc.getElementById('nav');
+  var navToggle = doc.getElementById('navToggle');
+  function closeNav(){ nav.classList.remove('open'); navToggle.setAttribute('aria-expanded','false'); }
+  if (navToggle) {
+    navToggle.addEventListener('click', function(){
+      var open = nav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    doc.querySelectorAll('.nav-links a, .nav-cta').forEach(function(a){ a.addEventListener('click', closeNav); });
+    doc.addEventListener('click', function(e){ if (!nav.contains(e.target)) closeNav(); });
+  }
+
+  /* scroll progress + nav shrink */
+  var progress = doc.getElementById('progress');
+  var ticking = false;
+  function onScroll(){
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      var y = window.scrollY || doc.documentElement.scrollTop;
+      var max = Math.max(1, doc.documentElement.scrollHeight - window.innerHeight);
+      if (progress) progress.style.width = Math.min(100, (y / max) * 100) + '%';
+      if (nav) nav.classList.toggle('scrolled', y > 24);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* reveal on scroll */
+  var reveals = Array.prototype.slice.call(doc.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* language bar */
+  var langBar = doc.getElementById('langBar');
+  if (langBar) {
+    if ('IntersectionObserver' in window && !reduce) {
+      var io2 = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { langBar.classList.add('animate'); io2.unobserve(langBar); }
+        });
+      }, {threshold:0.4});
+      io2.observe(langBar);
+    } else {
+      langBar.classList.add('animate');
+    }
+  }
+
+  /* hero parallax */
+  var art = doc.getElementById('heroArt');
+  if (art && !reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var raf = null, tx = 0, ty = 0;
+    art.addEventListener('pointermove', function(e){
+      var r = art.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (raf) return;
+      raf = requestAnimationFrame(function(){
+        art.style.setProperty('--px', tx.toFixed(3));
+        art.style.setProperty('--py', ty.toFixed(3));
+        raf = null;
+      });
+    });
+    art.addEventListener('pointerleave', function(){
+      art.style.setProperty('--px','0'); art.style.setProperty('--py','0');
+    });
+  }
+
+  /* copy sha256 */
+  var toast = doc.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 1900);
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      try {
+        var ta = doc.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        doc.body.appendChild(ta); ta.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (err) { reject(err); }
+    });
+  }
+  doc.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy') || '';
+      var label = btn.getAttribute('data-label') || '校验码';
+      copyText(text).then(function(){
+        var prev = btn.textContent;
+        btn.textContent = '已复制'; btn.classList.add('copied');
+        showToast(label + '已复制到剪贴板');
+        setTimeout(function(){ btn.textContent = prev; btn.classList.remove('copied'); }, 1700);
+      }).catch(function(){ showToast('复制失败，请手动选择文本复制'); });
+    });
+  });
+
+  /* footer year stays 2026 per release */
+})();
+</script>
+</body>
+</html>

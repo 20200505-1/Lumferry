@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+
+# 二进制资源
+*.png binary
+*.ico binary
+*.gz binary
+*.exe binary
+*.dll binary
+*.jar binary
+*.syso binary
+*.patch binary
+
+# 网页与文档保持原样
+docs/index.html text eol=lf
+docs/assets/* binary
