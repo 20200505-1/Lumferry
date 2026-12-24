@@ -2218,7 +2218,7 @@ func cmdUI(args []string) int {
 	}
 	sv, err := startUIServing(c, uiServeOptions{port: *port, dir: *dir, linger: *linger})
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "光束传送：", err)
+		fmt.Fprintln(os.Stderr, "光埠快传：", err)
 		return 2
 	}
 	if !*noOpen && os.Getenv("HWSHARE_NO_BROWSER") == "" {
@@ -2226,7 +2226,7 @@ func cmdUI(args []string) int {
 			fmt.Fprintln(os.Stderr, "[ui] 打开浏览器失败:", err)
 		}
 	}
-	fmt.Printf("光束传送 已启动\n  界面:     %s\n  本机:     %s (%s/%d)\n  接收目录: %s\n  保持本窗口（或后台）运行即可；在界面右上角点“退出”结束。\n", sv.url, sv.app.localName(), sv.app.lan.Address, sv.app.lan.Prefix, sv.absDir)
+	fmt.Printf("光埠快传 已启动\n  界面:     %s\n  本机:     %s (%s/%d)\n  接收目录: %s\n  保持本窗口（或后台）运行即可；在界面右上角点“退出”结束。\n", sv.url, sv.app.localName(), sv.app.lan.Address, sv.app.lan.Prefix, sv.absDir)
 
 	sigCtx, stopSig := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stopSig()

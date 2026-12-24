@@ -183,7 +183,7 @@ func loadOrCreateLSIdentity(lanIP string) (tls.Certificate, string, error) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "LinkBeam LocalSend", Organization: []string{"LinkBeam"}},
+		Subject:               pkix.Name{CommonName: "Lumferry LocalSend", Organization: []string{"Lumferry"}},
 		NotBefore:             time.Now().Add(-24 * time.Hour),
 		NotAfter:              time.Now().AddDate(10, 0, 0),
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
@@ -232,7 +232,7 @@ func (ls *localSendService) coreInfoLocked() lsDevice {
 	return lsDevice{
 		Alias:       ls.app.localName(),
 		Version:     lsProtoVersion,
-		DeviceModel: "LinkBeam",
+		DeviceModel: "光埠快传 Lumferry",
 		DeviceType:  "desktop",
 		Fingerprint: ls.fingerprint,
 		Port:        port,
@@ -1679,7 +1679,7 @@ func lsNetErrText(err error, ctx context.Context) string {
 	case strings.Contains(s, "connection refused") || strings.Contains(s, "积极拒绝"):
 		return "对方没有在监听 LocalSend 端口（确认对方已打开 LocalSend 且在同一 Wi-Fi）"
 	case strings.Contains(s, "timeout") || strings.Contains(s, "超时"):
-		return "连接对方超时（确认在同一 Wi-Fi、防火墙已允许 LinkBeam）"
+		return "连接对方超时（确认在同一 Wi-Fi、防火墙已允许光埠快传）"
 	}
 	return "无法连接对方：" + s
 }

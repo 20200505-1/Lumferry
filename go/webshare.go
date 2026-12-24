@@ -178,7 +178,7 @@ func (a *uiApp) startWebShare() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/w/"+token+"/", a.handleWebShare)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, "LinkBeam 网页互传：请使用二维码或链接中的完整地址访问", http.StatusNotFound)
+		http.Error(w, "光埠快传 网页互传：请使用二维码或链接中的完整地址访问", http.StatusNotFound)
 	})
 	srv := &http.Server{
 		Handler:           mux,

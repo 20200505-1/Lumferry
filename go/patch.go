@@ -259,7 +259,7 @@ func writeU64(w *bytes.Buffer, v uint64) {
 
 func cmdMakePatch(args []string) int {
 	if len(args) != 3 {
-		fmt.Fprintln(os.Stderr, "用法: LinkBeam patch <旧exe> <新exe> <输出.patch>")
+		fmt.Fprintln(os.Stderr, "用法: Lumferry patch <旧exe> <新exe> <输出.patch>")
 		return 2
 	}
 	oldData, err := os.ReadFile(args[0])
@@ -287,7 +287,7 @@ func cmdMakePatch(args []string) int {
 
 func cmdApplyPatch(args []string) int {
 	if len(args) != 3 {
-		fmt.Fprintln(os.Stderr, "用法: LinkBeam applypatch <旧exe> <补丁> <输出exe>")
+		fmt.Fprintln(os.Stderr, "用法: Lumferry applypatch <旧exe> <补丁> <输出exe>")
 		return 2
 	}
 	oldData, err := os.ReadFile(args[0])

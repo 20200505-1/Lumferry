@@ -1,29 +1,29 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    构建 LinkBeam 0.1.1 免安装单文件可执行程序。
+    构建光埠快传 Lumferry 0.1.2 免安装单文件可执行程序。
 
 .DESCRIPTION
     在仓库根目录运行：
         pwsh -File scripts/build.ps1
 
-    输出：go/LinkBeam.exe
+    输出：go/Lumferry.exe
     需要：Go 1.26+ 工具链（开发使用 Go 1.27.4），不需要 C 编译器（CGO_ENABLED=0）。
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $goDir = Join-Path $root 'go'
 if (-not (Test-Path (Join-Path $goDir 'go.mod'))) {
-    throw "未找到 go/go.mod，请在 LinkBeam 仓库根目录运行本脚本。"
+    throw "未找到 go/go.mod，请在 光埠快传 Lumferry 仓库根目录运行本脚本。"
 }
 $env:CGO_ENABLED = '0'
 if (-not $env:GOPROXY) { $env:GOPROXY = 'https://goproxy.cn,direct' }
 Push-Location $goDir
 try {
-    Write-Host '正在构建 LinkBeam.exe ...'
-    & go build -trimpath -ldflags '-s -w -H=windowsgui' -o LinkBeam.exe .
+    Write-Host '正在构建 Lumferry.exe ...'
+    & go build -trimpath -ldflags '-s -w -H=windowsgui' -o Lumferry.exe .
     if ($LASTEXITCODE -ne 0) { throw "go build 失败（退出码 $LASTEXITCODE）" }
-    $exe = Join-Path $goDir 'LinkBeam.exe'
+    $exe = Join-Path $goDir 'Lumferry.exe'
     $info = Get-Item $exe
     $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-Host ("构建完成：{0}（{1} 字节）" -f $exe, $info.Length)

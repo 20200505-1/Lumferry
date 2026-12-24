@@ -1,6 +1,6 @@
 # 许可证文本索引
 
-本目录保存 LinkBeam 所引用、链接或内嵌的第三方组件的许可证全文。各组件的版本、版权、对应源码位置与修改说明见仓库根目录的 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。
+本目录保存光埠快传（Lumferry）所引用、链接或内嵌的第三方组件的许可证全文。各组件的版本、版权、对应源码位置与修改说明见仓库根目录的 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。
 
 | 文件 | 许可证 | 适用组件 |
 | --- | --- | --- |

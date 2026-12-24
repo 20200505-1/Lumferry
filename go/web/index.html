@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>光束传送 · LINKBEAM</title>
+<title>光埠快传 · LUMFERRY</title>
 <link rel="icon" type="image/png" href="/assets/icon.png?v=2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1411,9 +1411,9 @@ html{scroll-behavior:smooth}
 <header class="topbar glass" id="topbar">
   <div class="brand">
     <div class="brand-mark">
-      <img src="/assets/icon.png?v=2" alt="光束传送" draggable="false">
+      <img src="/assets/icon.png?v=2" alt="光埠快传" draggable="false">
     </div>
-    <div class="brand-text"><b>光束传送</b><span>LINKBEAM · LIQUID GLASS</span></div>
+    <div class="brand-text"><b>光埠快传</b><span>LUMFERRY · LIQUID GLASS</span></div>
   </div>
   <nav class="seg" id="seg" data-i="0">
     <i class="seg-thumb"></i>
@@ -1431,7 +1431,7 @@ html{scroll-behavior:smooth}
     <button class="icon-btn" id="btnScan" title="重新扫描附近设备">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg>
     </button>
-    <button class="icon-btn danger" id="btnQuit" title="彻底退出光束传送（停止后台服务；只关窗口请点右侧 ×）">
+    <button class="icon-btn danger" id="btnQuit" title="彻底退出光埠快传（停止后台服务；只关窗口请点右侧 ×）">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
     </button>
     <span class="win-ctrls" id="winCtrls">
@@ -1542,7 +1542,7 @@ html{scroll-behavior:smooth}
         <div class="recv-body dim" id="rxBody">
           <div class="kv"><span>状态</span><b id="rxState">未开启</b></div>
           <div class="kv"><span>直传端口</span><b id="rxPort">—</b></div>
-          <div class="kv"><span>保存到</span><span class="kv-r"><button class="link-btn" id="rxDirBtn" title="在资源管理器中打开">光束传送</button><button class="link-btn subtle" id="rxDirChange" type="button" title="更改收到的文件保存位置">更改</button></span></div>
+          <div class="kv"><span>保存到</span><span class="kv-r"><button class="link-btn" id="rxDirBtn" title="在资源管理器中打开">光埠快传</button><button class="link-btn subtle" id="rxDirChange" type="button" title="更改收到的文件保存位置">更改</button></span></div>
           <div class="kv"><span>自动接收（无需确认）</span><button class="switch small" id="autoSwitch" role="switch" aria-checked="false" title="自动接收"><i></i></button></div>
           <div class="rule"></div>
           <div class="incoming" id="incoming">
@@ -1733,7 +1733,7 @@ html{scroll-behavior:smooth}
             <button class="link-btn muted" id="setAccentReset" type="button">恢复默认蓝</button>
           </div>
           <div class="accent-preview" aria-hidden="true">
-            <span class="ap-title">隔空互传 · 光束传送</span>
+            <span class="ap-title">隔空互传 · 光埠快传</span>
             <span class="ap-bar"><i></i></span>
             <span class="ap-btn">发送</span>
           </div>
@@ -1769,7 +1769,7 @@ html{scroll-behavior:smooth}
           <div class="set-title">设备名称</div>
           <p class="set-desc">显示在手机 / 平板「华为分享」列表里的名字；改名后接收端会立即用新名字重新广播。</p>
           <div class="set-line">
-            <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · LinkBeam" autocomplete="off" spellcheck="false">
+            <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · Lumferry" autocomplete="off" spellcheck="false">
             <button class="btn primary" id="setNameSave">保存</button>
           </div>
           <p class="set-hint">1–40 个字符；留空保存 = 恢复默认名称（主机名-PC）。</p>
@@ -1789,9 +1789,9 @@ html{scroll-behavior:smooth}
 
         <section class="set-sec" id="setSaveSec">
           <div class="set-title">收到的文件保存位置</div>
-          <p class="set-desc">华为分享直传、共享至电脑、闪传联盟（LocalSend）和网页互传收到的文件都会保存到这里；默认在软件所在目录的「光束传送」文件夹（自动创建，例如 D:\Software\LinkBeam\光束传送）。可以手动填写路径，也可以点“选择…”用系统文件夹选择框挑一个目录；选好后会记住，下次启动仍然保存到这个文件夹。</p>
+          <p class="set-desc">华为分享直传、共享至电脑、闪传联盟（LocalSend）和网页互传收到的文件都会保存到这里；默认在软件所在目录的「光埠快传」文件夹（自动创建，例如 D:\Software\Lumferry\光埠快传）。可以手动填写路径，也可以点“选择…”用系统文件夹选择框挑一个目录；选好后会记住，下次启动仍然保存到这个文件夹。</p>
           <div class="set-line">
-            <input class="glass-input" id="setSaveDir" placeholder="例如 D:\LinkBeam 收到的文件" autocomplete="off" spellcheck="false">
+            <input class="glass-input" id="setSaveDir" placeholder="例如 D:\Lumferry 收到的文件" autocomplete="off" spellcheck="false">
             <button class="btn ghost" id="setSaveDirPick" type="button" title="打开系统的“选择文件夹”对话框">选择…</button>
             <button class="btn primary" id="setSaveDirSave" type="button">保存</button>
           </div>
@@ -1810,7 +1810,7 @@ html{scroll-behavior:smooth}
             </div>
             <button class="switch" id="setAutoStart" role="switch" aria-checked="false" title="开机自启动"><i></i></button>
           </div>
-          <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run → "LinkBeam.exe" -tray）。</p>
+          <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run → 主程序 -tray）。</p>
         </section>
 
         <section class="set-sec">
@@ -1829,10 +1829,10 @@ html{scroll-behavior:smooth}
       <section class="set-sec about-sec" id="setAboutSec">
         <div class="about-hero">
           <div class="about-brand">
-            <img class="about-logo" src="/assets/icon.png?v=2" alt="光束传送">
+            <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
             <div>
-              <h3>光束传送 <span>LINKBEAM</span></h3>
-              <p>版本 <b id="aboutVer">0.1.1</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              <h3>光埠快传 <span>LUMFERRY</span></h3>
+              <p>版本 <b id="aboutVer">0.1.2</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
             </div>
           </div>
           <div class="about-actions">
@@ -1851,7 +1851,7 @@ html{scroll-behavior:smooth}
           <div class="upd-msg" id="updMsg">尚未检查。点击「检查更新」获取最新版本信息；优先使用增量补丁，仅下载变化部分。</div>
           <div class="upd-progress"><i id="updBar"></i></div>
           <ul class="upd-notes" id="updNotes" hidden></ul>
-          <div class="upd-meta" id="updMeta">更新只覆盖 LinkBeam.exe：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。</div>
+          <div class="upd-meta" id="updMeta">更新只覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。</div>
         </div>
         <div class="about-tabs" id="aboutTabs" role="tablist">
           <button type="button" class="about-tab on" data-atab="overview">概览与优势</button>
@@ -1935,7 +1935,7 @@ html{scroll-behavior:smooth}
         <div class="web-nets" id="webNets"></div>
         <p class="set-hint" id="webHint">手机扫码方法：系统<b>相机</b>扫二维码，或用<b>浏览器 / 微信「扫一扫」</b>（微信里打开后点右上角「···」→「在浏览器打开」）。iPhone / iPad / Mac 用相机或 Safari 扫码；安卓（含鸿蒙 4.0、vivo / OPPO / 小米 / 荣耀）同样可用浏览器或微信。手机需连到电脑同一 Wi-Fi；链接含一次性随机令牌，仅同网段知道链接的设备能访问，关闭开关后二维码立即失效。</p>
         <div class="web-e2e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg><span><b>端到端加密（LB-E2E v1）：</b>每次开启生成一次性 X25519 密钥，配合 XSalsa20-Poly1305 加密所有文件与请求，密钥只在本机与扫码设备之间协商；<b>不经过任何服务器</b>，文件只保存在电脑本机保存目录，<b>不会保存到本机以外的地方</b>。</span></div>
-        <div class="dual-stats" id="webStats">尚无活动 · 收到的文件会存进「光束传送」文件夹</div>
+        <div class="dual-stats" id="webStats">尚无活动 · 收到的文件会存进「光埠快传」文件夹</div>
       </div>
     </div>
   </div>
@@ -1961,7 +1961,7 @@ html{scroll-behavior:smooth}
         <div class="kv-line"><span>状态</span><b id="lsState">未开启</b></div>
         <div class="kv-line"><span>服务指纹</span><code id="lsFp">—</code></div>
         <p class="set-hint" id="lsHint">电脑端无需打开 LocalSend：在雷达上点选紫色「闪传联盟」设备后，从右侧发送台直接发文件，对方 LocalSend 会弹出接收确认；对方发来时也会自动出现在右侧传输动态。</p>
-        <div class="dual-stats v" id="lsStats">UDP 224.0.0.167:53317 · 公告每 5 秒一次 · 接收自动保存到「光束传送」文件夹</div>
+        <div class="dual-stats v" id="lsStats">UDP 224.0.0.167:53317 · 公告每 5 秒一次 · 接收自动保存到「光埠快传」文件夹</div>
       </section>
       <section class="set-sec">
         <div class="set-row">
@@ -2017,7 +2017,7 @@ html{scroll-behavior:smooth}
       <button class="btn ghost" id="askDecline">拒绝</button>
       <button class="btn primary" id="askAccept">接收</button>
     </div>
-    <p class="ask-hint">确认后会保存到本机「光束传送」文件夹</p>
+    <p class="ask-hint">确认后会保存到本机「光埠快传」文件夹</p>
   </div>
 </div>
 
@@ -2027,12 +2027,12 @@ html{scroll-behavior:smooth}
   <div class="modal glass quit-confirm">
     <div class="qc-head">
       <div class="qc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div>
-      <h2>要退出光束传送吗？</h2>
+      <h2>要退出光埠快传吗？</h2>
     </div>
     <div class="qc-body">顶栏的 <b>⏻ 电源</b> 和右上角的 <b>×</b> 作用不一样，按你的需要选：</div>
     <div class="qc-compare">
       <div class="qc-row q2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 12h6"/></svg><div><b>只关窗口（右上角 ×）</b><span>窗口收进托盘，华为分享接收、网页互传、闪传联盟继续在后台运行，手机照样能发文件到本机。</span></div></div>
-      <div class="qc-row q1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><div><b>彻底退出（⏻ 电源）</b><span>停止后台服务和托盘图标，释放全部监听端口；手机暂时搜不到本机，下次双击 LinkBeam.exe 重新打开。</span></div></div>
+      <div class="qc-row q1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><div><b>彻底退出（⏻ 电源）</b><span>停止后台服务和托盘图标，释放全部监听端口；手机暂时搜不到本机，下次双击主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）重新打开。</span></div></div>
     </div>
     <div class="qc-actions">
       <button class="btn ghost" id="quitCancel" type="button">取消</button>
@@ -2046,8 +2046,8 @@ html{scroll-behavior:smooth}
     <div class="quit-ic">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </div>
-    <h2>光束传送已退出</h2>
-    <p>可以关闭这个页面了。下次双击 <b>LinkBeam.exe</b> 即可再次打开。</p>
+    <h2>光埠快传已退出</h2>
+    <p>可以关闭这个页面了。下次双击主程序（<b>Lumferry.exe</b> / 旧版 <b>LinkBeam.exe</b>）即可再次打开。</p>
   </div>
 </div>
 
@@ -2771,7 +2771,7 @@ function renderReceive(){
   $('#rxBody').classList.toggle('dim', !rx.running);
   $('#rxState').textContent = rx.starting ? '正在启动…' : rx.running ? '运行中 · 对附近可见' : '未开启';
   $('#rxPort').textContent = rx.running && rx.port ? String(rx.port) : '—';
-  const dir = rx.dir || S.recvDir || '光束传送';
+  const dir = rx.dir || S.recvDir || '光埠快传';
   const btn = $('#rxDirBtn');
   btn.textContent = dirLeaf(dir);
   btn.title = '在资源管理器中打开：' + dir;
@@ -2919,7 +2919,7 @@ function upsertTransfer(t){
   renderDock();
   if (t.state === 'done' || (t.state === 'failed' && activeState(t.state) === false)) renderIncoming();
   if (t.state === 'done'){
-    if (t.dir === 'recv' && t.kind !== 'smb') toast(`已保存到 ${dirLeaf(S.recvDir || '光束传送')}：${(t.saved || []).length} 个文件`, 'ok');
+    if (t.dir === 'recv' && t.kind !== 'smb') toast(`已保存到 ${dirLeaf(S.recvDir || '光埠快传')}：${(t.saved || []).length} 个文件`, 'ok');
     else if (t.dir === 'send') toast(`已送达 ${t.peerName || t.peer}`, 'ok');
   } else if (t.state === 'declined' && t.dir === 'send'){
     toast(t.kind === 'localsend'
@@ -3092,7 +3092,7 @@ function renderSmbList(){
 function renderSmbFoot(){
   const sb = S.smb, foot = $('#smbFoot');
   if (!sb.connected){ foot.innerHTML = '<span>旧款鸿蒙：华为分享 → 共享至电脑（SMB1 · TCP 445）</span>'; return; }
-  foot.innerHTML = `<span>已连接 ${esc(sb.host)}:${sb.port} · ${esc(sb.share)}${sb.path ? '\\' + esc(sb.path) : ''} · ${sb.entries.length} 项</span><span>下载保存到本机「光束传送」· 拖入文件即上传到当前文件夹</span>`;
+  foot.innerHTML = `<span>已连接 ${esc(sb.host)}:${sb.port} · ${esc(sb.share)}${sb.path ? '\\' + esc(sb.path) : ''} · ${sb.entries.length} 项</span><span>下载保存到本机「光埠快传」· 拖入文件即上传到当前文件夹</span>`;
 }
 
 async function smbList(path){
@@ -4349,7 +4349,7 @@ function renderSettings(){
   sw.setAttribute('aria-checked', st.autoStartActive ? 'true' : 'false');
   sw.classList.toggle('waiting', !st.autoStartSupported);
   $('#setAutoHint').textContent = st.autoStartSupported
-    ? (st.autoStartActive ? '已启用：登录 Windows 后自动在托盘驻留（"LinkBeam.exe" -tray）。' : '写入当前用户启动项（HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run → "LinkBeam.exe" -tray）。')
+    ? (st.autoStartActive ? '已启用：登录 Windows 后自动在托盘驻留（主程序 -tray）。' : '写入当前用户启动项（HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run → 主程序 -tray）。')
     : '开机自启动目前只支持 Windows。';
   const lanSel = $('#setLan'), lanHint = $('#setLanHint');
   if (lanSel){
@@ -4370,7 +4370,7 @@ function renderSettings(){
       }
       if (st.lanPending){
         const pend = list.find(x => x.address === cur);
-        t += `；已保存改为「${cur ? (pend ? pend.name + ' · ' + pend.address : cur) : '自动（全部在线网卡）'}」，点右上角⏻退出光束传送后重新打开生效`;
+        t += `；已保存改为「${cur ? (pend ? pend.name + ' · ' + pend.address : cur) : '自动（全部在线网卡）'}」，点右上角⏻退出光埠快传后重新打开生效`;
       } else {
         t += '（手机连哪个网络都能发现本机）';
       }
@@ -4523,7 +4523,7 @@ function renderUpdate(){
   if (rsBtn) rsBtn.hidden = phase !== 'ready';
 
   const title = $('#updTitle'), badge = $('#updBadge'), sub = $('#updSub'), msg = $('#updMsg'), notes = $('#updNotes'), bar = $('#updBar'), meta = $('#updMeta');
-  let t = '检查更新', b = '', s = '', m = '', isErr = false, showNotes = false, metaTxt = '更新只覆盖 LinkBeam.exe：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。';
+  let t = '检查更新', b = '', s = '', m = '', isErr = false, showNotes = false, metaTxt = '更新只覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。';
   const pct = clamp(Number(u.progress) || 0, 0, 100);
   const total = Number(u.total) || Number(u.asset && u.asset.size) || 0;
   const got = Number(u.downloaded) || 0;
@@ -4547,7 +4547,7 @@ function renderUpdate(){
     t = '正在应用增量补丁'; b = 'PATCH'; m = '正在本机合成新版本并校验目标 SHA-256，不会修改任何用户文件…';
   } else if (phase === 'ready'){
     t = `更新 v${u.latestVersion || ''} 已就绪`; b = 'READY'; s = '100%';
-    m = `已下载并校验 ${u.delta ? '增量补丁' : '完整安装包'}。点击「重启并安装」后自动退出、只覆盖 LinkBeam.exe 并重新启动；原安装位置、配置、保存目录和互传文件保持不变。`;
+    m = `已下载并校验 ${u.delta ? '增量补丁' : '完整安装包'}。点击「重启并安装」后自动退出、只覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）并重新启动；原安装位置、配置、保存目录和互传文件保持不变。`;
   } else if (phase === 'uptodate'){
     t = '当前已是最新版本'; b = '最新'; s = `v${cur}`; m = `当前版本 v${cur} 已是最新，无需更新。`;
   } else if (phase === 'error'){
@@ -4666,7 +4666,7 @@ async function saveLanInterface(){
     renderSettings();
     if (j.restartNeeded){
       const item = ((S.settings && S.settings.lanList) || []).find(x => x.address === val);
-      toast(`已保存：改为 ${item ? ('只用 ' + item.name + ' · ' + item.address) : '自动（全部在线网卡同时广播）'}，请点右上角⏻退出光束传送后重新打开生效`, 'info');
+      toast(`已保存：改为 ${item ? ('只用 ' + item.name + ' · ' + item.address) : '自动（全部在线网卡同时广播）'}，请点右上角⏻退出光埠快传后重新打开生效`, 'info');
     } else {
       toast('网卡设置已保存', 'ok');
     }
@@ -4835,7 +4835,7 @@ function renderWebShare(){
   if (stats){
     stats.className = 'dual-stats';
     if (!running && !w.uploads && !w.downloads){
-      stats.textContent = '尚无活动 · 收到的文件会存进 ' + dirLeaf(S.recvDir || (S.settings && S.settings.saveDir) || '光束传送') + ' 文件夹';
+      stats.textContent = '尚无活动 · 收到的文件会存进 ' + dirLeaf(S.recvDir || (S.settings && S.settings.saveDir) || '光埠快传') + ' 文件夹';
     } else {
       const bits = [];
       bits.push(`已接收 ${w.uploads || 0} 个文件`);

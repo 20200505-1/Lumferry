@@ -267,7 +267,7 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 			applyDir = a.defaultRecvDir
 		} else {
 			if strings.ContainsAny(want, "\x00\n\r") || !filepath.IsAbs(want) {
-				writeAPIError(w, errors.New(`保存位置需要填写完整的绝对路径，例如 D:\LinkBeamFiles`))
+				writeAPIError(w, errors.New(`保存位置需要填写完整的绝对路径，例如 D:\LumferryFiles`))
 				return
 			}
 			if abs, err := filepath.Abs(want); err == nil {

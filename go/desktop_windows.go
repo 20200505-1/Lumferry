@@ -470,7 +470,7 @@ func desktopMain(mode string) int {
 	var c commonFlags
 	sv, err := startUIServing(c, uiServeOptions{port: 0, dir: "", linger: 0, desktop: true})
 	if err != nil {
-		messageBox("启动失败："+err.Error(), "光束传送")
+		messageBox("启动失败："+err.Error(), "光埠快传")
 		return 2
 	}
 	writeServiceState(sv.url)
@@ -599,7 +599,7 @@ func showTrayMenu(hwnd uintptr) {
 		return
 	}
 	defer procDestroyMenu.Call(menu)
-	procAppendMenuW.Call(menu, mfString, 1, uintptr(unsafe.Pointer(u16("打开光束传送"))))
+	procAppendMenuW.Call(menu, mfString, 1, uintptr(unsafe.Pointer(u16("打开光埠快传"))))
 	procAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	procAppendMenuW.Call(menu, mfString, 2, uintptr(unsafe.Pointer(u16("退出"))))
 	var pt point
@@ -638,7 +638,7 @@ func runTray(url string, requestQuit func()) bool {
 		LpszClassName: className,
 	}
 	procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
-	hwnd, _, _ := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(u16("光束传送"))), 0, 0, 0, 0, 0, 0, 0, hInst, 0)
+	hwnd, _, _ := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(u16("光埠快传"))), 0, 0, 0, 0, 0, 0, 0, hInst, 0)
 	if hwnd == 0 {
 		return false
 	}
@@ -665,7 +665,7 @@ func addTrayIcon(hwnd, icon uintptr) {
 	nid.UFlags = niMessage | niIcon | niTip
 	nid.UCallbackMessage = wmApp + 1
 	nid.HIcon = icon
-	copyUTF16(nid.SzTip[:], "光束传送 · 点击打开")
+	copyUTF16(nid.SzTip[:], "光埠快传 Lumferry · 点击打开")
 	r, _, _ := procShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&nid)))
 	trayReady = r != 0
 }
@@ -857,7 +857,7 @@ func runUIWindow(url string) int {
 		y = 0
 	}
 	hwnd, _, _ := procCreateWindowExW.Call(
-		wsExAppWindow, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(u16("光束传送"))),
+		wsExAppWindow, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(u16("光埠快传"))),
 		frameStyle, uintptr(x), uintptr(y), uintptr(ww), uintptr(wh), 0, 0, hInst, 0)
 	if hwnd == 0 {
 		return 1
@@ -882,7 +882,7 @@ func runUIWindow(url string) int {
 		if url != "" {
 			_ = openBrowser(url)
 		}
-		messageBox("无法启动内置窗口（WebView2 运行时不可用）。已改用默认浏览器打开界面。\n可从微软官网安装 “Microsoft Edge WebView2 Runtime” 后再试。", "光束传送")
+		messageBox("无法启动内置窗口（WebView2 运行时不可用）。已改用默认浏览器打开界面。\n可从微软官网安装 “Microsoft Edge WebView2 Runtime” 后再试。", "光埠快传")
 		procDestroyWindow.Call(hwnd)
 		return 1
 	}

@@ -29,17 +29,17 @@ func main() {
 	must(rs.SetIcon(winres.ID(1), icon))
 
 	vi := version.Info{}
-	vi.SetFileVersion("0.1.1.0")
-	vi.SetProductVersion("0.1.1.0")
+	vi.SetFileVersion("0.1.2.0")
+	vi.SetProductVersion("0.1.2.0")
 	vi.Type = version.App
 	for _, lang := range []uint16{0x0409, 0x0804} {
 		for _, kv := range [][2]string{
-			{version.FileDescription, "光束传送 LinkBeam"},
-			{version.ProductName, "光束传送"},
-			{version.InternalName, "LinkBeam"},
-			{version.OriginalFilename, "LinkBeam.exe"},
-			{version.CompanyName, "LinkBeam"},
-			{version.LegalCopyright, "LinkBeam contributors · GPL-3.0-only"},
+			{version.FileDescription, "光埠快传・Lumferry"},
+			{version.ProductName, "光埠快传"},
+			{version.InternalName, "Lumferry"},
+			{version.OriginalFilename, "Lumferry.exe"},
+			{version.CompanyName, "Lumferry"},
+			{version.LegalCopyright, "Lumferry contributors · GPL-3.0-only"},
 		} {
 			must(vi.Set(lang, kv[0], kv[1]))
 		}

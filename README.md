@@ -1,23 +1,23 @@
-# 光束传送 · LinkBeam
+# 光埠快传 · Lumferry
 
 <p>
-  <img src="docs/assets/icon.png" width="76" align="left" alt="LinkBeam icon" style="margin-right:16px" />
+  <img src="docs/assets/icon.png" width="76" align="left" alt="Lumferry icon" style="margin-right:16px" />
   <strong>Windows 局域网互传、扫码网页互传、跨品牌设备发现与手机投屏工具。</strong><br/>
   浅色液态玻璃界面 · 免安装单文件 · 本地直连 · 端到端加密网页互传 · 增量自更新
 </p>
 
 <br clear="left"/>
 
-[![Version](https://img.shields.io/badge/version-0.1.1-5b6cf6?style=flat-square)](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1)
+[![Version](https://img.shields.io/badge/version-0.1.2-5b6cf6?style=flat-square)](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-2f7de1?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-2ea44f?style=flat-square)](#下载与安装)
 [![Language](https://img.shields.io/badge/language-Go%20%7C%20HTML%2FCSS%2FJS-00add8?style=flat-square)](#语言成分)
 
-**光束传送（LinkBeam）** 把电脑与手机之间的近场互传集中在一个桌面窗口里：隔空互传（鸿蒙 6/7 华为分享直连、鸿蒙 4.0 共享至电脑、LocalSend 兼容、浏览器扫码网页互传）、跨品牌设备雷达、手机投屏与鼠标反向控制、剪贴板同步、文件拖拽互传全部本地完成，不经过云端，不需要注册账号。
+**光埠快传（Lumferry）** 把电脑与手机之间的近场互传集中在一个桌面窗口里：隔空互传（鸿蒙 6/7 华为分享直连、鸿蒙 4.0 共享至电脑、LocalSend 兼容、浏览器扫码网页互传）、跨品牌设备雷达、手机投屏与鼠标反向控制、剪贴板同步、文件拖拽互传全部本地完成，不经过云端，不需要注册账号。
 
-**官方入口：** [光束传送 LinkBeam 官网](https://20200505-1.github.io/LinkBeam/) · [v0.1.1 发布与下载](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1) · 搜索关键词：**光束传送**、**LinkBeam**、Windows 局域网互传
+**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/LinkBeam/) · [v0.1.2 发布与下载](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
 
-> 当前版本 **0.1.1**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
+> 当前版本 **0.1.2**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
 
 ---
 
@@ -44,13 +44,13 @@
 
 | 文件 | 适用场景 | 下载 |
 | --- | --- | --- |
-| `LinkBeam-0.1.1.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.6 MB） | [GitHub Releases v0.1.1](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1) |
-| `LinkBeam-0.1.0-to-0.1.1.patch` | 已在使用 0.1.0 时手动增量升级（约 3.2 MB） | [GitHub Releases v0.1.1](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1) |
+| `Lumferry-0.1.2.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.6 MB） | [GitHub Releases v0.1.2](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2) |
+| `Lumferry-0.1.1-to-0.1.2.patch` | 已在使用 0.1.1 时手动增量升级（约 2.3 MB） | [GitHub Releases v0.1.2](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2) |
 | `latest.json` | 软件内「设置 → 关于与更新 → 检查更新」的更新清单 | [latest.json](latest.json) |
 
 **使用步骤**
 
-1. 从 [Releases](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1) 下载 `LinkBeam-0.1.1.exe`，放到任意文件夹（例如 `D:\Software\LinkBeam\`）。
+1. 从 [Releases](https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2) 下载 `Lumferry-0.1.2.exe`，放到任意文件夹（例如 `D:\Software\Lumferry\`）。
 2. 双击运行。程序是单个原生窗口应用，会在托盘常驻，不弹出命令行窗口。
 3. 首次运行如出现 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可（开源程序未购买商业代码签名证书）。
 4. 手机与电脑连接同一局域网，打开手机「华为分享 / 共享至电脑」，或在电脑上开启「扫描」；也可以点击「网页互传」用手机相机 / 微信 / 浏览器扫码。
@@ -61,7 +61,7 @@
 - Windows 10 / 11 x64。
 - 界面依赖系统自带的 **Microsoft Edge WebView2 Runtime**（Windows 11 与大多数已更新的 Windows 10 已内置；若缺失可安装微软官方运行时）。
 - 投屏需要手机开启开发者选项与 USB / 无线调试，且设备为 Android 或鸿蒙 4.0（鸿蒙 6/7 新设备暂不支持投屏）。
-- 不需要管理员权限；不写入系统服务；配置保存在当前用户的 `%LOCALAPPDATA%\hwshare`。默认在软件所在盘符的 `LinkBeam\光束传送` 建立接收文件夹，可在设置里自定义并记忆。
+- 不需要管理员权限；不写入系统服务；配置保存在当前用户的 `%LOCALAPPDATA%\hwshare`。默认在软件所在盘符的 `Lumferry\光埠快传` 建立接收文件夹，可在设置里自定义并记忆。
 
 ---
 
@@ -112,7 +112,7 @@
 - **网页互传端到端加密（LB-E2E v1）**：浏览器端使用 X25519 + XSalsa20-Poly1305（TweetNaCl.js），密钥仅存在于浏览器与电脑内存，网页传输不经云端，也不落盘明文密钥。
 - **LocalSend HTTPS**：与 LocalSend 兼容设备启用 HTTPS。
 - **华为分享直传 / 共享至电脑（SMB1）**：文件在本机与手机之间的局域网直传，属于上述协议自身的局域网传输，不经过第三方服务器；由于协议局限，此通道**不额外叠加本软件的端到端加密**，界面会如实提示。
-- **保存位置可控**：收到的文件只写入用户指定的保存目录（默认在软件所在位置新建「光束传送」文件夹），可随时更改并记忆；支持打开所在文件夹。
+- **保存位置可控**：收到的文件只写入用户指定的保存目录（默认在软件所在位置新建「光埠快传」文件夹），可随时更改并记忆；支持打开所在文件夹。
 - **没有隐私遥测**：更新检查只请求公开的 `latest.json` 清单，不携带设备名、文件列表、MAC、IP 等任何身份信息；更新日志同样不包含设备与个人文件信息。
 - **最小权限**：免安装，不写系统服务，不主动申请管理员权限；只在需要投屏时于本机数据目录解压 ADB / scrcpy 组件。
 
@@ -127,7 +127,7 @@
 
 界面截图（已脱敏，仅示意）：
 
-![光束传送主界面示意](docs/assets/app-main.png)
+![光埠快传主界面示意](docs/assets/app-main.png)
 
 ---
 
@@ -137,12 +137,12 @@
 
 | 语言 | 占比（取整） | 实测字节 | 说明 |
 | --- | ---: | ---: | --- |
-| Go | 62% | 588,224 B（62.2%） | 核心服务、协议、发现、传输、投屏客户端、更新与本地 HTTP API |
-| HTML / CSS / JavaScript | 36% | 343,060 B（36.3%） | 内嵌桌面界面、手机网页互传页与全局交互动效（含 TweetNaCl.js 18,456 B） |
+| Go | 62% | 589,000 B（62.2%） | 核心服务、协议、发现、传输、投屏客户端、更新与本地 HTTP API |
+| HTML / CSS / JavaScript | 36% | 343,294 B（36.2%） | 内嵌桌面界面、手机网页互传页与全局交互动效（含 TweetNaCl.js 18,456 B） |
 | C# | 1% | 7,116 B（0.75%） | Windows BLE 广播扫描辅助工具 `blewatch`（.NET Framework，编译后内嵌） |
 | PowerShell / 其他 | 1% | 7,928 B（0.84%） | 构建、打包、测试与发行脚本 |
 
-合计约 946,328 B。语言占比按整数展示，合计 100%。
+合计约 947,338 B。语言占比按整数展示，合计 100%。
 
 ---
 
@@ -185,9 +185,9 @@
    - `https://raw.githubusercontent.com/20200505-1/LinkBeam/main/latest.json`
    - `https://20200505-1.github.io/LinkBeam/latest.json`
    - 开发 / 测试时可用环境变量 `LINKBEAM_UPDATE_URL` 指向本地清单。
-2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.0 → 0.1.1 约 3.2 MB，约为完整包的 20.6%）；否则下载完整包。
+2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.1 → 0.1.2 约 2.3 MB，约为完整包的 14.5%）；否则下载完整包。
 3. 下载后校验 SHA-256；补丁采用内容定义分块（CDC）+ deflate 压缩的二进制差异操作流，应用后再次校验目标文件 SHA-256，任何校验失败自动回退下载完整包一次。
-4. 更新包准备就绪后，重启脚本等待旧进程退出，**备份旧 exe 到更新目录，仅覆盖原安装路径的 `LinkBeam.exe`，然后重新启动**。
+4. 更新包准备就绪后，重启脚本等待旧进程退出，**备份旧 exe 到更新目录，仅覆盖原安装路径的 `Lumferry.exe`，然后重新启动**。
 5. 更新不会触碰用户配置、保存位置、身份密钥、已收到的文件、工具缓存或安装目录结构；升级后原保存位置与设置保持原样。
 
 更新清单格式（`latest.json`）示例见仓库根目录文件；`docs/latest.json` 为 GitHub Pages 镜像副本。
@@ -202,7 +202,7 @@
 cd go
 $env:GOPROXY = 'https://goproxy.cn,direct'
 $env:CGO_ENABLED = '0'
-go build -trimpath -ldflags '-s -w -H=windowsgui' -o LinkBeam.exe .
+go build -trimpath -ldflags '-s -w -H=windowsgui' -o Lumferry.exe .
 ```
 
 或直接运行仓库脚本：
@@ -218,9 +218,9 @@ pwsh -File scripts/build.ps1
 - 生成 / 应用增量补丁 CLI：
 
 ```powershell
-.\LinkBeam.exe patch 旧版.exe 新版.exe 输出.patch
-.\LinkBeam.exe applypatch 旧版.exe 输出.patch 还原.exe
-.\LinkBeam.exe version
+.\Lumferry.exe patch 旧版.exe 新版.exe 输出.patch
+.\Lumferry.exe applypatch 旧版.exe 输出.patch 还原.exe
+.\Lumferry.exe version
 ```
 
 ---
@@ -228,10 +228,10 @@ pwsh -File scripts/build.ps1
 ## 常见问题
 
 **Q：需要安装吗？**
-A：不需要。`LinkBeam.exe` 是免安装单文件程序，下载后双击直接使用。首次运行只会在当前用户 `%LOCALAPPDATA%\hwshare` 写入配置与身份密钥，并在默认保存盘符下创建「光束传送」接收文件夹。
+A：不需要。`Lumferry.exe` 是免安装单文件程序，下载后双击直接使用。首次运行只会在当前用户 `%LOCALAPPDATA%\hwshare` 写入配置与身份密钥，并在默认保存盘符下创建「光埠快传」接收文件夹。
 
 **Q：更新会不会覆盖我的设置、保存位置或已收到的文件？**
-A：不会。检查更新与安装过程只替换 `LinkBeam.exe` 本身，旧文件会备份到 `%LOCALAPPDATA%\hwshare\update\LinkBeam.exe.bak`；配置、保存目录、密钥、工具与已收文件保持不变。
+A：不会。检查更新与安装过程只替换 `Lumferry.exe` 本身，旧文件会备份到 `%LOCALAPPDATA%\hwshare\update\` 目录；配置、保存目录、密钥、工具与已收文件保持不变。
 
 **Q：为什么有些小米 / OPPO / vivo / 荣耀设备只能识别、不能直接互传？**
 A：这些厂商的互传协议并未公开完整规范，且随系统版本变化。本软件通过 mDNS / BLE 广播识别品牌并给出可用操作建议，不伪造官方协议；你可以改用网页互传、LocalSend 模式或让手机通过华为分享 / 共享至电脑发送到本机。
@@ -246,7 +246,7 @@ A：请确认手机已开启开发者选项与 USB 调试（或无线调试）�
 
 ## 免责声明
 
-- 光束传送（LinkBeam）是独立的第三方开源工具，与华为、荣耀、小米、OPPO、vivo、苹果、Google 等公司无任何隶属、合作或背书关系；文中出现的品牌与商标归各自权利人所有，仅用于说明兼容性或设备识别。
+- 光埠快传（Lumferry）是独立的第三方开源工具，与华为、荣耀、小米、OPPO、vivo、苹果、Google 等公司无任何隶属、合作或背书关系；文中出现的品牌与商标归各自权利人所有，仅用于说明兼容性或设备识别。
 - 「华为分享」「共享至电脑」「小米互传」「OPPO 互传」「vivo 互传」「荣耀信任环」等协议细节可能随系统版本更新而变化，跨品牌识别结果仅供参考，不保证所有机型或系统版本可用。
 - 投屏功能依赖 ADB 调试与 scrcpy 协议，仅适用于已开启开发者选项 / USB 调试的 Android 或鸿蒙 4.0 设备；鸿蒙 6/7 新设备暂不支持投屏。
 - 本软件不提供任何云中转、内容分发或账号服务；请仅在自己拥有或已获授权的设备之间传输合法文件，并遵守所在地区法律法规。

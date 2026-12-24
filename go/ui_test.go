@@ -48,7 +48,7 @@ func TestUIIndexAndState(t *testing.T) {
 	var buf bytes.Buffer
 	_, _ = buf.ReadFrom(resp.Body)
 	html := buf.String()
-	if !strings.Contains(html, "光束传送") || !strings.Contains(html, "LINKBEAM") {
+	if !strings.Contains(html, "光埠快传") || !strings.Contains(html, "LUMFERRY") {
 		t.Fatal("index html is missing the embedded console page")
 	}
 
@@ -312,19 +312,19 @@ func TestUISettingsDeviceName(t *testing.T) {
 		}
 		return out
 	}
-	out := post(`{"deviceName":"小赵的电脑 · LinkBeam"}`)
+	out := post(`{"deviceName":"小赵的电脑 · Lumferry"}`)
 	if out["ok"] != true {
 		t.Fatalf("settings POST failed: %+v", out)
 	}
-	if app.localName() != "小赵的电脑 · LinkBeam" {
+	if app.localName() != "小赵的电脑 · Lumferry" {
 		t.Fatalf("localName = %q", app.localName())
 	}
 	st := app.statePayload()
 	me, _ := st["me"].(map[string]any)
-	if me == nil || me["name"] != "小赵的电脑 · LinkBeam" {
+	if me == nil || me["name"] != "小赵的电脑 · Lumferry" {
 		t.Fatalf("state me.name not updated: %+v", st["me"])
 	}
-	if cfg := loadConfig(); cfg.DeviceName != "小赵的电脑 · LinkBeam" {
+	if cfg := loadConfig(); cfg.DeviceName != "小赵的电脑 · Lumferry" {
 		t.Fatalf("config not persisted: %+v", cfg)
 	}
 	// 留空保存 = 恢复默认名称

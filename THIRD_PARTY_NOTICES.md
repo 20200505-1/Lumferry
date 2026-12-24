@@ -1,9 +1,9 @@
 # 第三方组件、引用方案与许可声明
 
-**光束传送 · LinkBeam v0.1.1**  
-Copyright (c) 2026 LinkBeam contributors
+**光埠快传 · Lumferry v0.1.2**  
+Copyright (c) 2026 Lumferry contributors
 
-本文件逐项说明 LinkBeam 引用、改写、链接、内嵌或参考的第三方项目、版本、许可证、对应源码位置与修改情况。除另有说明外，本仓库中的第三方许可证全文位于 [`LICENSES/`](LICENSES/)，本项目的整体许可证全文位于 [`LICENSE`](LICENSE)。
+本文件逐项说明 Lumferry 引用、改写、链接、内嵌或参考的第三方项目、版本、许可证、对应源码位置与修改情况。除另有说明外，本仓库中的第三方许可证全文位于 [`LICENSES/`](LICENSES/)，本项目的整体许可证全文位于 [`LICENSE`](LICENSE)。
 
 > 本软件整体按 **GPL-3.0-only** 分发。以下声明不改变各组件自身许可证；如本文件与许可证正文不一致，以许可证正文为准。
 
@@ -13,12 +13,12 @@ Copyright (c) 2026 LinkBeam contributors
 
 | 项目 | 内容 |
 | --- | --- |
-| 名称 | 光束传送 / LinkBeam |
-| 版本 | 0.1.1（Windows x64 免安装单文件） |
+| 名称 | 光埠快传 / Lumferry |
+| 版本 | 0.1.2（Windows x64 免安装单文件） |
 | 许可证 | GNU General Public License v3.0 only（SPDX：`GPL-3.0-only`） |
 | 许可证全文 | [`LICENSE`](LICENSE)、[`LICENSES/GPL-3.0-only.txt`](LICENSES/GPL-3.0-only.txt) |
 | 对应源码 | 本仓库 `go/`、`scripts/`、`tools/` 目录（与发布二进制相同版本标签） |
-| 版权 | Copyright (c) 2026 LinkBeam contributors |
+| 版权 | Copyright (c) 2026 Lumferry contributors |
 | 担保 | 无任何明示或默示担保，按“现状”提供 |
 
 由于本项目参考并改写了 GPL-3.0-only 的华为分享协议实现（anDrop、NekoDrop 的 `nekodrop-huaweishare` 组件），本项目整体以 GPL-3.0-only 发布，并公开完整对应源码。
@@ -179,7 +179,7 @@ Copyright (c) 2026 LinkBeam contributors
 | 版本 | v0.3.1 |
 | 版权 | Copyright (c) 2021 Thomas Combeléran |
 | 许可证 | ISC / 0BSD 风格许可（全文见 [`LICENSES/ISC-winres.txt`](LICENSES/ISC-winres.txt)） |
-| 使用位置 | `tools/verinfo/main.go`，仅在构建时生成 Windows 版本资源 `go/rsrc_windows_amd64.syso`（包含图标、版本号 0.1.1.0、版权说明） |
+| 使用位置 | `tools/verinfo/main.go`，仅在构建时生成 Windows 版本资源 `go/rsrc_windows_amd64.syso`（包含图标、版本号 0.1.2.0、版权说明） |
 | 是否随 exe 分发 | 否（仅生成资源，不包含 winres 代码） |
 
 ### 3.12 BLE 辅助工具 `blewatch`
@@ -225,11 +225,11 @@ Copyright (c) 2026 LinkBeam contributors
 
 ## 6. 商标与免责声明
 
-- 光束传送（LinkBeam）是独立的第三方开源项目，与华为、荣耀、小米、OPPO、vivo、苹果、Google 等公司无任何隶属、合作、赞助或背书关系。
+- 光埠快传（Lumferry）是独立的第三方开源项目，与华为、荣耀、小米、OPPO、vivo、苹果、Google 等公司无任何隶属、合作、赞助或背书关系。
 - “华为分享”“共享至电脑”“小米互传”“OPPO 互传”“vivo 互传”“荣耀信任环”“Android”“Windows”等名称与标识为其各自权利人的商标，仅用于客观说明兼容性、设备识别或运行平台。
 - 本仓库不包含任何厂商闭源二进制、SDK、证书或私有密钥；内嵌的第三方组件均保留原版并附许可证。
 - 第三方项目的作者与贡献者不对本软件提供担保或技术支持；使用本软件的风险由使用者自行承担。
 
 ---
 
-*最后更新：2026-12-24 · 适用于 LinkBeam 0.1.1*
+*最后更新：2026-12-24 · 适用于 光埠快传 Lumferry 0.1.2*

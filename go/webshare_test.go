@@ -236,7 +236,7 @@ func TestWebSharePageUploadDownload(t *testing.T) {
 	pageB, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	page := string(pageB)
-	if resp.StatusCode != 200 || !strings.Contains(page, "光束传送 · 网页互传") || !strings.Contains(page, "TEST-PC") {
+	if resp.StatusCode != 200 || !strings.Contains(page, "光埠快传 · 网页互传") || !strings.Contains(page, "TEST-PC") {
 		t.Fatalf("unexpected page: status=%d body=%q", resp.StatusCode, page[:min(len(page), 200)])
 	}
 	for _, want := range []string{`src="assets/icon.png"`, "端到端加密", "不会保存到除本机以外", "nacl", "X25519"} {

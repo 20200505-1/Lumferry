@@ -114,13 +114,13 @@ func TestSettingsSaveDir(t *testing.T) {
 	}
 }
 
-// 默认保存位置 = 软件（exe）所在目录下新建的「光束传送」文件夹（例如 D:\Software\LinkBeam\光束传送）。
+// 默认保存位置 = 软件（exe）所在目录下新建的「光埠快传」文件夹（例如 D:\Software\LinkBeam\光埠快传）。
 func TestDesktopRecvDirBeside(t *testing.T) {
-	if desktopRecvFolderName != "光束传送" {
-		t.Fatalf("default folder name = %q want 光束传送", desktopRecvFolderName)
+	if desktopRecvFolderName != "光埠快传" {
+		t.Fatalf("default folder name = %q want 光埠快传", desktopRecvFolderName)
 	}
 	exe := filepath.Join("D:\\", "Software", "LinkBeam", "LinkBeam.exe")
-	want := filepath.Join("D:\\", "Software", "LinkBeam", "光束传送")
+	want := filepath.Join("D:\\", "Software", "LinkBeam", "光埠快传")
 	if got := desktopRecvDirBeside(exe); got != want {
 		t.Fatalf("desktopRecvDirBeside(%q) = %q want %q", exe, got, want)
 	}

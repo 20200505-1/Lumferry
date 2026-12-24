@@ -18,7 +18,7 @@ const webSharePageHTML = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#eef4ff">
-<title>光束传送 · 网页互传</title>
+<title>光埠快传 · 网页互传</title>
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <style>
@@ -112,9 +112,9 @@ body{
 <div id="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="wrap">
   <div class="top">
-    <img class="logo" src="assets/icon.png" alt="光束传送 LinkBeam">
+    <img class="logo" src="assets/icon.png" alt="光埠快传 Lumferry">
     <div>
-      <h1>光束传送 · 网页互传</h1>
+      <h1>光埠快传 · 网页互传</h1>
       <p><span><i class="live"></i>已连接：{{NAME}}</span></p>
     </div>
   </div>
@@ -155,7 +155,7 @@ body{
   <p class="foot">
     <b>同一 Wi-Fi 直连</b> · 文件不经过任何服务器、不上传云端<br>
     <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg><span><b>隐私承诺：</b>收到的文件只保存在这台电脑本机的保存目录里，不会保存到除本机以外的任何地方，也不会发给第三方。</span></span>
-    <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>由电脑上的 <b>光束传送 LinkBeam</b> 提供 · 关闭网页互传或退出软件后，本链接立即失效。</span></span>
+    <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>由电脑上的 <b>光埠快传・Lumferry</b> 提供 · 关闭网页互传或退出软件后，本链接立即失效。</span></span>
   </p>
 </div>
 <script>{{NACL}}</script>
@@ -431,7 +431,7 @@ body{
       }).catch(function(e){
         bar.classList.remove('on');
         btn.disabled = false; renderPicked();
-        setStatus(upStatus, '上传失败：' + (e && e.message ? e.message : '网络中断') + '。请确认手机和电脑仍在同一 Wi-Fi、LinkBeam 仍在运行后重试', 'err');
+        setStatus(upStatus, '上传失败：' + (e && e.message ? e.message : '网络中断') + '。请确认手机和电脑仍在同一 Wi-Fi、光埠快传仍在运行后重试', 'err');
       });
     }
     next(0);
@@ -460,7 +460,7 @@ body{
         KEY = null; SID = ''; setEnc('', '加密会话已失效，正在重新连接…'); boot();
         return;
       }
-      listEl.innerHTML = '<div class="empty">读取失败：请确认电脑上的 LinkBeam 仍在运行</div>';
+      listEl.innerHTML = '<div class="empty">读取失败：请确认电脑上的光埠快传仍在运行</div>';
     });
   }
   listEl.addEventListener('click', function(e){

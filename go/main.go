@@ -97,18 +97,18 @@ func (c *commonFlags) resolveLAN() (*lanInfo, error) {
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `LinkBeam（光束传送）— Windows 上的华为分享（HarmonyOS 6/7 同局域网协议）Go 实现
+	fmt.Fprint(os.Stderr, `Lumferry（光埠快传）— Windows 上的华为分享（HarmonyOS 6/7 同局域网协议）Go 实现
 
 用法:
-  LinkBeam                                        双击或直接运行：原生桌面窗口「光束传送」（WebView2 + 托盘，无命令行黑框）
-  LinkBeam -tray                                  只驻留后台服务 + 托盘图标（开机自启动用的就是这个）
-  LinkBeam -ui-child <url>                        内部使用：承载界面的原生窗口子进程
-  LinkBeam ui       [参数]                        浏览器调试模式（本地服务 + 默认浏览器打开，可带 -port / -no-open / -dir / -linger）
-  LinkBeam discover [参数]                        搜索局域网里开启“华为分享”的设备
-  LinkBeam receive  [参数]                        作为接收端，等待手机/平板发来文件
-  LinkBeam send     -peer <IP|名字> -file <路径>...   向手机/平板发送文件（-file 可多次指定）
-  LinkBeam selftest                               本机回环自检（接收 + 拒绝两条路径）
-  LinkBeam identity                               显示本机身份（UDID / SenderID / NodeID / 密钥路径）
+  Lumferry                                        双击或直接运行：原生桌面窗口「光埠快传」（WebView2 + 托盘，无命令行黑框）
+  Lumferry -tray                                  只驻留后台服务 + 托盘图标（开机自启动用的就是这个）
+  Lumferry -ui-child <url>                        内部使用：承载界面的原生窗口子进程
+  Lumferry ui       [参数]                        浏览器调试模式（本地服务 + 默认浏览器打开，可带 -port / -no-open / -dir / -linger）
+  Lumferry discover [参数]                        搜索局域网里开启“华为分享”的设备
+  Lumferry receive  [参数]                        作为接收端，等待手机/平板发来文件
+  Lumferry send     -peer <IP|名字> -file <路径>...   向手机/平板发送文件（-file 可多次指定）
+  Lumferry selftest                               本机回环自检（接收 + 拒绝两条路径）
+  Lumferry identity                               显示本机身份（UDID / SenderID / NodeID / 密钥路径）
 
 通用参数:
   -address <IPv4>   本机用于分享的地址（默认自动选 Wi-Fi 网卡）
@@ -124,10 +124,10 @@ send     参数: -peer / -to、-file（可多次）、-port（已知端口时跳
 旧款鸿蒙设备（HarmonyOS 2/3/4 等，discover 里标“旧式(无端口)”的设备）:
   它们在手机/平板上没有新 LAN 协议端口，走“华为分享 → 共享至电脑”的 SMB1 服务（TCP 445）:
     手机/平板端: 设置 > 更多连接 > 华为分享 → 打开“共享至电脑”，记下“电脑端访问验证”的用户名/密码
-  LinkBeam smb-shares -peer <IP> -user <用户名> -pass <密码>                     查看可访问的共享（内部存储 / 相册；可用 -try <共享名> 指定只试某个名字）
-  LinkBeam smb-ls     -peer <IP> -user <用户名> -pass <密码> [-share 内部存储] [-path DCIM]
-  LinkBeam smb-get    -peer <IP> -user <用户名> -pass <密码> -remote <共享内文件路径> [-out .\received]
-  LinkBeam smb-put    -peer <IP> -user <用户名> -pass <密码> -file <本地文件>... [-path Download] [-overwrite]
+  Lumferry smb-shares -peer <IP> -user <用户名> -pass <密码>                     查看可访问的共享（内部存储 / 相册；可用 -try <共享名> 指定只试某个名字）
+  Lumferry smb-ls     -peer <IP> -user <用户名> -pass <密码> [-share 内部存储] [-path DCIM]
+  Lumferry smb-get    -peer <IP> -user <用户名> -pass <密码> -remote <共享内文件路径> [-out .\received]
+  Lumferry smb-put    -peer <IP> -user <用户名> -pass <密码> -file <本地文件>... [-path Download] [-overwrite]
   SMB 命令通用参数: -share（默认 内部存储，另有 相册）、-port（默认 445）、-debug
 `)
 }
@@ -254,7 +254,7 @@ func cmdDiscover(args []string) int {
 		if p.Old {
 			fmt.Printf("注：“旧式(无端口)”设备是 HarmonyOS 2/3/4 一脉的老式发现记录，手机端没有新 LAN 协议端口，send/receive 的直传协议用不了；\n")
 			fmt.Printf("    但可以把它们接进来：在设备上打开“华为分享 → 共享至电脑”，然后执行\n")
-			fmt.Printf("    LinkBeam smb-shares -peer %s -user <用户名> -pass <密码>   （详见 hwshare-go help）\n", p.Host)
+			fmt.Printf("    Lumferry smb-shares -peer %s -user <用户名> -pass <密码>   （详见 Lumferry help）\n", p.Host)
 			break
 		}
 	}
@@ -506,8 +506,8 @@ func cmdSend(args []string) int {
 				fmt.Fprintf(os.Stderr, "找到 %s (%s)，但它是旧式记录（hicomversion=%s，没有 LAN 协议端口）。\n", oldSeen.Name, oldSeen.Host, oldSeen.Version)
 				fmt.Fprintln(os.Stderr, "这类 HarmonyOS 2/3/4 设备不能走新 LAN 协议，但可以用 SMB 通道：")
 				fmt.Fprintf(os.Stderr, "  1) 在设备上：设置 > 更多连接 > 华为分享 → 打开“共享至电脑”，记下用户名/密码\n")
-				fmt.Fprintf(os.Stderr, "  2) 在电脑上：LinkBeam smb-put -peer %s -user <用户名> -pass <密码> -file <文件>\n", oldSeen.Host)
-				fmt.Fprintf(os.Stderr, "  查看目录：LinkBeam smb-ls -peer %s -user <用户名> -pass <密码>\n", oldSeen.Host)
+				fmt.Fprintf(os.Stderr, "  2) 在电脑上：Lumferry smb-put -peer %s -user <用户名> -pass <密码> -file <文件>\n", oldSeen.Host)
+				fmt.Fprintf(os.Stderr, "  查看目录：Lumferry smb-ls -peer %s -user <用户名> -pass <密码>\n", oldSeen.Host)
 				return 1
 			}
 			fmt.Fprintf(os.Stderr, "没有在 %.0f 秒内找到 “%s”。请确认手机已打开“华为分享”（所有人可见），或直接用 IP 加 -port 指定。\n", *find, target)

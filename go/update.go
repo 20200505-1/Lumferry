@@ -382,7 +382,7 @@ func (a *uiApp) downloadURL(raw string, expectSize int64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "LinkBeam/"+appVersion)
+	req.Header.Set("User-Agent", "Lumferry/"+appVersion)
 	req.Header.Set("Accept", "application/octet-stream")
 	resp, err := updateDownloadClient.Do(req)
 	if err != nil {
@@ -551,7 +551,7 @@ func fetchUpdateManifest(urls []string, client *http.Client) (updateManifest, st
 				ch <- result{err: err.Error()}
 				return
 			}
-			req.Header.Set("User-Agent", "LinkBeam/"+appVersion)
+			req.Header.Set("User-Agent", "Lumferry/"+appVersion)
 			req.Header.Set("Accept", "application/json")
 			req.Header.Set("Cache-Control", "no-cache")
 			resp, err := client.Do(req)
