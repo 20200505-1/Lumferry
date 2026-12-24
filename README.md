@@ -15,11 +15,11 @@
 
 **光埠快传（Lumferry）** 把电脑与手机之间的近场互传集中在一个桌面窗口里：隔空互传（鸿蒙 6/7 华为分享直连、鸿蒙 4.0 共享至电脑、LocalSend 兼容、浏览器扫码网页互传）、跨品牌设备雷达、手机投屏与鼠标反向控制、剪贴板同步、文件拖拽互传全部本地完成，不经过云端，不需要注册账号。
 
-**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.10 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
+**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.10 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) · [Gitee 开源镜像](https://gitee.com/MrZhaoik/Lumferry) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
 
 > 当前版本 **0.1.10**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
 >
-> 仓库与官网已统一为 **Lumferry**（`github.com/20200505-1/Lumferry` · `20200505-1.github.io/Lumferry/`）；旧 `LinkBeam` GitHub 仓库、Release 与 raw 链接自动跳转，旧官网路径已停用；安装文件名 `LinkBeam.exe` 继续保留以兼容旧版升级；配置目录已更名为 `%LOCALAPPDATA%\Lumferry`，旧目录数据在首次启动时自动迁移，旧目录保留不删除。
+> 仓库与官网已统一为 **Lumferry**（`github.com/20200505-1/Lumferry` · `gitee.com/MrZhaoik/Lumferry` · `20200505-1.github.io/Lumferry/`）；旧 `LinkBeam` GitHub 仓库、Release 与 raw 链接自动跳转，旧官网路径已停用；安装文件名 `LinkBeam.exe` 继续保留以兼容旧版升级；配置目录已更名为 `%LOCALAPPDATA%\Lumferry`，旧目录数据在首次启动时自动迁移，旧目录保留不删除。
 
 ---
 
@@ -270,6 +270,7 @@ A：请确认手机已开启开发者选项与 USB 调试（或无线调试）�
 ## 相关链接
 
 - GitHub 仓库：<https://github.com/20200505-1/Lumferry>
+- Gitee 开源镜像：<https://gitee.com/MrZhaoik/Lumferry>
 - GitHub Releases：<https://github.com/20200505-1/Lumferry/releases>
 - 项目官网（GitHub Pages）：<https://20200505-1.github.io/Lumferry/>
 - 问题反馈：<https://github.com/20200505-1/Lumferry/issues>

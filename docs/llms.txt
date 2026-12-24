@@ -6,6 +6,7 @@
 
 - 官网：https://20200505-1.github.io/Lumferry/
 - GitHub 仓库：https://github.com/20200505-1/Lumferry
+- Gitee 开源镜像：https://gitee.com/MrZhaoik/Lumferry
 - v0.1.10 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10
 - Windows 免安装版下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.10/Lumferry-0.1.10.exe
 - 更新清单：https://20200505-1.github.io/Lumferry/latest.json

@@ -43,7 +43,7 @@
       "@id": "https://20200505-1.github.io/Lumferry/#publisher",
       "name": "光埠快传 Lumferry 项目",
       "url": "https://github.com/20200505-1/Lumferry",
-      "sameAs": ["https://github.com/20200505-1/Lumferry"]
+      "sameAs": ["https://github.com/20200505-1/Lumferry", "https://gitee.com/MrZhaoik/Lumferry"]
     },
     {
       "@type": "SoftwareApplication",
@@ -78,7 +78,7 @@
         "浅色液态玻璃界面、主题色与自定义背景裁剪",
         "LBPATCH1 增量自更新，保留用户配置与已收文件"
       ],
-      "sameAs": ["https://github.com/20200505-1/Lumferry"]
+      "sameAs": ["https://github.com/20200505-1/Lumferry", "https://gitee.com/MrZhaoik/Lumferry"]
     },
     {
       "@type": "WebPage",
@@ -491,6 +491,14 @@ section[id]{scroll-margin-top:104px}
 .credit b{font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .credit em{margin-left:auto;flex:none;font-style:normal;font-size:9.5px;font-weight:750;color:var(--indigo);background:rgba(91,92,246,.09);padding:2px 6px;border-radius:6px;white-space:nowrap}
 .oss-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
+.repo-mirror{margin-top:18px;padding:20px 24px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.repo-mirror .rm-icon{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#ef5b52,#c71d23);box-shadow:0 12px 24px -12px rgba(199,29,35,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.repo-mirror .rm-icon svg{width:23px;height:23px}
+.repo-mirror .rm-main{flex:1;min-width:250px}
+.repo-mirror .rm-main b{display:block;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.repo-mirror .rm-main p{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+.repo-mirror .rm-url{display:inline-block;margin-top:7px;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:650;color:var(--indigo);background:rgba(91,92,246,.08);padding:3px 7px;border-radius:7px}
+.repo-mirror .btn{flex:none}
 .legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
 .legal-card{padding:28px}
 .legal-card ul{display:grid;gap:9px;list-style:none}
@@ -610,6 +618,10 @@ section[id]{scroll-margin-top:104px}
     <a class="nav-ghost" href="https://github.com/20200505-1/Lumferry" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.89-.01-1.75-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.98c.85 0 1.71.12 2.51.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.38-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
       GitHub
+    </a>
+    <a class="nav-ghost" href="https://gitee.com/MrZhaoik/Lumferry" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.2-5.7"/><path d="M20.8 6.4v5.2h-5.2"/><path d="M12 8.2v7.6h4.3"/></svg>
+      Gitee
     </a>
     <a class="nav-cta" href="https://github.com/20200505-1/Lumferry/releases/download/v0.1.10/Lumferry-0.1.10.exe">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
@@ -978,6 +990,7 @@ section[id]{scroll-margin-top:104px}
         <span>系统要求：Windows 10 / 11 x64，Microsoft Edge WebView2 Runtime（多数系统已内置）。</span>
         <span>校验码可在 PowerShell 中用 <code style="font-family:Consolas,monospace">Get-FileHash 文件 -Algorithm SHA256</code> 核对。</span>
         <a href="https://github.com/20200505-1/Lumferry/releases" target="_blank" rel="noopener">全部版本与更新清单 latest.json →</a>
+        <a href="https://gitee.com/MrZhaoik/Lumferry" target="_blank" rel="noopener">Gitee 开源镜像 →</a>
       </div>
     </div>
   </div>
@@ -1030,8 +1043,19 @@ section[id]{scroll-margin-top:104px}
           <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/Lumferry/tree/main/LICENSES" target="_blank" rel="noopener">许可证全文</a>
           <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/Lumferry/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0-only</a>
           <a class="btn btn-ghost btn-sm" href="https://github.com/20200505-1/Lumferry" target="_blank" rel="noopener">GitHub 源码</a>
+          <a class="btn btn-ghost btn-sm" href="https://gitee.com/MrZhaoik/Lumferry" target="_blank" rel="noopener">Gitee 源码</a>
         </div>
       </div>
+    </div>
+
+    <div class="repo-mirror glass reveal">
+      <span class="rm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.2-5.7"/><path d="M20.8 6.4v5.2h-5.2"/><path d="M12 8.2v7.6h4.3"/></svg></span>
+      <div class="rm-main">
+        <b>Gitee 开源镜像 · MrZhaoik/Lumferry</b>
+        <p>光埠快传 · Lumferry 在 Gitee 的同步仓库：免安装的 Windows 局域网互传、扫码网页互传与手机投屏工具。源码、README、许可证、第三方声明与更新日志与 GitHub 同步维护，国内访问更稳定。</p>
+        <span class="rm-url">gitee.com/MrZhaoik/Lumferry</span>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="https://gitee.com/MrZhaoik/Lumferry" target="_blank" rel="noopener">查看 Gitee 仓库详情 →</a>
     </div>
 
     <div class="legal-grid">
@@ -1072,6 +1096,7 @@ section[id]{scroll-margin-top:104px}
       </a>
       <nav class="footer-links" aria-label="页脚链接">
         <a href="https://github.com/20200505-1/Lumferry" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://gitee.com/MrZhaoik/Lumferry" target="_blank" rel="noopener">Gitee</a>
         <a href="https://github.com/20200505-1/Lumferry/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/20200505-1/Lumferry/issues" target="_blank" rel="noopener">问题反馈</a>
         <a href="https://github.com/20200505-1/Lumferry/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>
