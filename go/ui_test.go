@@ -567,3 +567,47 @@ func TestUILANInterfaceSetting(t *testing.T) {
 		t.Fatalf("lanAddress should be cleared: %+v", cfg)
 	}
 }
+
+// 主界面右上角的本机胶囊应可直接编辑名称，复用 /api/settings 并支持恢复默认。
+func TestHostChipQuickRenameUI(t *testing.T) {
+	app, srv := newTestUIApp(t)
+	resp, err := http.Get(srv.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	_, _ = buf.ReadFrom(resp.Body)
+	resp.Body.Close()
+	html := buf.String()
+	for _, want := range []string{
+		`<button type="button" class="host-chip" id="hostChip"`,
+		`class="host-edit-ic"`,
+		`<div class="host-pop hidden" id="hostPop"`,
+		`id="hostNameInput"`, `id="hostNameSave"`, `id="hostNameReset"`, `id="hostNameCancel"`,
+		`function openHostNameEditor()`, `function saveHostName(reset)`, `initHostNameEditor();`,
+		`post('/api/settings', { deviceName: name })`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("index.html is missing quick rename hook %q", want)
+		}
+	}
+	out := map[string]any{}
+	for _, body := range []string{`{"deviceName":"书房主机"}`, `{"deviceName":""}`} {
+		r, err := http.Post(srv.URL+"/api/settings", "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = json.NewDecoder(r.Body).Decode(&out)
+		r.Body.Close()
+		if err != nil || out["ok"] != true {
+			t.Fatalf("settings POST %s failed: %v %+v", body, err, out)
+		}
+		if body == `{"deviceName":"书房主机"}` {
+			if app.localName() != "书房主机" || app.settingsPayload()["deviceName"] != "书房主机" {
+				t.Fatalf("rename via settings API not applied: %+v", app.settingsPayload())
+			}
+		} else if app.localName() != defaultName() {
+			t.Fatalf("empty deviceName should restore default, got %q", app.localName())
+		}
+	}
+}

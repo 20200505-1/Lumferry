@@ -6,16 +6,16 @@
 
 - 官网：https://20200505-1.github.io/Lumferry/
 - GitHub 仓库：https://github.com/20200505-1/Lumferry
-- v0.1.8 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.8
-- Windows 免安装版下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.8/Lumferry-0.1.8.exe
+- v0.1.9 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.9
+- Windows 免安装版下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.9/Lumferry-0.1.9.exe
 - 更新清单：https://20200505-1.github.io/Lumferry/latest.json
-- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.8/SHA256SUMS.txt
+- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.9/SHA256SUMS.txt
 
 ## 关键信息
 
 - 名称：光埠快传 Lumferry（别名：光埠快传、Lumferry）
 - 平台：Windows 10 / 11 x64，单文件免安装（约 15.6 MB）
-- 版本：0.1.8
+- 版本：0.1.9
 - 开源许可：GPL-3.0-only
 - 核心技术：Go、HTML/CSS/JavaScript、WebView2
 - 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（WebRTC + TweetNaCl 端到端加密）、手机投屏（scrcpy 协议 + WebCodecs 解码）、剪贴板同步、增量自更新

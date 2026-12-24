@@ -36,16 +36,16 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 		switch r.URL.Path {
 		case "/latest.json":
 			m := updateManifest{
-				Version: "0.1.9",
+				Version: "0.2.0",
 				Notes:   []string{"test note"},
 				Full: updateAsset{
-					File: "Lumferry-0.1.9.exe", URL: srv.URL + "/full.exe",
+					File: "Lumferry-0.2.0.exe", URL: srv.URL + "/full.exe",
 					Size: int64(len(newExe)), SHA256: shaHex(newExe),
 				},
 				Patches: []updatePatch{{
-					From: "0.1.8",
+					From: "0.1.9",
 					updateAsset: updateAsset{
-						File: "Lumferry-0.1.8-to-0.1.9.patch", URL: "/delta.patch",
+						File: "Lumferry-0.1.9-to-0.2.0.patch", URL: "/delta.patch",
 						Size: int64(len(patch)), SHA256: shaHex(patch),
 						TargetSHA256: shaHex(newExe), TargetSize: int64(len(newExe)),
 					},
@@ -65,7 +65,7 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 	t.Setenv("LINKBEAM_UPDATE_URL", srv.URL+"/latest.json")
 	a := &uiApp{hub: newEventHub()}
 	st := a.checkForUpdate()
-	if st.Error != "" || !st.HasUpdate || !st.Delta || st.LatestVersion != "0.1.9" {
+	if st.Error != "" || !st.HasUpdate || !st.Delta || st.LatestVersion != "0.2.0" {
 		t.Fatalf("检查更新结果异常: %+v", st)
 	}
 	if st.Asset.URL == "" || st.Asset.Size != int64(len(patch)) {
@@ -171,7 +171,7 @@ func TestAboutEndpoint(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["version"] != "0.1.8" {
+	if payload["version"] != "0.1.9" {
 		t.Fatalf("version=%v", payload["version"])
 	}
 }

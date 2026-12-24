@@ -104,12 +104,50 @@ button{font-family:inherit}
 
 .top-right{margin-left:auto;display:flex;align-items:center;gap:5px}
 .host-chip{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 10px;border-radius:14px;margin-right:2px;
-  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14);}
+  font-family:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .25s,box-shadow .25s,transform .25s cubic-bezier(.3,1.4,.5,1);}
+.host-chip:hover{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.5),inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px -6px rgba(var(--acc-deep-rgb),.42)}
+.host-chip:active{transform:scale(.97)}
+.host-chip:focus-visible{outline:2px solid rgba(var(--acc-rgb),.7);outline-offset:2px}
+.host-chip.editing{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.13)}
+.host-chip.just{animation:hostChipPop .65s cubic-bezier(.25,1.5,.4,1)}
+@keyframes hostChipPop{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.host-edit-ic{width:12px;height:12px;display:grid;place-items:center;flex:none;opacity:.45;color:var(--dim);margin-left:-3px;transition:opacity .2s,color .2s,transform .2s}
+.host-edit-ic svg{width:11px;height:11px;display:block}
+.host-chip:hover .host-edit-ic,.host-chip.editing .host-edit-ic{opacity:1;color:var(--acc-deep);transform:rotate(-6deg)}
 .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;animation:pulseDot 2.2s ease-out infinite}
 @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
-.host-text{line-height:1.2}
+.host-text{display:block;line-height:1.2;min-width:0}
 .host-text b{display:block;font-size:12.5px;font-weight:650;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.host-text span{font-size:10.5px;color:var(--faint);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.host-text span{display:block;font-size:10.5px;color:var(--faint);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+
+/* 本机名称编辑浮层：从右上角本机胶囊处展开 */
+.host-pop{position:fixed;z-index:70;width:min(334px,calc(100vw - 24px));padding:16px 16px 14px;border-radius:22px;transform-origin:top right;
+  background:linear-gradient(150deg,rgba(255,255,255,.97) 0%,rgba(244,249,255,.93) 55%,rgba(236,245,255,.92) 100%);
+  box-shadow:0 26px 58px -22px rgba(16,48,112,.42),0 8px 20px -12px rgba(16,48,112,.22),inset 0 0 0 1px rgba(var(--acc-rgb),.22),inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  animation:hostPopIn .3s cubic-bezier(.22,1.35,.36,1) both;}
+.host-pop.hidden{display:none}
+@keyframes hostPopIn{from{opacity:0;transform:translateY(-9px) scale(.92)}to{opacity:1;transform:none}}
+.host-pop-head{display:flex;align-items:center;gap:10px}
+.host-pop-ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(145deg,var(--acc-hi,#40b8ff),var(--acc,#0a84ff) 58%,var(--acc-2,#3a2ff5));
+  box-shadow:0 8px 16px -8px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.48)}
+.host-pop-ic svg{width:15px;height:15px}
+.host-pop-ttl{min-width:0;flex:1;line-height:1.25}
+.host-pop-ttl b{display:block;font-size:13.5px;font-weight:800;letter-spacing:.03em;color:var(--txt)}
+.host-pop-ttl span{display:block;margin-top:2px;font-size:10.5px;color:var(--faint)}
+.host-pop-x{width:26px;height:26px;border:0;border-radius:9px;display:grid;place-items:center;flex:none;cursor:pointer;color:var(--dim);background:rgba(20,60,120,.06);transition:background .2s,color .2s,transform .2s}
+.host-pop-x:hover{background:rgba(20,60,120,.12);color:var(--txt);transform:scale(1.06)}
+.host-pop-x svg{width:12px;height:12px}
+.host-pop-input{margin-top:12px;height:42px;font-size:13px;font-weight:650}
+.host-pop-hint{margin-top:8px;font-size:10.5px;line-height:1.55;color:var(--faint)}
+.host-pop-acts{margin-top:12px;display:flex;align-items:center;gap:8px}
+.host-pop-gap{flex:1}
+.host-pop-acts .btn{height:34px;padding:0 16px;font-size:12px}
+.host-pop-reset{border:0;background:none;padding:4px 2px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:650;color:var(--dim);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(var(--acc-rgb),.4);transition:color .2s}
+.host-pop-reset:hover{color:var(--acc-deep)}
 @media (max-width:1220px){
   .seg button{width:84px}
   .seg-thumb{width:84px}
@@ -656,6 +694,9 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
 .seg button.on{color:#0757d6}
 .seg-thumb{background:linear-gradient(140deg,#ffffff,#e4efff);box-shadow:inset 0 1px 0 #fff,0 6px 16px -4px rgba(24,66,160,.32),0 0 0 1px rgba(90,146,236,.32)}
 .host-chip{background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(110,150,216,.34),inset 0 1px 0 #fff,0 2px 8px -4px rgba(30,70,150,.18)}
+.host-chip:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.46),inset 0 1px 0 #fff,0 6px 14px -6px rgba(var(--acc-deep-rgb),.34)}
+.host-chip.editing{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.12),0 6px 14px -6px rgba(var(--acc-deep-rgb),.3)}
+.host-edit-ic{color:rgba(16,38,70,.7)}
 .icon-btn{color:rgba(12,34,68,.86);background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(110,150,216,.34),0 4px 10px -4px rgba(30,70,150,.26)}
 .icon-btn:hover{background:linear-gradient(150deg,#fff,#e7f1ff);color:#0757d6}
 .icon-btn.danger:hover{color:#d92d20;background:linear-gradient(150deg,rgba(255,69,58,.14),rgba(255,69,58,.06))}
@@ -1486,9 +1527,10 @@ html{scroll-behavior:smooth}
     <button data-view="mirror">投屏</button>
   </nav>
   <div class="top-right">
-    <div class="host-chip" id="hostChip"><span class="pulse-dot"></span>
-      <div class="host-text"><b id="meName">—</b><span id="meIp">—</span></div>
-    </div>
+    <button type="button" class="host-chip" id="hostChip" aria-haspopup="dialog" aria-expanded="false" title="点击修改本机名称"><span class="pulse-dot"></span>
+      <span class="host-text"><b id="meName">—</b><span id="meIp">—</span></span>
+      <span class="host-edit-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+    </button>
     <button class="icon-btn" id="btnSettings" title="设置（外观 / 设备名称 / 网络 / 保存位置 / 开机自启动 / 蓝牙）">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -1511,6 +1553,24 @@ html{scroll-behavior:smooth}
     </span>
   </div>
 </header>
+
+<div class="host-pop hidden" id="hostPop" role="dialog" aria-label="修改本机名称">
+  <div class="host-pop-head">
+    <span class="host-pop-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+    <div class="host-pop-ttl"><b>修改本机名称</b><span>手机与附近设备会看到这个名称</span></div>
+    <button type="button" class="host-pop-x" id="hostPopClose" title="关闭" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <input class="glass-input host-pop-input" id="hostNameInput" maxlength="40" placeholder="输入本机名称（1–40 个字符）" autocomplete="off" spellcheck="false" aria-label="本机名称">
+  <p class="host-pop-hint">保存后接收端会立即用新名称重新广播；留空保存或点「恢复默认」可还原默认名称。</p>
+  <div class="host-pop-acts">
+    <button type="button" class="host-pop-reset" id="hostNameReset">恢复默认</button>
+    <span class="host-pop-gap"></span>
+    <button type="button" class="btn ghost small" id="hostNameCancel">取消</button>
+    <button type="button" class="btn primary small" id="hostNameSave">保存名称</button>
+  </div>
+</div>
 
 <main id="main">
   <!-- ================= LAN ================= -->
@@ -1785,7 +1845,7 @@ html{scroll-behavior:smooth}
         <img class="h-ic" src="/assets/icon.png?v=2" alt="">
         <div class="set-head-text">
           <h2>设置</h2>
-          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.8</span></p>
+          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.9</span></p>
         </div>
       </div>
       <button class="icon-btn tiny" id="setClose" title="关闭">
@@ -1931,7 +1991,7 @@ html{scroll-behavior:smooth}
               <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
               <div>
                 <h3>光埠快传 <span>LUMFERRY</span></h3>
-                <p>版本 <b id="aboutVer">0.1.8</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+                <p>版本 <b id="aboutVer">0.1.9</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
               </div>
             </div>
             <div class="about-actions">
@@ -2677,7 +2737,7 @@ function renderMe(){
   $('#meIp').textContent = `${me.ip || '—'}/${me.prefix || 24}` + (meNetN > 1 ? ` · 共 ${meNetN} 个网络` : '');
   $('#selfName').textContent = me.name || '本机';
   const selfEl = $('#selfName'); if (selfEl) selfEl.title = me.ip ? `${me.name || '本机'} · ${me.ip}` : '';
-  $('#hostChip').title = `本机：${me.name || ''}   ${me.ip || ''}   UDID ${me.udid || ''}`;
+  $('#hostChip').title = `本机：${me.name || ''}   ${me.ip || ''}   UDID ${me.udid || ''}\n点击修改本机名称`;
   if (S.recvDir){ $('#rxDirBtn').title = '在资源管理器中打开：' + S.recvDir; }
 }
 
@@ -4880,6 +4940,89 @@ function renderBt(){
   }).join('');
 }
 
+/* ---------- 右上角本机名称快速编辑 ---------- */
+function placeHostPop(){
+  const chip = $('#hostChip'), pop = $('#hostPop');
+  if (!chip || !pop || pop.classList.contains('hidden')) return;
+  const r = chip.getBoundingClientRect();
+  const pw = pop.offsetWidth || 334, ph = pop.offsetHeight || 190;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const vh = document.documentElement.clientHeight || window.innerHeight;
+  const left = Math.max(12, Math.min(Math.round(r.right - pw), vw - pw - 12));
+  let top = Math.round(r.bottom + 10);
+  if (top + ph > vh - 12) top = Math.max(12, Math.round(r.top - ph - 10));
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function openHostNameEditor(){
+  const pop = $('#hostPop'), chip = $('#hostChip'), inp = $('#hostNameInput');
+  if (!pop || !chip || !inp) return;
+  inp.value = (S.me && S.me.name) || '';
+  pop.classList.remove('hidden');
+  chip.classList.add('editing');
+  chip.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => { placeHostPop(); inp.focus(); inp.select(); });
+}
+
+function closeHostNameEditor(){
+  const pop = $('#hostPop'), chip = $('#hostChip');
+  if (!pop || pop.classList.contains('hidden')) return;
+  pop.classList.add('hidden');
+  if (chip){ chip.classList.remove('editing'); chip.setAttribute('aria-expanded', 'false'); }
+}
+
+async function saveHostName(reset){
+  const inp = $('#hostNameInput');
+  const name = reset ? '' : ((inp && inp.value) || '').trim();
+  if (!reset && [...name].length > 40){ toast('设备名称最多 40 个字符', 'err'); return; }
+  const btnSave = $('#hostNameSave'), btnReset = $('#hostNameReset');
+  if (btnSave) btnSave.disabled = true;
+  if (btnReset) btnReset.disabled = true;
+  try {
+    const j = await post('/api/settings', { deviceName: name });
+    S.settings = Object.assign({}, S.settings, j.settings || {});
+    if (S.me){ S.me.name = S.settings.deviceName || S.me.name; renderMe(); }
+    renderSettings();
+    closeHostNameEditor();
+    toast(name ? `本机名称已改为“${S.settings.deviceName}”，手机端稍后会看到新名字` : `已恢复默认名称“${S.settings.deviceName}”`, 'ok');
+    const chip = $('#hostChip');
+    if (chip){ chip.classList.remove('just'); void chip.offsetWidth; chip.classList.add('just'); setTimeout(() => chip.classList.remove('just'), 700); }
+  } catch (e){ toast(e.message || '保存失败', 'err'); }
+  finally {
+    if (btnSave) btnSave.disabled = false;
+    if (btnReset) btnReset.disabled = false;
+  }
+}
+
+function initHostNameEditor(){
+  const chip = $('#hostChip'), pop = $('#hostPop'), inp = $('#hostNameInput');
+  if (!chip || !pop || !inp) return;
+  chip.addEventListener('click', e => {
+    e.stopPropagation();
+    if (pop.classList.contains('hidden')) openHostNameEditor(); else closeHostNameEditor();
+  });
+  const x = $('#hostPopClose'), cancel = $('#hostNameCancel'), save = $('#hostNameSave'), reset = $('#hostNameReset');
+  if (x) x.addEventListener('click', closeHostNameEditor);
+  if (cancel) cancel.addEventListener('click', closeHostNameEditor);
+  if (save) save.addEventListener('click', () => saveHostName(false));
+  if (reset) reset.addEventListener('click', () => saveHostName(true));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); saveHostName(false); }
+    else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeHostNameEditor(); chip.focus(); }
+  });
+  pop.addEventListener('pointerdown', e => e.stopPropagation());
+  document.addEventListener('pointerdown', e => {
+    if (pop.classList.contains('hidden')) return;
+    if (e.target.closest('#hostPop') || e.target.closest('#hostChip')) return;
+    closeHostNameEditor();
+  });
+  window.addEventListener('resize', placeHostPop);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !pop.classList.contains('hidden')){ closeHostNameEditor(); chip.focus(); }
+  });
+}
+
 async function saveDeviceName(){
   const name = $('#setName').value.trim();
   if (name.length > 40){ toast('设备名称最多 40 个字符', 'err'); return; }
@@ -4968,6 +5111,7 @@ async function scanBluetooth(){
 }
 
 function initSettings(){
+  initHostNameEditor();
   $('#btnSettings').addEventListener('click', () => openSettings(false));
   $('#setClose').addEventListener('click', closeSettings);
   $('#settingsModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSettings(); });
