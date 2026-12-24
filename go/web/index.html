@@ -241,8 +241,8 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .self-label span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 
 /* 扫描状态对话气泡：停靠在雷达上方的留白区，不再压住外圈与底部图例 */
-.radar-empty{position:absolute;left:2px;top:2px;width:min(356px,calc(100% - 318px));z-index:5;display:flex;align-items:flex-start;gap:9px;
-  padding:9px 11px 10px 10px;border-radius:16px;text-align:left;background:rgba(255,255,255,.9);
+.radar-empty{position:absolute;left:2px;top:2px;width:min(356px,calc(100% - 318px));z-index:5;display:flex;align-items:center;gap:10px;
+  padding:8px 11px 8px 10px;border-radius:16px;text-align:left;background:rgba(255,255,255,.9);
   box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96);
   -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
   pointer-events:none;opacity:1;visibility:visible;transform:none;transform-origin:left top;
@@ -255,10 +255,10 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 @keyframes reBubbleIn{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes reGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96)}
   50%{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.46),0 14px 32px -12px rgba(var(--acc-deep-rgb),.44),0 0 0 4px rgba(var(--acc-rgb),.08),inset 0 1px 0 rgba(255,255,255,.98)}}
-.re-empty-ic{width:34px;height:34px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--acc-deep);
+.re-empty-ic{width:38px;height:38px;flex:none;align-self:center;border-radius:13px;display:grid;place-items:center;color:var(--acc-deep);
   background:linear-gradient(150deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-2-rgb),.08));
   box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),inset 0 1px 0 rgba(255,255,255,.8);position:relative;}
-.re-empty-ic svg{width:17px;height:17px}
+.re-empty-ic svg{width:19px;height:19px;display:block}
 .re-empty-ic.scanning::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:1.5px solid rgba(var(--acc-rgb),.5);animation:reIconPulse 1.8s ease-out infinite;pointer-events:none}
 .re-empty-ic.scanning svg{animation:spin 2.4s linear infinite}
 .re-empty-ic.error{color:#b45309;background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.06));box-shadow:inset 0 0 0 1px rgba(217,119,6,.32),inset 0 1px 0 rgba(255,255,255,.8)}
@@ -266,9 +266,9 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .re-empty-copy{flex:1;min-width:0}
 .re-empty-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .re-empty-title{flex:1;min-width:0;font-size:12px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.3}
-.re-empty-sub{margin-top:3px;font-size:10.5px;color:var(--dim);line-height:1.48}
-.re-empty-btn{flex:none;height:23px;padding:0 9px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:10px;font-weight:750;letter-spacing:.02em;color:#fff;white-space:nowrap;pointer-events:auto;
-  background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 5px 12px -6px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.4);
+.re-empty-sub{margin-top:2px;font-size:10.5px;color:var(--dim);line-height:1.35}
+.re-empty-btn{flex:none;height:30px;padding:0 13px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;pointer-events:auto;
+  background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 6px 14px -6px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,filter .22s;}
 .re-empty-btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 8px 16px -7px rgba(var(--acc-deep-rgb),.68),inset 0 1px 0 rgba(255,255,255,.45)}
 .re-empty-btn:active{transform:scale(.96)}
@@ -1282,7 +1282,7 @@ body{overflow:hidden}
 #viewLan{min-height:100%}
 #viewLan .radar-card{min-height:0;padding:22px 26px 18px}
 #viewLan .radar-stage{min-height:360px;margin-top:0}
-#viewLan .radar-empty{left:2px;top:2px;bottom:auto;padding:9px 11px 10px 10px}
+#viewLan .radar-empty{left:2px;top:2px;bottom:auto;padding:8px 11px 8px 10px}
 @media (max-width:860px){
   .radar-empty{width:min(356px,calc(100% - 12px))}
 }
@@ -1895,7 +1895,7 @@ html{scroll-behavior:smooth}
             <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
             <div>
               <h3>光埠快传 <span>LUMFERRY</span></h3>
-              <p>版本 <b id="aboutVer">0.1.3</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              <p>版本 <b id="aboutVer">0.1.4</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
             </div>
           </div>
           <div class="about-actions">

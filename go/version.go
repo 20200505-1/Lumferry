@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // version.go: 单一版本与发布渠道常量。修改版本时只改这里，并同步
-// notes/tools/verinfo/main.go 里的 PE 文件版本号（0.1.3.0）。
+// notes/tools/verinfo/main.go 里的 PE 文件版本号（0.1.4.0）。
 
 package main
 
 const (
 	appDisplayName = "光埠快传"
 	appEnglishName = "Lumferry"
-	appVersion     = "0.1.3"
-	appVersionCode = 1003
+	appVersion     = "0.1.4"
+	appVersionCode = 1004
 	appLicenseSPDX = "GPL-3.0-only"
 
 	appGithubOwner = "20200505-1"

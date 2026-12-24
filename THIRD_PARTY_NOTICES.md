@@ -1,6 +1,6 @@
 # 第三方组件、引用方案与许可声明
 
-**光埠快传 · Lumferry v0.1.3**  
+**光埠快传 · Lumferry v0.1.4**  
 Copyright (c) 2026 Lumferry contributors
 
 本文件逐项说明 Lumferry 引用、改写、链接、内嵌或参考的第三方项目、版本、许可证、对应源码位置与修改情况。除另有说明外，本仓库中的第三方许可证全文位于 [`LICENSES/`](LICENSES/)，本项目的整体许可证全文位于 [`LICENSE`](LICENSE)。
@@ -14,7 +14,7 @@ Copyright (c) 2026 Lumferry contributors
 | 项目 | 内容 |
 | --- | --- |
 | 名称 | 光埠快传 / Lumferry |
-| 版本 | 0.1.3（Windows x64 免安装单文件） |
+| 版本 | 0.1.4（Windows x64 免安装单文件） |
 | 许可证 | GNU General Public License v3.0 only（SPDX：`GPL-3.0-only`） |
 | 许可证全文 | [`LICENSE`](LICENSE)、[`LICENSES/GPL-3.0-only.txt`](LICENSES/GPL-3.0-only.txt) |
 | 对应源码 | 本仓库 `go/`、`scripts/`、`tools/` 目录（与发布二进制相同版本标签） |
@@ -179,7 +179,7 @@ Copyright (c) 2026 Lumferry contributors
 | 版本 | v0.3.1 |
 | 版权 | Copyright (c) 2021 Thomas Combeléran |
 | 许可证 | ISC / 0BSD 风格许可（全文见 [`LICENSES/ISC-winres.txt`](LICENSES/ISC-winres.txt)） |
-| 使用位置 | `tools/verinfo/main.go`，仅在构建时生成 Windows 版本资源 `go/rsrc_windows_amd64.syso`（包含图标、版本号 0.1.3.0、版权说明） |
+| 使用位置 | `tools/verinfo/main.go`，仅在构建时生成 Windows 版本资源 `go/rsrc_windows_amd64.syso`（包含图标、版本号 0.1.4.0、版权说明） |
 | 是否随 exe 分发 | 否（仅生成资源，不包含 winres 代码） |
 
 ### 3.12 BLE 辅助工具 `blewatch`
@@ -232,4 +232,4 @@ Copyright (c) 2026 Lumferry contributors
 
 ---
 
-*最后更新：2026-12-24 · 适用于 光埠快传 Lumferry 0.1.3*
+*最后更新：2026-12-24 · 适用于 光埠快传 Lumferry 0.1.4*
