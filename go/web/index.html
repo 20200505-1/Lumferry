@@ -1258,24 +1258,62 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .bg-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(20,50,110,.4),inset 0 0 0 1.5px var(--acc);cursor:pointer}
 .bg-slider b{width:38px;flex:none;text-align:right;font-variant-numeric:tabular-nums;font-weight:750;color:var(--txt);font-size:10.5px}
 
-/* 退出确认（区分 ⏻ 彻底退出 与 × 只关窗口） */
-.quit-confirm{width:min(470px,calc(100% - 40px));text-align:left;padding:24px 26px 20px;border-radius:28px}
-.qc-head{display:flex;align-items:center;gap:11px}
-.qc-ic{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;color:#c9372c;background:linear-gradient(150deg,rgba(255,90,74,.16),rgba(255,90,74,.06));box-shadow:inset 0 0 0 1px rgba(255,90,74,.3),inset 0 1px 0 #fff}
-.qc-ic svg{width:19px;height:19px}
-.qc-head h2{font-size:17px;letter-spacing:.03em}
-.qc-body{margin-top:10px;font-size:12px;line-height:1.65;color:var(--dim)}
-.qc-body b{color:var(--txt)}
-.qc-compare{margin-top:11px;display:grid;gap:8px}
-.qc-row{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24)}
-.qc-row svg{width:16px;height:16px;flex:none;margin-top:2px}
-.qc-row.q1 svg{color:#c9372c}.qc-row.q2 svg{color:var(--acc-deep)}
-.qc-row b{display:block;font-size:12px;font-weight:750;color:var(--txt)}
-.qc-row span{display:block;font-size:11px;line-height:1.55;color:var(--dim);margin-top:1px}
-.qc-actions{margin-top:15px;display:flex;gap:10px;justify-content:flex-end}
-.qc-actions .btn{height:38px;padding:0 20px;font-size:12.5px}
+/* 关闭行为选择弹窗（首次点击右上角 × 出现，可记住下次不再提醒） */
+.close-choice{width:min(492px,calc(100% - 40px));text-align:left;padding:24px 24px 20px;border-radius:28px}
+.close-choice .qc-head{display:flex;align-items:flex-start;gap:12px}
+.close-choice .qc-ic{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;color:var(--acc-deep);background:linear-gradient(150deg,rgba(var(--acc-hi-rgb),.26),rgba(var(--acc-rgb),.08));box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.3),inset 0 1px 0 #fff}
+.close-choice .qc-ic svg{width:19px;height:19px}
+.close-ttl{min-width:0;flex:1}
+.close-ttl h2{font-size:17px;letter-spacing:.02em}
+.close-ttl p{margin-top:4px;font-size:11.5px;line-height:1.55;color:var(--dim)}
+.close-opts{margin-top:14px;display:grid;gap:9px}
+.close-opt{position:relative;display:flex;align-items:flex-start;gap:11px;width:100%;padding:12px 13px;border:0;border-radius:16px;text-align:left;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24);
+  transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .22s,box-shadow .22s}
+.close-opt:hover{transform:translateY(-1px);background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.36),0 10px 20px -14px rgba(var(--acc-deep-rgb),.45)}
+.close-opt.on{background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(var(--acc-hi-rgb),.2));box-shadow:inset 0 0 0 1.5px rgba(var(--acc-rgb),.72),0 12px 24px -16px rgba(var(--acc-deep-rgb),.45)}
+.close-opt.quit.on{background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(255,120,100,.14));box-shadow:inset 0 0 0 1.5px rgba(224,70,55,.68),0 12px 24px -16px rgba(190,50,40,.4)}
+.close-opt:active{transform:scale(.985)}
+.co-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--acc-deep);background:rgba(var(--acc-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.22),inset 0 1px 0 #fff}
+.close-opt.quit .co-ic{color:#c9372c;background:rgba(255,90,74,.13);box-shadow:inset 0 0 0 1px rgba(255,90,74,.28),inset 0 1px 0 #fff}
+.co-ic svg{width:17px;height:17px}
+.co-text{flex:1;min-width:0;display:block}
+.co-text b{display:block;font-size:12.8px;font-weight:800;color:var(--txt);letter-spacing:.02em}
+.co-text span{display:block;margin-top:3px;font-size:11px;line-height:1.55;color:var(--dim)}
+.co-radio{width:18px;height:18px;border-radius:50%;flex:none;margin-top:2px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(104,146,214,.45);transition:background .22s,box-shadow .22s}
+.co-radio i{width:6px;height:6px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.close-opt.on .co-radio{background:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.close-opt.quit.on .co-radio{background:#e04737;box-shadow:inset 0 0 0 1.5px #e04737}
+.close-opt.on .co-radio i{transform:scale(1)}
+.close-remember{display:flex;align-items:center;gap:8px;margin-top:12px;padding:2px 2px 0;font-size:11.5px;font-weight:650;color:#294a76;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}
+.close-remember input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.cr-box{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1.5px rgba(104,146,214,.38);transition:background .22s,box-shadow .22s,transform .2s}
+.cr-box svg{width:12px;height:12px;color:#fff;opacity:0;transform:scale(.5);transition:opacity .18s,transform .24s cubic-bezier(.3,1.6,.5,1)}
+.close-remember:hover .cr-box{box-shadow:inset 0 0 0 1.5px rgba(var(--acc-rgb),.62)}
+.close-remember input:checked+.cr-box{background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:inset 0 0 0 1.5px transparent,0 4px 8px -3px rgba(var(--acc-deep-rgb),.45)}
+.close-remember input:checked+.cr-box svg{opacity:1;transform:none}
+.close-remember input:focus-visible+.cr-box{outline:2px solid rgba(var(--acc-rgb),.55);outline-offset:2px}
+.close-tip{margin-top:5px;padding-left:26px;font-size:10.3px;line-height:1.55;color:var(--faint)}
+.close-choice .qc-actions{margin-top:15px;display:flex;gap:10px;justify-content:flex-end}
+.close-choice .qc-actions .btn{height:38px;padding:0 20px;font-size:12.5px}
 .btn.danger-soft{background:linear-gradient(140deg,#ff7a6c,#e0392c);box-shadow:0 10px 22px -8px rgba(200,50,40,.6),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn.danger-soft:hover{filter:brightness(1.06);transform:translateY(-1px)}
+
+/* 雷达头部：重新扫描按钮（与扫描开关并排、同高同圆角） */
+.rescan-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 10px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--acc-deep);white-space:nowrap;
+  background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.30),inset 0 1px 0 #fff,0 2px 8px -4px rgba(30,70,150,.24);
+  transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .25s,color .25s,box-shadow .25s}
+.rescan-btn:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.56),inset 0 1px 0 #fff,0 6px 14px -6px rgba(var(--acc-deep-rgb),.36);transform:translateY(-1px)}
+.rescan-btn:active{transform:scale(.96)}
+.rescan-btn:focus-visible{outline:2px solid rgba(var(--acc-rgb),.65);outline-offset:2px}
+.rescan-btn svg{width:14px;height:14px;flex:none;display:block}
+.rescan-btn.spin svg{animation:spin 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.rescan-btn.spin svg{animation:none}}
+
+/* 设置页：关闭按钮行为分段控件 */
+.close-modes{margin-top:12px}
+.close-modes .lseg-btn{height:34px;padding:0 8px;font-size:11.8px}
 
 /* 背景裁剪弹窗 */
 .crop-backdrop{z-index:130;background:rgba(150,170,205,.55)}
@@ -1534,12 +1572,6 @@ html{scroll-behavior:smooth}
     <button class="icon-btn" id="btnSettings" title="设置（外观 / 设备名称 / 网络 / 保存位置 / 开机自启动 / 蓝牙）">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
-    <button class="icon-btn" id="btnScan" title="重新扫描附近设备">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg>
-    </button>
-    <button class="icon-btn danger" id="btnQuit" title="彻底退出光埠快传（停止后台服务；只关窗口请点右侧 ×）">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
-    </button>
     <span class="win-ctrls" id="winCtrls">
       <button class="icon-btn win-btn" id="winMin" type="button" title="最小化">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
@@ -1547,7 +1579,7 @@ html{scroll-behavior:smooth}
       <button class="icon-btn win-btn" id="winMax" type="button" title="最大化">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
       </button>
-      <button class="icon-btn win-btn close" id="winClose" type="button" title="关闭窗口（后台继续运行）">
+      <button class="icon-btn win-btn close" id="winClose" type="button" title="关闭窗口">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </span>
@@ -1586,6 +1618,10 @@ html{scroll-behavior:smooth}
             <span class="scan-toggle-label">扫描</span>
             <button class="switch small" id="scanSwitch" role="switch" aria-checked="true" title="开启 / 关闭扫描附近设备"><i></i></button>
           </div>
+          <button class="rescan-btn" id="btnScan" type="button" title="重新扫描附近设备">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg>
+            <span>重新扫描</span>
+          </button>
           <span class="chip" id="scanChip"><i class="mini-spin"></i>正在扫描…</span>
           <span class="chip ghost" id="countChip">0 台设备</span>
         </div>
@@ -1845,7 +1881,7 @@ html{scroll-behavior:smooth}
         <img class="h-ic" src="/assets/icon.png?v=2" alt="">
         <div class="set-head-text">
           <h2>设置</h2>
-          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.9</span></p>
+          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.10</span></p>
         </div>
       </div>
       <button class="icon-btn tiny" id="setClose" title="关闭">
@@ -1968,6 +2004,18 @@ html{scroll-behavior:smooth}
               </div>
             </section>
 
+            <section class="set-sec" id="setCloseSec">
+              <div class="set-title">关闭按钮行为</div>
+              <p class="set-desc">点右上角 × 关闭窗口时怎么处理。首次点击会先询问并可勾选「下次不再提醒」；以后想改，随时在这里调整。</p>
+              <div class="lseg close-modes" id="closeModes" role="group" aria-label="关闭按钮行为">
+                <i class="lseg-thumb" aria-hidden="true"></i>
+                <button type="button" class="lseg-btn close-mode on" data-close-mode="ask" aria-pressed="true">每次询问</button>
+                <button type="button" class="lseg-btn close-mode" data-close-mode="tray" aria-pressed="false">最小化到托盘</button>
+                <button type="button" class="lseg-btn close-mode" data-close-mode="quit" aria-pressed="false">彻底退出</button>
+              </div>
+              <p class="set-hint" id="closeModeHint">当前：每次点 × 都先询问。</p>
+            </section>
+
             <section class="set-sec">
               <div class="set-row">
                 <div>
@@ -1991,7 +2039,7 @@ html{scroll-behavior:smooth}
               <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
               <div>
                 <h3>光埠快传 <span>LUMFERRY</span></h3>
-                <p>版本 <b id="aboutVer">0.1.9</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+                <p>版本 <b id="aboutVer">0.1.10</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
               </div>
             </div>
             <div class="about-actions">
@@ -2205,20 +2253,36 @@ html{scroll-behavior:smooth}
 
 <div class="toasts" id="toasts"></div>
 
-<div class="modal-backdrop hidden" id="quitConfirm">
-  <div class="modal glass quit-confirm">
+<div class="modal-backdrop hidden" id="closeModal">
+  <div class="modal glass close-choice" role="dialog" aria-modal="true" aria-labelledby="closeModalTitle">
     <div class="qc-head">
-      <div class="qc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div>
-      <h2>要退出光埠快传吗？</h2>
+      <div class="qc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div>
+      <div class="close-ttl">
+        <h2 id="closeModalTitle">关闭窗口时，要怎么处理？</h2>
+        <p>首次点击关闭会先询问；勾选「下次不再提醒」后会记住这次选择。<br>以后点右上角 × 就直接按记住的方式执行，可随时在设置里修改。</p>
+      </div>
     </div>
-    <div class="qc-body">顶栏的 <b>⏻ 电源</b> 和右上角的 <b>×</b> 作用不一样，按你的需要选：</div>
-    <div class="qc-compare">
-      <div class="qc-row q2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 12h6"/></svg><div><b>只关窗口（右上角 ×）</b><span>窗口收进托盘，华为分享接收、网页互传、闪传联盟继续在后台运行，手机照样能发文件到本机。</span></div></div>
-      <div class="qc-row q1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><div><b>彻底退出（⏻ 电源）</b><span>停止后台服务和托盘图标，释放全部监听端口；手机暂时搜不到本机，下次双击主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）重新打开。</span></div></div>
+    <div class="close-opts" role="radiogroup" aria-label="关闭按钮行为">
+      <button type="button" class="close-opt on" data-close-act="tray" role="radio" aria-checked="true">
+        <span class="co-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3.5"/><path d="M8 15h8"/></svg></span>
+        <span class="co-text"><b>最小化到托盘</b><span>窗口收起，华为分享接收、网页互传、闪传联盟继续在后台运行，手机照样能发文件到本机；点任务栏托盘图标可重新打开窗口。</span></span>
+        <span class="co-radio" aria-hidden="true"><i></i></span>
+      </button>
+      <button type="button" class="close-opt quit" data-close-act="quit" role="radio" aria-checked="false">
+        <span class="co-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span>
+        <span class="co-text"><b>彻底退出整个软件</b><span>停止后台服务和托盘图标并释放监听端口；手机暂时搜不到本机，下次双击主程序重新打开。</span></span>
+        <span class="co-radio" aria-hidden="true"><i></i></span>
+      </button>
     </div>
+    <label class="close-remember" for="closeRemember">
+      <input type="checkbox" id="closeRemember">
+      <span class="cr-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span>下次不再提醒，直接按这次的选择执行</span>
+    </label>
+    <p class="close-tip">以后随时可在「设置 → 设备与网络 → 关闭按钮行为」里修改。</p>
     <div class="qc-actions">
-      <button class="btn ghost" id="quitCancel" type="button">取消</button>
-      <button class="btn danger-soft" id="quitConfirmBtn" type="button">仍然退出</button>
+      <button class="btn ghost" id="closeCancel" type="button">取消</button>
+      <button class="btn primary" id="closeConfirm" type="button">最小化到托盘</button>
     </div>
   </div>
 </div>
@@ -2341,7 +2405,7 @@ const S = {
   recvDir: '',
   creds: {},
   ask: null,
-  settings: { deviceName: '', autoStart: false, autoStartSupported: true, autoStartActive: false, nativeWindow: false },
+  settings: { deviceName: '', closeAction: '', autoStart: false, autoStartSupported: true, autoStartActive: false, nativeWindow: false },
   bt: { supported: true, available: false, radio: '', scanning: false, devices: [], error: '', scannedAt: 0 },
   webshare: { enabled: true, running: false, url: '', port: 0, error: '', uploads: 0, downloads: 0, lastActivity: 0 },
   localsend: { enabled: true, running: false, port: 0, fingerprint: '', error: '', udpError: '', peers: 0 },
@@ -4661,7 +4725,7 @@ function renderSettings(){
       }
       if (st.lanPending){
         const pend = list.find(x => x.address === cur);
-        t += `；已保存改为「${cur ? (pend ? pend.name + ' · ' + pend.address : cur) : '自动（全部在线网卡）'}」，点右上角⏻退出光埠快传后重新打开生效`;
+        t += `；已保存改为「${cur ? (pend ? pend.name + ' · ' + pend.address : cur) : '自动（全部在线网卡）'}」，点右上角 × 并选择「彻底退出」后重新打开生效`;
       } else {
         t += '（手机连哪个网络都能发现本机）';
       }
@@ -4724,6 +4788,7 @@ function renderSettings(){
   if (blurInp && document.activeElement !== blurInp) blurInp.value = String(blurVal);
   const veilLab = $('#setBgVeilVal'); if (veilLab) veilLab.textContent = veilVal + '%';
   const blurLab = $('#setBgBlurVal'); if (blurLab) blurLab.textContent = blurVal + 'px';
+  renderCloseMode();
 }
 
 /* ---------- 关于与更新 ---------- */
@@ -5044,7 +5109,7 @@ async function saveLanInterface(){
     renderSettings();
     if (j.restartNeeded){
       const item = ((S.settings && S.settings.lanList) || []).find(x => x.address === val);
-      toast(`已保存：改为 ${item ? ('只用 ' + item.name + ' · ' + item.address) : '自动（全部在线网卡同时广播）'}，请点右上角⏻退出光埠快传后重新打开生效`, 'info');
+      toast(`已保存：改为 ${item ? ('只用 ' + item.name + ' · ' + item.address) : '自动（全部在线网卡同时广播）'}，请点右上角 × 并选择「彻底退出」后重新打开生效`, 'info');
     } else {
       toast('网卡设置已保存', 'ok');
     }
@@ -5156,6 +5221,12 @@ function initSettings(){
   $('#setName').addEventListener('keydown', e => { if (e.key === 'Enter') saveDeviceName(); });
   $('#setLanSave').addEventListener('click', saveLanInterface);
   $('#setAutoStart').addEventListener('click', toggleAutoStart);
+  const closeModes = $('#closeModes');
+  if (closeModes) closeModes.addEventListener('click', e => {
+    const b = e.target.closest('.lseg-btn');
+    if (!b) return;
+    saveCloseAction(b.dataset.closeMode || 'ask');
+  });
   $('#btnBtScan').addEventListener('click', scanBluetooth);
   const dirSave = $('#setSaveDirSave'), dirPick = $('#setSaveDirPick'), dirOpen = $('#setSaveDirOpen'), dirReset = $('#setSaveDirReset'), dirInp = $('#setSaveDir');
   if (dirSave) dirSave.addEventListener('click', () => saveSaveDir());
@@ -5487,11 +5558,95 @@ async function refreshState(){
   try { const r = await fetch('/api/state'); applyState(await r.json()); } catch (e){}
 }
 
-function openQuitConfirm(){ $('#quitConfirm').classList.remove('hidden'); }
-function closeQuitConfirm(){ $('#quitConfirm').classList.add('hidden'); }
 async function quitApp(){
   try { await fetch('/api/quit', { method: 'POST' }); } catch (e){}
   $('#quitOverlay').classList.remove('hidden');
+}
+
+/* ---------- 关闭按钮行为：首次点击询问，可勾选下次不再提醒；设置页可随时修改 ---------- */
+const CLOSE_MODE_TEXT = {
+  ask: '当前：每次点 × 都先询问。',
+  tray: '当前：关闭窗口后最小化到托盘，互传服务继续在后台运行。',
+  quit: '当前：点 × 直接彻底退出整个软件并停止后台服务。',
+};
+function closeActionPref(){
+  const v = S.settings && S.settings.closeAction;
+  return v === 'tray' || v === 'quit' ? v : '';
+}
+function renderCloseMode(){
+  const cur = closeActionPref() || 'ask';
+  $$('#closeModes .close-mode').forEach(b => {
+    const on = b.dataset.closeMode === cur;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const hint = $('#closeModeHint');
+  if (hint) hint.textContent = CLOSE_MODE_TEXT[cur] || CLOSE_MODE_TEXT.ask;
+  syncLseg($('#closeModes'));
+}
+async function saveCloseAction(val){
+  const cur = closeActionPref() || 'ask';
+  if (cur === val) return;
+  try {
+    const j = await post('/api/settings', { closeAction: val === 'ask' ? '' : val });
+    if (j && j.settings) S.settings = Object.assign({}, S.settings, j.settings);
+    renderCloseMode();
+    toast(val === 'ask' ? '已设置：每次关闭窗口前先询问' : val === 'tray' ? '已设置：关闭窗口后在托盘继续运行' : '已设置：点击关闭将彻底退出软件', 'ok');
+  } catch (e){
+    toast(e.message || '保存失败', 'err');
+    renderCloseMode();
+  }
+}
+let closePick = 'tray';
+function syncCloseChoice(){
+  $$('#closeModal .close-opt').forEach(b => {
+    const on = b.dataset.closeAct === closePick;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  const btn = $('#closeConfirm');
+  if (btn){
+    btn.textContent = closePick === 'quit' ? '彻底退出' : '最小化到托盘';
+    btn.className = 'btn ' + (closePick === 'quit' ? 'danger-soft' : 'primary');
+  }
+}
+function openCloseModal(){
+  closePick = 'tray';
+  const cb = $('#closeRemember'); if (cb) cb.checked = false;
+  syncCloseChoice();
+  const box = $('#closeModal');
+  if (box) box.classList.remove('hidden');
+  setTimeout(() => { const b = $('#closeConfirm'); if (b) { try { b.focus({ preventScroll: true }); } catch (e){ b.focus(); } } }, 40);
+}
+function closeCloseModal(){
+  const box = $('#closeModal'); if (box) box.classList.add('hidden');
+}
+function runCloseChoice(act){
+  if (act === 'quit'){ quitApp(); return; }
+  winCtl('close');
+}
+function requestCloseWindow(){
+  if (!inShell) return;
+  const pref = closeActionPref();
+  if (pref){ runCloseChoice(pref); return; }
+  openCloseModal();
+}
+async function confirmCloseChoice(){
+  const act = closePick === 'quit' ? 'quit' : 'tray';
+  const cb = $('#closeRemember');
+  const remember = !!(cb && cb.checked);
+  if (remember){
+    try {
+      const j = await post('/api/settings', { closeAction: act });
+      if (j && j.settings) S.settings = Object.assign({}, S.settings, j.settings);
+      renderCloseMode();
+    } catch (e){
+      toast('记住关闭方式失败：' + (e.message || '请重试'), 'err');
+      return;
+    }
+  }
+  closeCloseModal();
+  runCloseChoice(act);
 }
 
 /* ---------- 原生窗口顶栏：系统标题栏已去掉，最小化/最大化/关闭/拖动都走顶栏 ---------- */
@@ -5514,7 +5669,7 @@ function initShellWindow(){
   document.documentElement.classList.add('shell');
   $('#winMin').addEventListener('click', () => winCtl('min'));
   $('#winMax').addEventListener('click', () => winCtl('max'));
-  $('#winClose').addEventListener('click', () => winCtl('close'));
+  $('#winClose').addEventListener('click', requestCloseWindow);
   const bar = $('#topbar');
   const isCtl = t => !!(t && t.closest && t.closest('button, a, input, select, textarea, label'));
   bar.addEventListener('pointerdown', e => {
@@ -5576,12 +5731,15 @@ function init(){
     $('#btnScan')?.click();
   });
   initDualModals();
-  $('#btnQuit').addEventListener('click', openQuitConfirm);
-  $('#quitCancel').addEventListener('click', closeQuitConfirm);
-  $('#quitConfirmBtn').addEventListener('click', () => { closeQuitConfirm(); quitApp(); });
-  $('#quitConfirm').addEventListener('click', e => { if (e.target === e.currentTarget) closeQuitConfirm(); });
+  $$('#closeModal .close-opt').forEach(b => b.addEventListener('click', () => {
+    closePick = b.dataset.closeAct === 'quit' ? 'quit' : 'tray';
+    syncCloseChoice();
+  }));
+  $('#closeCancel').addEventListener('click', closeCloseModal);
+  $('#closeConfirm').addEventListener('click', confirmCloseChoice);
+  $('#closeModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeCloseModal(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('#quitConfirm').classList.contains('hidden')) closeQuitConfirm();
+    if (e.key === 'Escape' && !$('#closeModal').classList.contains('hidden')) closeCloseModal();
   });
   initAppearance();
   initSettings();

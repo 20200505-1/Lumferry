@@ -33,6 +33,8 @@ type appConfig struct {
 	BgMode string `json:"bgMode,omitempty"`
 	BgVeil int    `json:"bgVeil,omitempty"`
 	BgBlur int    `json:"bgBlur,omitempty"`
+	// CloseAction：点窗口右上角关闭时的行为（空 = 每次询问；tray = 最小化到托盘后台运行；quit = 彻底退出）。
+	CloseAction string `json:"closeAction,omitempty"`
 }
 
 var configMu sync.Mutex

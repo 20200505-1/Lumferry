@@ -63,7 +63,7 @@ func TestPatchRejectsMismatch(t *testing.T) {
 
 func TestCompareVersionsAndChooseAsset(t *testing.T) {
 	if compareVersions("0.1.1", "0.1.0") <= 0 || compareVersions("0.1.1", "0.1.1") != 0 ||
-		compareVersions("v0.2", "0.1.9") <= 0 || compareVersions("0.1.0", "0.1.0-rc1") != 0 {
+		compareVersions("v0.2", "0.1.10") <= 0 || compareVersions("0.1.0", "0.1.0-rc1") != 0 {
 		t.Fatalf("版本比较结果异常")
 	}
 	m := updateManifest{
@@ -84,7 +84,7 @@ func TestCompareVersionsAndChooseAsset(t *testing.T) {
 func TestAboutPayload(t *testing.T) {
 	a := &uiApp{hub: newEventHub()}
 	p := a.aboutPayload()
-	if p["version"] != "0.1.9" || p["license"] != "GPL-3.0-only" {
+	if p["version"] != "0.1.10" || p["license"] != "GPL-3.0-only" {
 		t.Fatalf("关于信息版本/许可不符: %v %v", p["version"], p["license"])
 	}
 	langs, ok := p["languages"].([]aboutLanguage)

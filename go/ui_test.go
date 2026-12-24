@@ -611,3 +611,82 @@ func TestHostChipQuickRenameUI(t *testing.T) {
 		}
 	}
 }
+
+// 重新扫描按钮应位于雷达头部扫描开关旁，电源按钮已与窗口关闭合并；
+// 关闭行为首启提示与「下次不再提醒」通过 /api/settings closeAction 持久化。
+func TestCloseBehaviorAndRescanPlacementUI(t *testing.T) {
+	app, srv := newTestUIApp(t)
+	resp, err := http.Get(srv.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	_, _ = buf.ReadFrom(resp.Body)
+	resp.Body.Close()
+	html := buf.String()
+	scanWrap := strings.Index(html, `id="scanToggleWrap"`)
+	rescan := strings.Index(html, `class="rescan-btn" id="btnScan"`)
+	scanChip := strings.Index(html, `id="scanChip"`)
+	if scanWrap < 0 || rescan < 0 || scanChip < 0 || !(scanWrap < rescan && rescan < scanChip) {
+		t.Fatalf("rescan button should sit between scan toggle and scan status chip: wrap=%d rescan=%d chip=%d", scanWrap, rescan, scanChip)
+	}
+	for _, banned := range []string{`id="btnQuit"`, `id="quitConfirm"`} {
+		if strings.Contains(html, banned) {
+			t.Fatalf("index.html should no longer contain standalone %s", banned)
+		}
+	}
+	for _, want := range []string{
+		`<div class="modal-backdrop hidden" id="closeModal">`,
+		`data-close-act="tray"`, `data-close-act="quit"`,
+		`id="closeRemember"`, `id="closeConfirm"`,
+		`id="closeModes"`, `data-close-mode="ask"`, `data-close-mode="tray"`, `data-close-mode="quit"`,
+		`function requestCloseWindow()`, `function confirmCloseChoice()`, `function renderCloseMode()`,
+		`$('#winClose').addEventListener('click', requestCloseWindow);`,
+		`post('/api/settings', { closeAction: act })`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("index.html is missing close-behavior hook %q", want)
+		}
+	}
+
+	post := func(body string) map[string]any {
+		t.Helper()
+		r, err := http.Post(srv.URL+"/api/settings", "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Body.Close()
+		var out map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	if got := app.settingsPayload()["closeAction"]; got != "" {
+		t.Fatalf("default closeAction should be empty (ask every time), got %v", got)
+	}
+	if out := post(`{"closeAction":"tray"}`); out["ok"] != true {
+		t.Fatalf("closeAction tray failed: %+v", out)
+	}
+	if loadConfig().CloseAction != "tray" || app.settingsPayload()["closeAction"] != "tray" {
+		t.Fatalf("tray not persisted: cfg=%+v payload=%+v", loadConfig(), app.settingsPayload())
+	}
+	if out := post(`{"closeAction":"quit"}`); out["ok"] != true {
+		t.Fatalf("closeAction quit failed: %+v", out)
+	}
+	if loadConfig().CloseAction != "quit" {
+		t.Fatalf("quit not persisted: %+v", loadConfig())
+	}
+	if out := post(`{"closeAction":"sleep"}`); out["ok"] == true {
+		t.Fatalf("invalid closeAction must be rejected: %+v", out)
+	}
+	if loadConfig().CloseAction != "quit" {
+		t.Fatalf("invalid closeAction must not overwrite saved value: %+v", loadConfig())
+	}
+	if out := post(`{"closeAction":""}`); out["ok"] != true {
+		t.Fatalf("reset closeAction failed: %+v", out)
+	}
+	if loadConfig().CloseAction != "" || app.settingsPayload()["closeAction"] != "" {
+		t.Fatalf("closeAction reset failed: cfg=%+v payload=%+v", loadConfig(), app.settingsPayload())
+	}
+}

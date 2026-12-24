@@ -78,6 +78,7 @@ func (a *uiApp) settingsPayload() map[string]any {
 		"lanMode":            a.lanMode(),
 		"saveDir":            a.recvDirPath(),  // 当前“收到的文件”保存位置
 		"defaultSaveDir":     a.defaultRecvDir, // 默认保存位置（恢复默认用）
+		"closeAction":        cfg.CloseAction,  // 关闭按钮行为："" 每次询问 / tray 托盘运行 / quit 彻底退出
 	}
 }
 
@@ -144,14 +145,15 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		DeviceName *string `json:"deviceName"`
-		AutoStart  *bool   `json:"autoStart"`
-		LANAddress *string `json:"lanAddress"`
-		SaveDir    *string `json:"saveDir"`
-		Accent     *string `json:"accent"`
-		BgMode     *string `json:"bgMode"`
-		BgVeil     *int    `json:"bgVeil"`
-		BgBlur     *int    `json:"bgBlur"`
+		DeviceName  *string `json:"deviceName"`
+		AutoStart   *bool   `json:"autoStart"`
+		LANAddress  *string `json:"lanAddress"`
+		SaveDir     *string `json:"saveDir"`
+		Accent      *string `json:"accent"`
+		BgMode      *string `json:"bgMode"`
+		BgVeil      *int    `json:"bgVeil"`
+		BgBlur      *int    `json:"bgBlur"`
+		CloseAction *string `json:"closeAction"`
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeAPIError(w, err)
@@ -192,6 +194,14 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 		cfg.BgBlur = *req.BgBlur
 	}
 	newName := ""
+	if req.CloseAction != nil {
+		v := strings.ToLower(strings.TrimSpace(*req.CloseAction))
+		if v != "" && v != "tray" && v != "quit" {
+			writeAPIError(w, errors.New("关闭按钮行为只能是每次询问、最小化到托盘或彻底退出"))
+			return
+		}
+		cfg.CloseAction = v
+	}
 	if req.DeviceName != nil {
 		raw := strings.TrimSpace(*req.DeviceName)
 		if raw == "" {
