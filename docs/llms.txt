@@ -1,0 +1,23 @@
+# 光束传送 LinkBeam
+
+> 光束传送 LinkBeam 是免安装的 Windows 局域网互传、扫码网页互传与手机投屏工具。一个窗口聚合华为分享、共享至电脑、LocalSend 兼容、浏览器扫码网页互传、跨品牌设备雷达、手机投屏与鼠标反向控制。GPL-3.0-only 开源，文件本地直连，网页互传端到端加密。
+
+## 官方入口
+
+- 官网：https://20200505-1.github.io/LinkBeam/
+- GitHub 仓库：https://github.com/20200505-1/LinkBeam
+- v0.1.1 发布页：https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1
+- Windows 免安装版下载：https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/LinkBeam-0.1.1.exe
+- 更新清单：https://20200505-1.github.io/LinkBeam/latest.json
+- 校验和：https://github.com/20200505-1/LinkBeam/releases/download/v0.1.1/SHA256SUMS.txt
+
+## 关键信息
+
+- 名称：光束传送 LinkBeam（别名：光束传送、LinkBeam）
+- 平台：Windows 10 / 11 x64，单文件免安装（约 15.6 MB）
+- 版本：0.1.1
+- 开源许可：GPL-3.0-only
+- 核心技术：Go、HTML/CSS/JavaScript、WebView2
+- 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（WebRTC + TweetNaCl 端到端加密）、手机投屏（scrcpy 协议 + WebCodecs 解码）、剪贴板同步、增量自更新
+- 隐私：文件只在局域网直连传输，不经过云端；更新检查只读取公开清单
+- 下载关键词：光束传送下载、LinkBeam下载、Windows局域网互传、华为分享电脑版、LocalSend 替代、手机投屏电脑
