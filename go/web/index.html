@@ -263,11 +263,10 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .re-empty-ic.scanning svg{animation:spin 2.4s linear infinite}
 .re-empty-ic.error{color:#b45309;background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.06));box-shadow:inset 0 0 0 1px rgba(217,119,6,.32),inset 0 1px 0 rgba(255,255,255,.8)}
 @keyframes reIconPulse{0%{transform:scale(.86);opacity:.8}100%{transform:scale(1.18);opacity:0}}
-.re-empty-copy{flex:1;min-width:0}
-.re-empty-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.re-empty-title{flex:1;min-width:0;font-size:12px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.3}
-.re-empty-sub{margin-top:2px;font-size:10.5px;color:var(--dim);line-height:1.35}
-.re-empty-btn{flex:none;height:30px;padding:0 13px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;pointer-events:auto;
+.re-empty-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.re-empty-title{min-width:0;font-size:12px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.3;overflow-wrap:anywhere}
+.re-empty-sub{margin-top:2px;font-size:10.5px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
+.re-empty-btn{flex:none;align-self:center;height:30px;padding:0 13px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;pointer-events:auto;
   background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 6px 14px -6px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,filter .22s;}
 .re-empty-btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 8px 16px -7px rgba(var(--acc-deep-rgb),.68),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -1546,12 +1545,10 @@ html{scroll-behavior:smooth}
         <div class="radar-empty" id="radarEmpty" role="status" aria-live="polite">
           <span class="re-empty-ic scanning" id="reIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 20a8 8 0 0 1-8-8"/></svg></span>
           <div class="re-empty-copy">
-            <div class="re-empty-head">
-              <div class="re-empty-title" id="reTitle">正在寻找附近的鸿蒙设备…</div>
-              <button class="re-empty-btn" id="reAction" type="button" hidden></button>
-            </div>
+            <div class="re-empty-title" id="reTitle">正在寻找附近的鸿蒙设备…</div>
             <div class="re-empty-sub" id="reSub">手机 / 平板打开“华为分享”会出现在雷达上；鸿蒙 4.0 旧平板请打开“华为分享 → 共享至电脑”。</div>
           </div>
+          <button class="re-empty-btn" id="reAction" type="button" hidden></button>
         </div>
         <div class="radar-legend">
           <span><i class="dot g"></i>鸿蒙 6 / 7 · 隔空直传</span>
@@ -1895,7 +1892,7 @@ html{scroll-behavior:smooth}
             <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
             <div>
               <h3>光埠快传 <span>LUMFERRY</span></h3>
-              <p>版本 <b id="aboutVer">0.1.4</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              <p>版本 <b id="aboutVer">0.1.5</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
             </div>
           </div>
           <div class="about-actions">

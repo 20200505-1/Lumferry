@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://20200505-1.github.io/LinkBeam/</loc>
+    <loc>https://20200505-1.github.io/Lumferry/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://20200505-1.github.io/LinkBeam/assets/app-main.png</image:loc>
+      <image:loc>https://20200505-1.github.io/Lumferry/assets/app-main.png</image:loc>
       <image:title>光埠快传 Lumferry 主界面</image:title>
     </image:image>
   </url>

@@ -6,6 +6,25 @@
 
 ---
 
+## [0.1.5] - 2026-12-24
+
+### 修复
+
+- 扫描状态气泡的「重新开启 / 重新扫描」按钮移出文字列，改为相对气泡垂直居中，上下留白一致。
+- 气泡左侧文字区域改为自适应：标题与说明按可用宽度自动换行并撑开气泡，长文本下按钮仍保持垂直居中、不挤压文字。
+
+### 变更
+
+- 项目仓库、官网与下载链接统一为 **Lumferry**：`github.com/20200505-1/Lumferry`、`20200505-1.github.io/Lumferry/`；关于页、检查更新源与 README、官网、更新清单全部同步，旧 `LinkBeam` 链接由 GitHub 自动跳转。
+- 安装文件名 `LinkBeam.exe`、配置目录 `%LOCALAPPDATA%\hwshare`、环境变量 `LINKBEAM_*` 等兼容标识保持不变，旧版可平滑升级。
+
+### 兼容性
+
+- 0.1.4 与 0.1.3 用户可分别通过 `Lumferry-0.1.4-to-0.1.5.patch` 与 `Lumferry-0.1.3-to-0.1.5.patch` 增量升级，升级仅覆盖原主程序并自动重启；安装位置、配置、保存位置与已收文件保持不变。
+- 本日志不含任何个人、设备名、局域网地址、文件或运行环境隐私信息。
+
+---
+
 ## [0.1.4] - 2026-12-24
 
 ### 修复
@@ -118,7 +137,8 @@
 
 ---
 
-[0.1.1]: https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.1
-[0.1.2]: https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.2
-[0.1.3]: https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.3
-[0.1.4]: https://github.com/20200505-1/LinkBeam/releases/tag/v0.1.4
+[0.1.1]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.1
+[0.1.2]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.2
+[0.1.3]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.3
+[0.1.4]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.4
+[0.1.5]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.5

@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // version.go: 单一版本与发布渠道常量。修改版本时只改这里，并同步
-// notes/tools/verinfo/main.go 里的 PE 文件版本号（0.1.4.0）。
+// notes/tools/verinfo/main.go 里的 PE 文件版本号（0.1.5.0）。
 
 package main
 
 const (
 	appDisplayName = "光埠快传"
 	appEnglishName = "Lumferry"
-	appVersion     = "0.1.4"
-	appVersionCode = 1004
+	appVersion     = "0.1.5"
+	appVersionCode = 1005
 	appLicenseSPDX = "GPL-3.0-only"
 
 	appGithubOwner = "20200505-1"
-	appGithubRepo  = "LinkBeam"
-	appGithubURL   = "https://github.com/20200505-1/LinkBeam"
-	appReleasesURL = "https://github.com/20200505-1/LinkBeam/releases"
-	appIssuesURL   = "https://github.com/20200505-1/LinkBeam/issues"
-	appPagesURL    = "https://20200505-1.github.io/LinkBeam/"
+	appGithubRepo  = "Lumferry"
+	appGithubURL   = "https://github.com/20200505-1/Lumferry"
+	appReleasesURL = "https://github.com/20200505-1/Lumferry/releases"
+	appIssuesURL   = "https://github.com/20200505-1/Lumferry/issues"
+	appPagesURL    = "https://20200505-1.github.io/Lumferry/"
 	// 若后续在 Gitee 建立镜像仓库，把地址填在这里（关于页/更新检查会展示）。
 	appGiteeURL = ""
 )
