@@ -1,29 +1,30 @@
 {
-  "version": "0.1.2",
-  "version_code": 1002,
+  "version": "0.1.3",
+  "version_code": 1003,
   "released": "2026-12-24",
   "notes": [
-    "品牌统一升级为「光埠快传・Lumferry」：窗口、托盘、界面、网页互传页、关于页、官网与文档全部换新。",
-    "旧品牌仅作为内部兼容别名保留；安装位置、用户配置、保存目录、身份密钥与已收到的文件保持不变。",
-    "默认接收文件夹改为「光埠快传」，原有默认接收目录及其中已收文件保持原样、不删除。",
-    "保留 0.1.1 → 0.1.2 增量补丁与旧版更新链路兼容，升级仅覆盖原主程序并自动重启。",
+    "雷达扫描同心圆与「本机」、附近设备圆球精准同心；窗口或侧栏尺寸变化后自动重算布局，始终保持居中。",
+    "扫描状态提示改为带柔光与入场动效的对话气泡，位于雷达上方留白区、不遮挡设备，并可直接一键重新开启扫描或重新扫描。",
+    "本机与附近直传设备（LocalSend / 华为分享）的圆球、光晕与选中光环跟随主题色切换；旧款 SMB 设备保留琥珀色以便区分。",
+    "LocalSend 兼容弹层新增「对方还没装 LocalSend？」下载入口与优势说明，可一键打开官网或 GitHub 发布页。",
+    "保留 0.1.2 → 0.1.3 增量补丁与旧版更新链路兼容，升级仅覆盖原主程序并自动重启，配置、保存位置与已收文件保持不变。",
     "更新日志不含任何设备名、IP、文件路径或运行环境隐私信息。"
   ],
   "full": {
-    "file": "Lumferry-0.1.2.exe",
-    "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.2/Lumferry-0.1.2.exe",
-    "size": 16325120,
-    "sha256": "48a49938d25f614fbdbd2a49bd3ef49baa27fe010264768a5ac2cac009730e76"
+    "file": "Lumferry-0.1.3.exe",
+    "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.3/Lumferry-0.1.3.exe",
+    "size": 16336896,
+    "sha256": "dcccd8e461d138492a1947e608447cc57fe5f000a543f49fdcc8dc3f993e49bd"
   },
   "patches": [
     {
-      "from": "0.1.1",
-      "file": "Lumferry-0.1.1-to-0.1.2.patch",
-      "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.2/Lumferry-0.1.1-to-0.1.2.patch",
-      "size": 2372377,
-      "sha256": "206a092b910c6ca5f3fd5e55421262e67744fb7d35c10a46440b1c3c1ecb64f6",
-      "targetSha256": "48a49938d25f614fbdbd2a49bd3ef49baa27fe010264768a5ac2cac009730e76",
-      "targetSize": 16325120
+      "from": "0.1.2",
+      "file": "Lumferry-0.1.2-to-0.1.3.patch",
+      "url": "https://github.com/20200505-1/LinkBeam/releases/download/v0.1.3/Lumferry-0.1.2-to-0.1.3.patch",
+      "size": 2398729,
+      "sha256": "6b59f908f00446b9fb2f774b258bb24de2096999361e17833b2a1a95306b0da3",
+      "targetSha256": "dcccd8e461d138492a1947e608447cc57fe5f000a543f49fdcc8dc3f993e49bd",
+      "targetSize": 16336896
     }
   ]
 }

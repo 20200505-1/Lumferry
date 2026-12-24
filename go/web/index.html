@@ -177,13 +177,9 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .radar-stage{position:relative;flex:1;min-height:478px;margin-top:2px}
 #radar{position:absolute;inset:0;width:100%;height:100%;display:block}
 .orb-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
-.orb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto;}
-/* 上半区的设备：名字/地址放到圆球上方，避免压到中心“本机”和彼此的文字 */
-.orb.top{flex-direction:column-reverse}
-.orb.top .orb-btn{order:0}
-.orb.top .orb-sub{order:1}
-.orb.top .orb-name{order:2;margin-top:0}
-.orb-btn{position:relative;width:88px;height:88px;border-radius:50%;border:0;cursor:pointer;background:none;padding:0;
+.orb{position:absolute;left:0;top:0;width:88px;height:88px;transform:translate(-50%,-50%);pointer-events:none;}
+/* 圆心严格落在 layoutOrbs() 算出的极坐标点上：文字绝对定位，不参与整个圆球的居中计算 */
+.orb-btn{position:absolute;inset:0;width:88px;height:88px;border-radius:50%;border:0;cursor:pointer;background:none;padding:0;pointer-events:auto;
   transition:transform .35s cubic-bezier(.3,1.5,.45,1);animation:orbIn .55s cubic-bezier(.25,1.5,.4,1) both;}
 .orb-btn:hover{transform:scale(1.08)}
 .orb-btn:active{transform:scale(.95)}
@@ -212,16 +208,20 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
 .orb-badge.g{color:#7ef0a2}
 .orb-badge.a{color:#ffcf7a}
-.orb-name{max-width:200px;font-size:12.5px;font-weight:650;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none;margin-top:4px;}
-.orb-sub{max-width:190px;font-size:10.5px;color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.orb-name{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);max-width:200px;font-size:12.5px;font-weight:650;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none;}
+.orb-sub{position:absolute;left:50%;top:calc(100% + 27px);transform:translateX(-50%);max-width:190px;font-size:10.5px;color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;font-variant-numeric:tabular-nums}
+/* 上半区的设备：名字/地址翻到圆球上方，同样保持圆球中心不动 */
+.orb.top .orb-name{top:auto;bottom:calc(100% + 6px)}
+.orb.top .orb-sub{top:auto;bottom:calc(100% + 27px)}
 @keyframes orbIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 
-.self{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none;z-index:2}
-.self-halo{position:absolute;width:176px;height:176px;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+/* 本机锚点 = 104px 头像的正中心，和 canvas 同心圆完全重合；文字独立悬浮在下方 */
+.self{position:absolute;left:50%;top:52%;width:104px;height:104px;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;z-index:2}
+.self-halo{position:absolute;left:-36px;top:-36px;width:176px;height:176px;border-radius:50%;pointer-events:none;
   background:conic-gradient(from 0deg,rgba(90,200,250,0) 0deg,rgba(90,200,250,.55) 70deg,rgba(94,92,230,.5) 150deg,rgba(255,255,255,0) 230deg,rgba(48,209,88,.32) 300deg,rgba(90,200,250,0) 360deg);
-  filter:blur(18px);opacity:.78;animation:spin 16s linear infinite;transition:opacity .5s;}
+  filter:blur(18px);opacity:.78;animation:none;transition:opacity .5s;}
 .self.busy .self-halo{opacity:1;filter:blur(13px);animation-duration:5.5s}
 .self-avatar{position:relative;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:#fff;
   background:
@@ -229,25 +229,50 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
     linear-gradient(145deg,#2f7bff 0%,#1b3fd6 46%,#4a2ad8 100%);
   box-shadow:0 22px 44px -14px rgba(20,70,220,.72),0 0 0 1px rgba(255,255,255,.28),
     inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 22px rgba(4,10,40,.5);
-  animation:breathe 4.6s ease-in-out infinite;}
+  animation:none;}
 .self-avatar::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(160,215,255,.25);animation:haloPulse 4.6s ease-in-out infinite;pointer-events:none}
 .self.busy .self-avatar{animation-duration:1.7s}
 .self.busy .self-avatar::before{animation-duration:1.7s}
 .self-avatar svg{width:44px;height:44px;filter:drop-shadow(0 4px 8px rgba(0,10,40,.45))}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes haloPulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.12);opacity:.12}}
-.self-label{text-align:center;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.55);margin-top:3px}
+.self-label{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);width:max-content;max-width:230px;text-align:center;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.55);pointer-events:none}
 .self-label b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.1em}
-.self-label span{font-size:10.5px;color:var(--dim)}
+.self-label span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 
-.radar-empty{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);text-align:center;width:min(470px,86%);z-index:1;pointer-events:none;
-  padding:11px 22px 12px;border-radius:18px;background:rgba(5,9,20,.36);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 8px 24px -12px rgba(0,0,0,.5);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  transition:opacity .45s,transform .45s;}
-.radar-empty.off{opacity:0;transform:translateX(-50%) translateY(8px)}
-.re-empty-title{font-size:12.5px;font-weight:650;color:rgba(235,244,255,.92)}
-.re-empty-sub{margin-top:5px;font-size:11px;color:var(--dim);line-height:1.55}
+/* 扫描状态对话气泡：停靠在雷达上方的留白区，不再压住外圈与底部图例 */
+.radar-empty{position:absolute;left:2px;top:2px;width:min(356px,calc(100% - 318px));z-index:5;display:flex;align-items:flex-start;gap:9px;
+  padding:9px 11px 10px 10px;border-radius:16px;text-align:left;background:rgba(255,255,255,.9);
+  box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  pointer-events:none;opacity:1;visibility:visible;transform:none;transform-origin:left top;
+  transition:opacity .32s ease,transform .42s var(--lb-spring),visibility .32s;}
+.radar-empty::before{content:"";position:absolute;right:42px;bottom:-5px;width:10px;height:10px;transform:rotate(45deg);border-radius:2px;
+  background:rgba(255,255,255,.92);box-shadow:3px 3px 0 rgba(104,146,214,.16);z-index:0;pointer-events:none;}
+.radar-empty>*{position:relative;z-index:1}
+.radar-empty.off{opacity:0;visibility:hidden;transform:translateY(-8px) scale(.94);pointer-events:none}
+.radar-empty:not(.off){animation:reBubbleIn .5s var(--lb-spring) both,reGlow 3.2s ease-in-out .45s infinite}
+@keyframes reBubbleIn{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes reGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96)}
+  50%{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.46),0 14px 32px -12px rgba(var(--acc-deep-rgb),.44),0 0 0 4px rgba(var(--acc-rgb),.08),inset 0 1px 0 rgba(255,255,255,.98)}}
+.re-empty-ic{width:34px;height:34px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--acc-deep);
+  background:linear-gradient(150deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-2-rgb),.08));
+  box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),inset 0 1px 0 rgba(255,255,255,.8);position:relative;}
+.re-empty-ic svg{width:17px;height:17px}
+.re-empty-ic.scanning::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:1.5px solid rgba(var(--acc-rgb),.5);animation:reIconPulse 1.8s ease-out infinite;pointer-events:none}
+.re-empty-ic.scanning svg{animation:spin 2.4s linear infinite}
+.re-empty-ic.error{color:#b45309;background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.06));box-shadow:inset 0 0 0 1px rgba(217,119,6,.32),inset 0 1px 0 rgba(255,255,255,.8)}
+@keyframes reIconPulse{0%{transform:scale(.86);opacity:.8}100%{transform:scale(1.18);opacity:0}}
+.re-empty-copy{flex:1;min-width:0}
+.re-empty-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.re-empty-title{flex:1;min-width:0;font-size:12px;font-weight:750;color:#0a1e40;letter-spacing:.02em;line-height:1.3}
+.re-empty-sub{margin-top:3px;font-size:10.5px;color:var(--dim);line-height:1.48}
+.re-empty-btn{flex:none;height:23px;padding:0 9px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:10px;font-weight:750;letter-spacing:.02em;color:#fff;white-space:nowrap;pointer-events:auto;
+  background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 5px 12px -6px rgba(var(--acc-deep-rgb),.62),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,filter .22s;}
+.re-empty-btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 8px 16px -7px rgba(var(--acc-deep-rgb),.68),inset 0 1px 0 rgba(255,255,255,.45)}
+.re-empty-btn:active{transform:scale(.96)}
+.re-empty-btn[hidden]{display:none}
 .radar-legend{position:absolute;left:2px;bottom:2px;display:flex;flex-wrap:wrap;gap:3px 14px;max-width:calc(100% - 178px);font-size:11px;color:var(--dim);z-index:3;pointer-events:none}
 .radar-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .radar-hint{position:absolute;right:2px;bottom:2px;font-size:11px;color:var(--faint);z-index:3;letter-spacing:.03em;pointer-events:none;transition:color .3s}
@@ -571,7 +596,8 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
   .host-text{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .blob,.self-halo,.self-avatar,.self-avatar::before,.orb-halo,.ask-ring,.ask-ring::after{animation:none !important}
+  .blob,.self-halo,.self-avatar,.self-avatar::before,.orb-halo,.ask-ring,.ask-ring::after,.radar-empty,.re-empty-ic.scanning::after,.re-empty-ic.scanning svg{animation:none !important}
+  .radar-empty{transition:none}
 }
 </style>
 <style id="lightTheme">
@@ -660,11 +686,12 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
   box-shadow:0 4px 10px -8px rgba(24,66,150,.38),inset 0 0 0 1px rgba(104,146,214,.28);
   -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
 .self-halo{opacity:.68;filter:blur(20px)}
-.self-avatar{box-shadow:0 20px 40px -14px rgba(14,64,224,.68),0 0 0 1px rgba(255,255,255,.9),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 22px rgba(2,8,36,.45)}
-.self-avatar::before{border-color:rgba(10,116,250,.42)}
+.self-avatar{background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.54) 0%,rgba(255,255,255,.14) 28%,rgba(var(--acc-strong-rgb),.42) 62%,rgba(var(--acc-deep-rgb),.68) 100%),linear-gradient(145deg,var(--acc-hi) 0%,var(--acc) 46%,var(--acc-2) 100%);box-shadow:0 20px 40px -14px rgba(var(--acc-deep-rgb),.68),0 0 0 1px rgba(255,255,255,.9),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 22px rgba(2,8,36,.45)}
+.self-avatar::before{border-color:rgba(var(--acc-rgb),.46)}
 .self-label{text-shadow:0 1px 0 rgba(255,255,255,.95)}
 .self-label b{color:#07182f}
-.radar-empty{background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 10px 26px -14px rgba(24,66,150,.34)}
+.radar-empty{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 12px 28px -14px rgba(24,66,150,.38),inset 0 1px 0 rgba(255,255,255,.96)}
+.radar-empty::before{background:rgba(255,255,255,.94);box-shadow:3px 3px 0 rgba(104,146,214,.16)}
 .re-empty-title{color:#0a1e40}
 .radar-hint.strong{color:#0757d6}
 
@@ -851,6 +878,31 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
 .ls-item .btn.small{height:30px;padding:0 12px;font-size:11.5px;flex:none;color:#4b49c9;background:rgba(94,92,230,.10);box-shadow:inset 0 0 0 1px rgba(94,92,230,.24)}
 .ls-item .btn.small:hover{background:rgba(94,92,230,.16)}
 .ls-empty{padding:16px 8px;text-align:center;font-size:12px;line-height:1.7;color:#7a889e;border-radius:14px;background:rgba(20,60,120,.03);box-shadow:inset 0 0 0 1px rgba(120,160,220,.18)}
+/* LocalSend 下载入口 + 优势说明：对方还没装客户端时可从这里直接去官方下载 */
+.ls-download{margin-top:10px;padding:12px 13px;border-radius:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,rgba(var(--acc-rgb),.10),rgba(255,255,255,.86));
+  box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.24),inset 0 1px 0 #fff,0 10px 22px -18px rgba(var(--acc-deep-rgb),.55);
+  transition:box-shadow .3s,transform .3s var(--lb-ease);}
+.ls-download.attn{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.34),inset 0 1px 0 #fff,0 12px 26px -18px rgba(var(--acc-deep-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.06)}
+.ls-download-main{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.ls-download-ic{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,var(--acc-hi),var(--acc) 55%,var(--acc-2));box-shadow:0 8px 16px -8px rgba(var(--acc-deep-rgb),.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.ls-download-ic svg{width:18px;height:18px}
+.ls-download-copy{min-width:0}
+.ls-download-copy b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:750;color:#0b1b33}
+.ls-download-copy b em{font-style:normal;font-size:9.5px;font-weight:750;padding:2px 6px;border-radius:999px;color:var(--acc-deep);background:rgba(var(--acc-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.24)}
+.ls-download-copy p{margin-top:4px;font-size:11px;line-height:1.6;color:#485b78}
+.ls-download-copy p strong{color:#0b1b33;font-weight:700}
+.ls-benefits{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:7px}
+.ls-benefits span{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--acc-deep);padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.18)}
+.ls-benefits svg{width:11px;height:11px;flex:none}
+.ls-download-acts{display:flex;flex-direction:column;gap:6px;flex:none;align-items:stretch}
+.ls-download-acts .btn{height:30px;padding:0 12px;font-size:11px;white-space:nowrap}
+@media (max-width:640px){
+  .ls-download{flex-direction:column;align-items:stretch}
+  .ls-download-acts{flex-direction:row}
+  .ls-download-acts .btn{flex:1;justify-content:center}
+}
 select.glass-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7c95' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
 .web-nets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .web-nets:empty{display:none}
@@ -1021,10 +1073,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .mini-spin{border-top-color:var(--acc)}
 .radar-head h1{background:linear-gradient(100deg,#06152c 6%,var(--acc-deep) 52%,var(--acc-2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .orb.sel .orb-avatar{box-shadow:0 16px 30px -10px rgba(var(--acc-deep-rgb),.55),0 0 0 3px rgba(255,255,255,.98),0 0 0 6px rgba(var(--acc-rgb),.78),0 0 30px 4px rgba(var(--acc-hi-rgb),.55),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -8px 16px rgba(14,34,86,.26)}
+.orb-halo{background:conic-gradient(from 0deg,rgba(var(--acc-hi-rgb),.96),rgba(var(--acc-2-rgb),.9),rgba(var(--acc-rgb),.45),rgba(var(--acc-hi-rgb),.96))}
+.orb.old .orb-halo{background:conic-gradient(from 0deg,rgba(255,179,64,.95),rgba(255,214,10,.5),rgba(255,179,64,.08),rgba(255,179,64,.95))}
 .orb.pulse .orb-btn::after{border-color:rgba(var(--acc-rgb),.8)}
-.self-halo{background:conic-gradient(from 0deg,rgba(var(--acc-hi-rgb),0) 0deg,rgba(var(--acc-hi-rgb),.55) 70deg,rgba(var(--acc-2-rgb),.5) 150deg,rgba(255,255,255,0) 230deg,rgba(48,209,88,.32) 300deg,rgba(var(--acc-hi-rgb),0) 360deg)}
-.self-avatar{background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.52) 0%,rgba(255,255,255,.12) 28%,rgba(20,40,90,.35) 62%,rgba(8,16,36,.62) 100%),linear-gradient(145deg,var(--acc-hi) 0%,var(--acc-strong) 48%,var(--acc-2) 100%);box-shadow:0 20px 40px -14px rgba(var(--acc-deep-rgb),.68),0 0 0 1px rgba(255,255,255,.9),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 22px rgba(2,8,36,.45)}
-.self-avatar::before{border-color:rgba(var(--acc-rgb),.42)}
+.self-halo{background:conic-gradient(from 0deg,rgba(var(--acc-hi-rgb),0) 0deg,rgba(var(--acc-hi-rgb),.6) 70deg,rgba(var(--acc-2-rgb),.52) 150deg,rgba(var(--acc-hi-rgb),0) 230deg,rgba(var(--acc-rgb),.38) 305deg,rgba(var(--acc-hi-rgb),0) 360deg)}
+.self-avatar{background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.54) 0%,rgba(255,255,255,.14) 28%,rgba(var(--acc-strong-rgb),.42) 62%,rgba(var(--acc-deep-rgb),.68) 100%),linear-gradient(145deg,var(--acc-hi) 0%,var(--acc) 46%,var(--acc-2) 100%);box-shadow:0 20px 40px -14px rgba(var(--acc-deep-rgb),.68),0 0 0 1px rgba(255,255,255,.9),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 22px rgba(2,8,36,.45)}
+.self-avatar::before{border-color:rgba(var(--acc-rgb),.46)}
 .radar-hint.strong{color:var(--acc-deep)}
 .ic-wrap.send{background:linear-gradient(140deg,var(--acc-hi),var(--acc))}
 .target-chip.on{color:var(--acc-deep);background:linear-gradient(140deg,rgba(var(--acc-hi-rgb),.26),rgba(var(--acc-rgb),.16));box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.42),0 6px 14px -8px rgba(var(--acc-rgb),.55)}
@@ -1228,7 +1282,10 @@ body{overflow:hidden}
 #viewLan{min-height:100%}
 #viewLan .radar-card{min-height:0;padding:22px 26px 18px}
 #viewLan .radar-stage{min-height:360px;margin-top:0}
-#viewLan .radar-empty{bottom:48px;padding:9px 20px 10px}
+#viewLan .radar-empty{left:2px;top:2px;bottom:auto;padding:9px 11px 10px 10px}
+@media (max-width:860px){
+  .radar-empty{width:min(356px,calc(100% - 12px))}
+}
 #viewLan .radar-legend{bottom:0;gap:2px 12px;font-size:10.5px;max-width:calc(100% - 168px)}
 #viewLan .radar-hint{bottom:0}
 #viewLan .side{gap:14px}
@@ -1486,9 +1543,15 @@ html{scroll-behavior:smooth}
           </div>
           <div class="self-label"><b>本机</b><span id="selfName">—</span></div>
         </div>
-        <div class="radar-empty" id="radarEmpty">
-          <div class="re-empty-title" id="reTitle">正在寻找附近的鸿蒙设备…</div>
-          <div class="re-empty-sub" id="reSub">在手机 / 平板上打开“华为分享”，保持屏幕点亮即可出现在雷达上</div>
+        <div class="radar-empty" id="radarEmpty" role="status" aria-live="polite">
+          <span class="re-empty-ic scanning" id="reIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 20a8 8 0 0 1-8-8"/></svg></span>
+          <div class="re-empty-copy">
+            <div class="re-empty-head">
+              <div class="re-empty-title" id="reTitle">正在寻找附近的鸿蒙设备…</div>
+              <button class="re-empty-btn" id="reAction" type="button" hidden></button>
+            </div>
+            <div class="re-empty-sub" id="reSub">手机 / 平板打开“华为分享”会出现在雷达上；鸿蒙 4.0 旧平板请打开“华为分享 → 共享至电脑”。</div>
+          </div>
         </div>
         <div class="radar-legend">
           <span><i class="dot g"></i>鸿蒙 6 / 7 · 隔空直传</span>
@@ -1832,7 +1895,7 @@ html{scroll-behavior:smooth}
             <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
             <div>
               <h3>光埠快传 <span>LUMFERRY</span></h3>
-              <p>版本 <b id="aboutVer">0.1.2</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              <p>版本 <b id="aboutVer">0.1.3</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
             </div>
           </div>
           <div class="about-actions">
@@ -1960,9 +2023,29 @@ html{scroll-behavior:smooth}
         </div>
         <div class="kv-line"><span>状态</span><b id="lsState">未开启</b></div>
         <div class="kv-line"><span>服务指纹</span><code id="lsFp">—</code></div>
-        <p class="set-hint" id="lsHint">电脑端无需打开 LocalSend：在雷达上点选紫色「闪传联盟」设备后，从右侧发送台直接发文件，对方 LocalSend 会弹出接收确认；对方发来时也会自动出现在右侧传输动态。</p>
+        <p class="set-hint" id="lsHint">电脑端无需打开 LocalSend：在雷达上点选「闪传联盟」设备后，从右侧发送台直接发文件，对方 LocalSend 会弹出接收确认；对方发来时也会自动出现在右侧传输动态。</p>
         <div class="dual-stats v" id="lsStats">UDP 224.0.0.167:53317 · 公告每 5 秒一次 · 接收自动保存到「光埠快传」文件夹</div>
       </section>
+      <div class="ls-download" id="lsDownloadCard">
+        <div class="ls-download-main">
+          <span class="ls-download-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span>
+          <div class="ls-download-copy">
+            <b>对方设备还没装 LocalSend？<em>免费开源</em></b>
+            <p>LocalSend 是跨平台的局域网互传工具：<strong>无需注册账号、不经过云端服务器</strong>，同一 Wi-Fi 下自动发现设备，传输走 <strong>HTTPS 加密</strong>；支持 Windows、macOS、Linux、Android、iOS。让对方装好后回到本页点「搜索设备」即可。</p>
+            <div class="ls-benefits">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>完全免费 · 开源</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>无账号 · 无广告</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>跨平台互传</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>HTTPS 加密</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>离线可用</span>
+            </div>
+          </div>
+        </div>
+        <div class="ls-download-acts">
+          <button class="btn primary small" type="button" data-open-url="https://localsend.org/download" title="在系统浏览器打开 LocalSend 官方下载页">下载 LocalSend</button>
+          <button class="btn ghost small" type="button" data-open-url="https://github.com/localsend/localsend/releases" title="在系统浏览器打开 LocalSend GitHub 发布页">GitHub 发布页</button>
+        </div>
+      </div>
       <section class="set-sec">
         <div class="set-row">
           <div>
@@ -2198,9 +2281,9 @@ function brandProtoHint(d){
 }
 function devGrad(d){
   if (d.old) return ['#ffb340', '#ff7a1a'];
-  if (d.source === 'localsend') return ['#8f8dff', '#5e5ce6'];
   if (d.source === 'mdns'){ const c = brandColor(d.brandKey); return [c, c]; }
-  return d.kind === 'phone' ? ['#0a84ff', '#5e5ce6'] : d.kind === 'tablet' ? ['#2fb7ff', '#0a66ff'] : d.kind === 'computer' ? ['#6d5efc', '#b44df0'] : ['#0a84ff', '#4f5cf0'];
+  // 本机与可直接互传的附近设备统一跟随主题色，切换主题后圆球即时同步
+  return ['var(--acc-hi)', 'var(--acc-2)'];
 }
 
 /* ---------- radar canvas ---------- */
@@ -2221,10 +2304,11 @@ const dust = Array.from({ length: 26 }, () => ({
 
 function resizeRadar(){
   const stage = $('#radarStage'); if (!stage) return;
-  const r = stage.getBoundingClientRect();
-  if (r.width < 20 || r.height < 20) return;
+  // 用布局尺寸（不受入场 scale 动画影响），否则动画期间量到的宽度会让圆球与雷达圆心错位
+  const w0 = stage.clientWidth, h0 = stage.clientHeight;
+  if (w0 < 20 || h0 < 20) return;
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  W = r.width; H = r.height;
+  W = w0; H = h0;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   c2d.setTransform(DPR, 0, 0, DPR, 0, 0);
   CX = W * 0.5; CY = H * 0.52; RR = Math.min(W * 0.40, H * 0.375);
@@ -2495,6 +2579,8 @@ function applyState(d){
   applyAppearance();
   renderMe(); renderDevices(); renderScanChip(); renderReceive(); renderQueue(); updateSendUI(); renderDock(); renderOldDevices(); renderAsk(); renderSettings(); renderBt(); renderWebShare(); renderLocalSend();
   prefillSmbFromCreds();
+  // 侧栏内容变化（如接收状态/传输列表）会撑高/压缩雷达舞台，下一帧重新量一次布局尺寸，保证圆心始终重合
+  requestAnimationFrame(() => { resizeRadar(); layoutOrbs(); wakeRadar(); });
 }
 
 function applyReceive(rx){
@@ -2536,19 +2622,31 @@ function renderScanChip(){
   count.textContent = n ? `${n} 台设备${old ? ` · ${old} 旧式` : ''}` : '0 台设备';
   const empty = $('#radarEmpty');
   empty.classList.toggle('off', n > 0);
+  const reIcon = $('#reIcon'), reTitle = $('#reTitle'), reSub = $('#reSub'), reAct = $('#reAction');
+  const setBubble = (mode, iconSvg, title, sub, actText, actKind) => {
+    if (reIcon){ reIcon.className = 're-empty-ic ' + (mode === 'error' ? 'error' : mode === 'scanning' ? 'scanning' : mode === 'off' ? 'off' : ''); reIcon.innerHTML = iconSvg; }
+    if (reTitle) reTitle.textContent = title;
+    if (reSub) reSub.textContent = sub;
+    if (reAct){
+      reAct.hidden = !actText;
+      reAct.textContent = actText || '';
+      reAct.dataset.act = actKind || '';
+    }
+    empty.dataset.mode = mode;
+  };
   if (n === 0){
     if (!S.scanEnabled){
-      $('#reTitle').textContent = '扫描已关闭';
-      $('#reSub').textContent = '打开右上角的“扫描”开关，即可重新发现附近的华为分享设备；接收台不受影响，手机仍可把文件发到本机';
+      setBubble('off', svg('<path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M5 5l14 14"/>'),
+        '扫描已关闭', '打开右上角「扫描」开关即可重新发现附近设备；接收台不受影响，手机仍可发文件到本机。', '重新开启', 'scan-on');
     } else if (S.scanError){
-      $('#reTitle').textContent = '设备发现暂时不可用';
-      $('#reSub').textContent = S.scanError + '（可按右上角刷新重试；也可点“重新扫描”）';
+      setBubble('error', I.alert,
+        '设备发现暂时不可用', S.scanError + '（可点「重试」或右上角刷新按钮）', '重试', 'scan-retry');
     } else if (S.scanning){
-      $('#reTitle').textContent = '正在寻找附近的鸿蒙设备…';
-      $('#reSub').textContent = '手机 / 平板打开“华为分享”会出现在雷达上；鸿蒙 4.0 旧平板请打开“华为分享 → 共享至电脑”，会自动以琥珀色“共享至电脑设备”出现';
+      setBubble('scanning', svg('<circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 20a8 8 0 0 1-8-8"/>'),
+        '正在寻找附近的鸿蒙设备…', '手机 / 平板打开「华为分享」会出现在雷达上；鸿蒙 4.0 旧平板请打开「华为分享 → 共享至电脑」。', '', '');
     } else {
-      $('#reTitle').textContent = '暂未发现附近设备';
-      $('#reSub').textContent = '确认设备与电脑在同一 Wi-Fi：鸿蒙 6 / 7 打开“华为分享”（所有人可见）；鸿蒙 4.0 旧平板打开“华为分享 → 共享至电脑”，旧设备走 SMB 通道';
+      setBubble('idle', svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+        '暂未发现附近设备', '确认设备与电脑在同一 Wi-Fi：鸿蒙 6 / 7 打开「华为分享」，旧平板打开「华为分享 → 共享至电脑」。', '重新扫描', 'rescan');
     }
   }
   const hint = $('#radarHint');
@@ -4870,7 +4968,7 @@ function renderLocalSend(){
       ? ('启动失败：' + l.error)
       : (l.udpError
         ? ('提示：' + l.udpError + '（仍可通过 /24 兜底搜索发现设备）')
-        : ('电脑端无需打开 LocalSend：在雷达上点选紫色「闪传联盟」设备后，从右侧发送台直接发文件。vivo / OPPO / 小米自带的「互传」是互传联盟系统协议，搜不到本机——请装 LocalSend 客户端，或用「网页互传」扫码。已启用网络：' + netsNow()));
+        : ('电脑端无需打开 LocalSend：在雷达上点选「闪传联盟」设备后，从右侧发送台直接发文件。vivo / OPPO / 小米自带的「互传」是互传联盟系统协议，搜不到本机——请装 LocalSend 客户端，或用「网页互传」扫码。已启用网络：' + netsNow()));
   }
   const stats = $('#lsStats');
   if (stats){
@@ -4886,8 +4984,11 @@ function renderLocalSend(){
     scanBtn.title = running ? '发送多播公告并对局域网做一次登记扫描' : '先开启 LocalSend 兼容服务';
   }
   const list = $('#lsList');
+  const lsDevs = S.devices.filter(d => d.source === 'localsend');
+  const dlCard = $('#lsDownloadCard');
+  if (dlCard) dlCard.classList.toggle('attn', !lsDevs.length);
   if (list){
-    const devs = S.devices.filter(d => d.source === 'localsend');
+    const devs = lsDevs;
     if (!devs.length){
       list.innerHTML = `<div class="ls-empty">${running
         ? ('暂未发现 LocalSend 设备<br>请确认手机和电脑在同一网络（已启用：' + esc(netsNow()) + '），并在手机上安装、打开 LocalSend 客户端，或点右上角「搜索设备」<br>vivo / OPPO / 小米自带的「互传」搜不到本机，请改用「网页互传」扫码')
@@ -5057,6 +5158,10 @@ function initDualModals(){
   });
   $('#lsSwitch').addEventListener('click', toggleLocalSend);
   $('#lsScanBtn').addEventListener('click', () => scanLocalSend(false));
+  $('#lsModal').addEventListener('click', e => {
+    const link = e.target.closest('[data-open-url]');
+    if (link && link.dataset.openUrl) openExternal(link.dataset.openUrl);
+  });
   $('#lsList').addEventListener('click', e => {
     const b = e.target.closest('[data-lspick]'); if (!b) return;
     const host = b.dataset.lspick;
@@ -5165,6 +5270,12 @@ function init(){
     toast('正在重新扫描附近设备…', 'info');
   });
   $('#scanSwitch').addEventListener('click', () => toggleScan(!S.scanEnabled));
+  const reAct = $('#reAction');
+  if (reAct) reAct.addEventListener('click', () => {
+    const act = reAct.dataset.act;
+    if (act === 'scan-on' || (act === 'scan-retry' && !S.scanEnabled)){ toggleScan(true); return; }
+    $('#btnScan')?.click();
+  });
   initDualModals();
   $('#btnQuit').addEventListener('click', openQuitConfirm);
   $('#quitCancel').addEventListener('click', closeQuitConfirm);
@@ -5221,8 +5332,9 @@ function init(){
   renderSmbList();
   initMirror();
 
-  const ro = new ResizeObserver(() => resizeRadar());
+  const ro = new ResizeObserver(() => requestAnimationFrame(() => resizeRadar()));
   ro.observe($('#radarStage'));
+  const radarCardEl = $('#viewLan .radar-card'); if (radarCardEl) ro.observe(radarCardEl);
   window.addEventListener('resize', resizeRadar);
 
   // keyboard: Esc closes modal as decline

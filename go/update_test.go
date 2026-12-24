@@ -24,7 +24,7 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 	for i := range oldExe {
 		oldExe[i] = byte(i * 31)
 	}
-	newExe := append(append([]byte{}, oldExe[:50*1024]...), []byte("new-version-payload-0.1.3")...)
+	newExe := append(append([]byte{}, oldExe[:50*1024]...), []byte("new-version-payload-0.1.4")...)
 	newExe = append(newExe, oldExe[50*1024+200:]...)
 	patch, err := MakePatch(oldExe, newExe)
 	if err != nil {
@@ -36,16 +36,16 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 		switch r.URL.Path {
 		case "/latest.json":
 			m := updateManifest{
-				Version: "0.1.3",
+				Version: "0.1.4",
 				Notes:   []string{"test note"},
 				Full: updateAsset{
-					File: "Lumferry-0.1.3.exe", URL: srv.URL + "/full.exe",
+					File: "Lumferry-0.1.4.exe", URL: srv.URL + "/full.exe",
 					Size: int64(len(newExe)), SHA256: shaHex(newExe),
 				},
 				Patches: []updatePatch{{
-					From: "0.1.2",
+					From: "0.1.3",
 					updateAsset: updateAsset{
-						File: "Lumferry-0.1.2-to-0.1.3.patch", URL: "/delta.patch",
+						File: "Lumferry-0.1.3-to-0.1.4.patch", URL: "/delta.patch",
 						Size: int64(len(patch)), SHA256: shaHex(patch),
 						TargetSHA256: shaHex(newExe), TargetSize: int64(len(newExe)),
 					},
@@ -65,7 +65,7 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 	t.Setenv("LINKBEAM_UPDATE_URL", srv.URL+"/latest.json")
 	a := &uiApp{hub: newEventHub()}
 	st := a.checkForUpdate()
-	if st.Error != "" || !st.HasUpdate || !st.Delta || st.LatestVersion != "0.1.3" {
+	if st.Error != "" || !st.HasUpdate || !st.Delta || st.LatestVersion != "0.1.4" {
 		t.Fatalf("检查更新结果异常: %+v", st)
 	}
 	if st.Asset.URL == "" || st.Asset.Size != int64(len(patch)) {
@@ -96,7 +96,7 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 }
 
 func TestUpdateFallbackToFullWhenPatchMismatch(t *testing.T) {
-	full := []byte("FULL-NEW-BINARY-0.1.3-xxxxxxxx")
+	full := []byte("FULL-NEW-BINARY-0.1.4-xxxxxxxx")
 	badPatch := []byte("LBPATCH1-broken-patch-from-other-version")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -110,9 +110,9 @@ func TestUpdateFallbackToFullWhenPatchMismatch(t *testing.T) {
 
 	a := &uiApp{hub: newEventHub()}
 	m := updateManifest{
-		Version: "0.1.3",
+		Version: "0.1.4",
 		Full:    updateAsset{URL: srv.URL + "/full", Size: int64(len(full)), SHA256: shaHex(full)},
-		Patches: []updatePatch{{From: "0.1.2", updateAsset: updateAsset{URL: "/bad.patch", Size: int64(len(badPatch)), SHA256: shaHex(badPatch)}}},
+		Patches: []updatePatch{{From: "0.1.3", updateAsset: updateAsset{URL: "/bad.patch", Size: int64(len(badPatch)), SHA256: shaHex(badPatch)}}},
 	}
 	a.upd.manifest = &m
 	a.upd.baseURL = srv.URL + "/latest.json"
@@ -171,7 +171,7 @@ func TestAboutEndpoint(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["version"] != "0.1.2" {
+	if payload["version"] != "0.1.3" {
 		t.Fatalf("version=%v", payload["version"])
 	}
 }

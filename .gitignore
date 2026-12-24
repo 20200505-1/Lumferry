@@ -1,5 +1,6 @@
 # 构建产物（Release 资产单独上传，不提交进仓库）
 /go/LinkBeam.exe
+/go/Lumferry.exe
 /go/hwshare.exe
 /go/received/
 /received/
