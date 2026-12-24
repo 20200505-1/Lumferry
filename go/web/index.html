@@ -1120,51 +1120,71 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .dual-modal .set-head h2 .h-ic{box-shadow:0 5px 12px -5px rgba(var(--acc-deep-rgb),.55),0 0 0 1px rgba(255,255,255,.7)}
 .dual-modal .set-head h2 em{color:var(--acc-deep);background:rgba(var(--acc-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28)}
 
-/* ---- 设置弹层 v2：加宽双列 + 玻璃分区卡片 + 轻量入场/悬停特效 ---- */
-.set-modal.set-wide{width:min(980px,calc(100% - 48px));padding:0 24px 22px;max-height:88vh;text-align:left;overflow:hidden;display:flex;flex-direction:column}
-/* 标题栏固定不滚动：滚动内容区时图标 / 「设置」标题绝不会被上边缘裁掉一半 */
-.set-wide .set-head{flex:none;margin:0 -24px 12px;padding:20px 24px 12px 28px;border-bottom:1px solid rgba(20,60,120,.10);position:relative;z-index:3;
-  background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.82) 100%);
-  box-shadow:0 10px 22px -18px rgba(24,66,150,.55);
-  border-radius:calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0}
-.set-wide .set-head::after{content:"";position:absolute;left:28px;right:24px;bottom:-1px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-2) 45%,transparent);opacity:.6}
-.set-wide .set-head h2{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:.04em}
-.set-wide .set-head h2 .h-ic{width:28px;height:28px;border-radius:9px;flex:none;display:block;object-fit:contain;box-shadow:0 6px 14px -6px rgba(var(--acc-deep-rgb),.55),0 0 0 1px rgba(255,255,255,.75)}
-.set-wide .set-head h2 em{font-style:normal;font-size:10.5px;font-weight:750;color:var(--acc-deep);background:rgba(var(--acc-rgb),.11);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26);padding:2px 9px;border-radius:999px;letter-spacing:.03em}
-.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px;align-items:start;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 6px 4px;margin:-4px -8px 0 -4px;scrollbar-gutter:stable}
-.set-grid::-webkit-scrollbar{width:8px}
-.set-grid::-webkit-scrollbar-thumb{background:rgba(var(--acc-rgb),.26);border-radius:99px}
-.set-grid::-webkit-scrollbar-thumb:hover{background:rgba(var(--acc-rgb),.42)}
-.set-col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.set-wide .set-sec{position:relative;padding:15px 16px 15px;border-radius:20px;border-bottom:0;overflow:hidden;
-  background:linear-gradient(160deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 55%,rgba(255,255,255,.70) 100%);
-  box-shadow:inset 0 0 0 1px rgba(104,146,214,.22),inset 0 1px 0 #fff,0 10px 24px -18px rgba(24,66,150,.42);
-  transition:box-shadow .3s ease,background .3s ease,transform .3s cubic-bezier(.3,1.3,.5,1);
-  animation:secIn .5s cubic-bezier(.2,.9,.3,1.04) both}
+/* ---- 设置弹层 v4：分类分段导航 + 自适应高度 + 统一玻璃分区卡片 ---- */
+.set-modal.set-wide{width:min(1060px,calc(100% - 48px));padding:0 26px 22px;max-height:90vh;text-align:left;overflow:hidden;display:flex;flex-direction:column;border-radius:30px}
+.set-wide .set-head{flex:none;margin:0 -26px;padding:17px 26px 14px 30px;border-bottom:1px solid rgba(20,60,120,.10);position:relative;z-index:3;
+  background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.84) 100%);
+  box-shadow:0 10px 22px -18px rgba(24,66,150,.45)}
+.set-wide .set-head::after{content:"";position:absolute;left:30px;right:26px;bottom:-1px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-2) 45%,transparent);opacity:.6}
+.set-head-main{display:flex;align-items:center;gap:12px;min-width:0}
+.set-head-main .h-ic{width:34px;height:34px;border-radius:11px;flex:none;display:block;object-fit:contain;box-shadow:0 7px 16px -7px rgba(var(--acc-deep-rgb),.6),0 0 0 1px rgba(255,255,255,.8)}
+.set-head-text{min-width:0}
+.set-wide .set-head h2{font-size:20px;line-height:1.15;letter-spacing:.06em;display:block}
+.set-head-text p{margin-top:3px;display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:650;color:var(--faint);letter-spacing:.04em;line-height:1.2}
+.ver-pill{cursor:pointer;font-size:10px;font-weight:750;letter-spacing:.04em;color:var(--acc-deep);background:rgba(var(--acc-rgb),.09);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.24);padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .22s,box-shadow .22s}
+.ver-pill:hover{background:rgba(var(--acc-rgb),.16);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.4)}
+
+/* 全局统一分段切换：与顶栏 .seg 同一套滑块材质与弹性动效 */
+.lseg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:stretch;padding:4px;border-radius:16px;background:rgba(18,48,98,.09);box-shadow:inset 0 1px 2px rgba(20,50,110,.16),inset 0 0 0 1px rgba(255,255,255,.72);isolation:isolate;z-index:1}
+.lseg-thumb{position:absolute;z-index:1;top:4px;left:0;width:0;height:calc(100% - 8px);border-radius:12px;background:linear-gradient(140deg,#ffffff,var(--acc-soft));box-shadow:inset 0 1px 0 #fff,0 6px 16px -4px rgba(var(--acc-deep-rgb),.32),0 0 0 1px rgba(var(--acc-hi-rgb),.34);transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1);pointer-events:none;will-change:transform,width}
+.lseg:not(.ready) .lseg-thumb{transition:none}
+.lseg-btn{position:relative;z-index:2;min-width:0;height:36px;padding:0 12px;border:0;border-radius:12px;background:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:650;letter-spacing:.03em;color:var(--dim);display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:color .3s var(--lb-ease),opacity .24s var(--lb-ease)}
+.lseg-btn:hover{color:var(--acc-deep)}
+.lseg-btn.on{color:var(--acc-deep);font-weight:750}
+.lseg.disabled{opacity:.45;pointer-events:none}
+.set-nav{flex:none;margin:14px 0 0}
+.set-nav .lseg-btn{height:38px;font-size:13px;letter-spacing:.05em}
+.set-pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.set-page{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px 8px 6px 4px;margin:0 -8px 0 -4px;scrollbar-gutter:stable}
+.set-page.on{display:block;animation:setPageIn .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes setPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.set-page::-webkit-scrollbar{width:8px}
+.set-page::-webkit-scrollbar-thumb{background:rgba(var(--acc-rgb),.26);border-radius:99px}
+.set-page::-webkit-scrollbar-thumb:hover{background:rgba(var(--acc-rgb),.42)}
+.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;align-items:stretch}
+.set-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.set-wide .set-sec{position:relative;flex:1 1 auto;padding:17px 18px 16px;border-radius:20px;border-bottom:0;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.64) 55%,rgba(255,255,255,.76) 100%);
+  box-shadow:inset 0 0 0 1px rgba(104,146,214,.20),inset 0 1px 0 #fff,0 12px 26px -20px rgba(24,66,150,.40);
+  transition:box-shadow .3s ease,background .3s ease;
+  animation:secIn .45s cubic-bezier(.2,.9,.3,1.04) both}
 .set-wide .set-sec::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--acc-hi-rgb),.6),transparent);opacity:0;transition:opacity .35s;pointer-events:none}
-.set-wide .set-sec:hover{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.30),inset 0 1px 0 #fff,0 16px 32px -20px rgba(var(--acc-deep-rgb),.48);transform:translateY(-1px)}
+.set-wide .set-sec:hover{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26),inset 0 1px 0 #fff,0 16px 32px -22px rgba(var(--acc-deep-rgb),.42)}
 .set-wide .set-sec:hover::before{opacity:1}
-.set-col .set-sec:nth-child(1){animation-delay:.02s}.set-col .set-sec:nth-child(2){animation-delay:.06s}.set-col .set-sec:nth-child(3){animation-delay:.10s}.set-col .set-sec:nth-child(4){animation-delay:.14s}.set-col .set-sec:nth-child(5){animation-delay:.18s}
-@keyframes secIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-.set-wide .set-sec:last-child{padding-bottom:15px}
-.set-wide .set-title{display:flex;align-items:center;font-size:13.5px;letter-spacing:.03em}
-.set-wide .set-title::before{content:"";width:7px;height:7px;border-radius:50%;margin-right:7px;flex:none;background:linear-gradient(140deg,var(--acc-hi),var(--acc-2));box-shadow:0 0 8px rgba(var(--acc-rgb),.55)}
-.set-wide .set-desc{font-size:11.5px;line-height:1.6}
-.set-wide .set-line .btn{height:38px;padding:0 18px;font-size:12.5px}
+.set-col .set-sec:nth-child(1){animation-delay:.02s}.set-col .set-sec:nth-child(2){animation-delay:.06s}.set-col .set-sec:nth-child(3){animation-delay:.10s}
+@keyframes secIn{from{opacity:0;transform:translateY(9px) scale(.988)}to{opacity:1;transform:none}}
+.set-wide .set-title{display:flex;align-items:center;font-size:14px;font-weight:800;letter-spacing:.03em;color:var(--txt)}
+.set-wide .set-title::before{content:"";width:7px;height:7px;border-radius:50%;margin-right:8px;flex:none;background:linear-gradient(140deg,var(--acc-hi),var(--acc-2));box-shadow:0 0 9px rgba(var(--acc-rgb),.6)}
+.set-wide .set-desc{margin-top:5px;font-size:11.8px;line-height:1.62;color:var(--dim)}
+.set-wide .set-line{margin-top:12px;gap:8px}
+.set-wide .set-line .btn{height:38px;padding:0 18px;font-size:12.5px;border-radius:12px;min-width:64px}
 .set-wide .glass-input{height:38px}
-.set-wide .set-sec .set-hint{font-size:10.5px}
+.set-wide .set-sec .set-hint{margin-top:8px;font-size:10.5px;line-height:1.55}
+.set-wide .set-actions{margin-top:10px;gap:12px}
+.set-wide .set-row .btn.small{height:34px;padding:0 15px;font-size:12px;border-radius:11px}
 
 /* 主题颜色 */
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 7px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;
-  background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24);transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s,background .22s;color:#20395e;font-size:10.5px;font-weight:650}
+.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 4px 10px;border:0;border-radius:15px;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(104,146,214,.22);transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s,background .22s;color:#20395e;font-size:11px;font-weight:650}
 .sw:hover{transform:translateY(-2px);background:#fff;box-shadow:inset 0 0 0 1px rgba(104,146,214,.34),0 8px 16px -10px rgba(24,66,150,.4)}
-.sw i{width:28px;height:28px;border-radius:50%;display:block;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -4px 8px rgba(0,0,30,.22),0 5px 10px -4px rgba(20,50,110,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.sw.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc),0 8px 16px -10px rgba(var(--acc-deep-rgb),.45)}
+.sw i{width:32px;height:32px;border-radius:50%;display:block;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -4px 8px rgba(0,0,30,.22),0 5px 10px -4px rgba(20,50,110,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.sw.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc),0 9px 18px -10px rgba(var(--acc-deep-rgb),.5)}
 .sw.on i{transform:scale(1.06)}
 .sw.on i::after{content:"";position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(10,30,70,.3);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a2a5e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:9px 9px;background-position:center;background-repeat:no-repeat}
-.accent-actions{margin-top:11px;gap:10px}
+.accent-actions{margin-top:11px;gap:10px;align-items:center}
+.accent-actions .link-btn{margin-left:auto}
 .accent-custom{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:650;color:#274a7a;cursor:pointer;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(104,146,214,.28);transition:box-shadow .25s,background .25s}
 .accent-custom:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.42),0 6px 14px -10px rgba(var(--acc-deep-rgb),.5)}
 .accent-custom input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}
@@ -1187,18 +1207,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .bg-ctrl{flex:1;min-width:0}
 .bg-actions{margin-top:0;gap:6px;flex-wrap:wrap}
 .bg-actions .btn.small{padding:6px 11px;font-size:11.5px}
-.bg-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
-.bg-mode{position:relative;display:flex;align-items:flex-start;gap:7px;padding:9px 10px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24);transition:box-shadow .22s,background .22s,transform .22s}
-.bg-mode:hover{background:#fff;transform:translateY(-1px)}
-.bg-mode input{position:absolute;opacity:0;pointer-events:none}
-.bg-mode i{width:16px;height:16px;border-radius:50%;flex:none;margin-top:1px;box-shadow:inset 0 0 0 1.6px rgba(70,105,165,.55);position:relative;transition:box-shadow .2s,background .2s}
-.bg-mode span b{display:block;font-size:11.5px;font-weight:750;color:#12294a}
-.bg-mode span em{display:block;font-style:normal;font-size:10px;line-height:1.45;color:var(--dim);margin-top:1px}
-.bg-mode.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc),0 8px 16px -12px rgba(var(--acc-deep-rgb),.5)}
-.bg-mode.on i{background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:inset 0 0 0 1.6px var(--acc)}
-.bg-mode.on i::after{content:"";position:absolute;left:4.5px;top:2px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.bg-modes{margin-top:12px}
 .bg-modes.disabled,.bg-sliders.disabled{opacity:.45;pointer-events:none}
-.bg-sliders{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.bg-mode-desc{margin-top:7px;font-size:10.5px;line-height:1.5;color:var(--faint)}
+.bg-sliders{margin-top:10px;display:flex;flex-direction:column;gap:9px}
 .bg-slider{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:650;color:#274a7a}
 .bg-slider span{width:88px;flex:none}
 .bg-slider input[type=range]{flex:1;min-width:0;height:4px;-webkit-appearance:none;appearance:none;border-radius:99px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-2));outline:none;cursor:pointer}
@@ -1230,12 +1242,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .crop-modal .set-head h2{display:flex;align-items:center;gap:9px;font-size:18px}
 .crop-modal .set-head h2 .h-ic{width:26px;height:26px;border-radius:8px;display:block;object-fit:contain;box-shadow:0 5px 12px -5px rgba(var(--acc-deep-rgb),.55),0 0 0 1px rgba(255,255,255,.7)}
 .crop-modal .set-head h2 em{font-style:normal;font-size:10.5px;font-weight:750;color:var(--acc-deep);background:rgba(var(--acc-rgb),.11);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26);padding:2px 8px;border-radius:999px}
-.crop-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.crop-tab{border:0;cursor:pointer;text-align:left;font-family:inherit;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24);transition:background .22s,box-shadow .22s,transform .22s}
-.crop-tab:hover{background:#fff;transform:translateY(-1px)}
-.crop-tab b{display:block;font-size:12px;font-weight:750;color:#12294a}
-.crop-tab em{display:block;font-style:normal;font-size:10.5px;line-height:1.45;color:var(--dim);margin-top:2px}
-.crop-tab.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc),0 8px 18px -12px rgba(var(--acc-deep-rgb),.5)}
+.crop-tabs{margin-top:12px}
+.crop-tabs .lseg-btn{height:56px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 14px;text-align:left;white-space:normal;line-height:1.35;border-radius:13px}
+.crop-tab b{display:block;font-size:12.5px;font-weight:750;color:inherit;transition:color .3s}
+.crop-tab em{display:block;font-style:normal;font-size:10.5px;font-weight:500;line-height:1.42;color:var(--dim);margin-top:2px}
 .crop-tab.on b{color:var(--acc-deep)}
 .crop-stage-wrap{margin-top:11px;display:grid;place-items:center}
 .crop-stage{position:relative;width:100%;max-width:620px;aspect-ratio:1600/1075;border-radius:18px;overflow:hidden;background:repeating-conic-gradient(rgba(20,50,100,.07) 0% 25%,rgba(255,255,255,.5) 0% 50%) 50%/22px 22px;box-shadow:inset 0 0 0 1px rgba(104,146,214,.3),0 14px 30px -18px rgba(24,66,150,.5);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -1261,10 +1271,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .crop-empty.hidden{display:none}
 @media (max-width:860px){
   .set-grid{grid-template-columns:1fr}
-  .set-modal.set-wide{width:calc(100% - 28px);padding:0 16px 16px}
-  .set-wide .set-head{margin:0 -16px 10px;padding:16px 16px 10px 20px}
+  .set-modal.set-wide{width:calc(100% - 24px);padding:0 16px 16px}
+  .set-wide .set-head{margin:0 -16px;padding:15px 16px 12px 20px}
   .set-wide .set-head::after{left:20px;right:16px}
-  .crop-tabs{grid-template-columns:1fr}
+  .set-nav{margin-top:11px}
 }
 </style>
 <style id="layoutFit">
@@ -1337,10 +1347,10 @@ html{scroll-behavior:smooth}
 @keyframes lbCardIn{from{opacity:0;transform:translateY(14px) scale(.988)}to{opacity:1;transform:none}}
 .radar-card,.smb-browser,.card{transition:box-shadow .42s var(--lb-ease),background .36s var(--lb-ease)}
 .radar-card:hover,.smb-browser:hover{box-shadow:0 24px 48px -30px rgba(var(--acc-deep-rgb),.4)}
-.btn,.icon-btn,.link-btn,.more-fab,.sw,.seg button,.chip,.set-actions .btn,.about-tab,.about-link,.credit-foot button{
+.btn,.icon-btn,.link-btn,.more-fab,.sw,.seg button,.chip,.set-actions .btn,.about-link,.credit-foot button{
   transition:transform .2s var(--lb-ease),box-shadow .28s var(--lb-ease),background .28s var(--lb-ease),color .24s var(--lb-ease),border-color .24s var(--lb-ease),opacity .24s var(--lb-ease);
 }
-.btn:not(:disabled):active,.icon-btn:active,.more-fab:active,.sw:active,.about-tab:active{transform:scale(.96)}
+.btn:not(:disabled):active,.icon-btn:active,.more-fab:active,.sw:active{transform:scale(.96)}
 .btn:not(:disabled):hover,.icon-btn:not(:disabled):hover{transform:translateY(-1px)}
 .seg-thumb{transition-timing-function:cubic-bezier(.3,1.35,.45,1) !important}
 .modal-backdrop:not(.hidden){animation:lbBackdropIn .24s ease both}
@@ -1352,27 +1362,22 @@ html{scroll-behavior:smooth}
 .blob{filter:saturate(1.08)}
 #bgImg{transition:transform .9s var(--lb-ease),opacity .6s var(--lb-ease)}
 
-/* ============ 设置弹层 v3：再宽一点 + 关于与更新 ============ */
-.set-modal.set-wide{width:min(1120px,calc(100% - 48px));max-height:90vh;padding:0 26px 24px}
-.set-wide .set-head{margin:0 -26px 14px;padding:22px 26px 14px 30px}
-.set-wide .set-head::after{left:30px;right:26px}
+/* ============ 设置弹层 v3：关于与更新面板 ============ */
 .set-wide .set-grid{gap:16px 18px}
-.set-wide .set-head h2 em{white-space:nowrap}
-.ver-pill{margin-left:2px;font-size:10px;font-weight:750;letter-spacing:.04em;color:var(--dim);background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(104,146,214,.26);padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.about-sec{grid-column:1/-1;padding:18px 18px 17px !important}
+.about-sec{grid-column:1/-1;padding:15px 16px 13px !important;border-radius:22px !important}
 .about-sec::after{content:"";position:absolute;right:-60px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc-hi-rgb),.16),transparent 68%);pointer-events:none}
 .about-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
-.about-brand{display:flex;align-items:center;gap:14px;min-width:0}
-.about-logo{width:56px;height:56px;border-radius:18px;object-fit:contain;flex:none;box-shadow:0 14px 26px -14px rgba(var(--acc-deep-rgb),.65),0 0 0 1px rgba(255,255,255,.8);animation:lbFloat 5.5s ease-in-out infinite}
+.about-brand{display:flex;align-items:center;gap:13px;min-width:0}
+.about-logo{width:48px;height:48px;border-radius:15px;object-fit:contain;flex:none;box-shadow:0 14px 26px -14px rgba(var(--acc-deep-rgb),.65),0 0 0 1px rgba(255,255,255,.8);animation:lbFloat 5.5s ease-in-out infinite}
 @keyframes lbFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1.2deg)}}
 .about-brand h3{font-size:20px;letter-spacing:.03em;color:var(--txt);display:flex;align-items:baseline;gap:8px;line-height:1.2}
 .about-brand h3 span{font-size:12px;font-weight:750;color:var(--acc-deep);letter-spacing:.09em}
-.about-brand p{margin-top:5px;font-size:11.5px;color:var(--dim);line-height:1.55}
+.about-brand p{margin-top:3px;font-size:11.5px;color:var(--dim);line-height:1.45}
 .about-brand p b{color:var(--acc-deep);font-variant-numeric:tabular-nums}
 .about-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:0}
 .about-actions .btn{height:34px;padding:0 16px;font-size:12px;border-radius:12px}
 .btn[disabled]{opacity:.55;cursor:default;filter:saturate(.7)}
-.upd-box{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24),inset 0 1px 0 #fff;position:relative;z-index:1;transition:box-shadow .3s var(--lb-ease),background .3s var(--lb-ease)}
+.upd-box{margin-top:10px;padding:9px 12px;border-radius:15px;background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(104,146,214,.24),inset 0 1px 0 #fff;position:relative;z-index:1;transition:box-shadow .3s var(--lb-ease),background .3s var(--lb-ease)}
 .upd-box.has-update{background:linear-gradient(135deg,rgba(var(--acc-rgb),.10),rgba(255,255,255,.8));box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.32),0 14px 30px -24px rgba(var(--acc-deep-rgb),.55)}
 .upd-box.is-error{background:linear-gradient(135deg,rgba(255,80,70,.08),rgba(255,255,255,.8));box-shadow:inset 0 0 0 1px rgba(220,60,50,.28)}
 .upd-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -1383,7 +1388,7 @@ html{scroll-behavior:smooth}
 .upd-title{font-size:12px;font-weight:750;color:var(--txt)}
 .upd-badge{font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;color:#fff;background:linear-gradient(140deg,var(--acc-hi),var(--acc) 55%,var(--acc-2));box-shadow:0 5px 10px -5px rgba(var(--acc-deep-rgb),.6)}
 .upd-sub{font-size:10.5px;font-weight:650;color:var(--acc-deep);margin-left:auto;font-variant-numeric:tabular-nums}
-.upd-msg{margin-top:5px;font-size:11px;line-height:1.55;color:var(--dim)}
+.upd-msg{margin-top:4px;font-size:11px;line-height:1.45;color:var(--dim)}
 .upd-msg.err{color:#c9372c;font-weight:600}
 .upd-progress{margin-top:10px;height:8px;border-radius:99px;background:rgba(20,50,100,.10);overflow:hidden;position:relative;display:none}
 .upd-box.busy .upd-progress,.upd-box.ready .upd-progress{display:block}
@@ -1395,29 +1400,27 @@ html{scroll-behavior:smooth}
 .upd-box.ready .upd-progress i::after{display:none}
 .upd-notes{margin:8px 0 0;padding-left:16px;font-size:10.5px;line-height:1.65;color:var(--dim);max-height:112px;overflow:auto}
 .upd-notes li::marker{color:var(--acc)}
-.upd-meta{margin-top:7px;font-size:10px;color:var(--faint);line-height:1.55}
+.upd-meta{margin-top:5px;font-size:10px;color:var(--faint);line-height:1.45}
 .upd-meta b{color:var(--dim)}
 
-.about-tabs{display:flex;gap:6px;margin-top:15px;padding:4px;border-radius:14px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(104,146,214,.20);position:relative;z-index:1;flex-wrap:wrap}
-.about-tab{flex:1;min-width:96px;height:32px;border:0;border-radius:11px;background:transparent;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--dim)}
-.about-tab:hover{color:var(--acc-deep);background:rgba(255,255,255,.65)}
-.about-tab.on{color:var(--acc-deep);background:#fff;box-shadow:0 6px 14px -8px rgba(var(--acc-deep-rgb),.5),inset 0 0 0 1px rgba(var(--acc-rgb),.28)}
-.about-pane{display:none;margin-top:12px;position:relative;z-index:1;animation:lbPaneIn .32s var(--lb-ease) both}
+.about-tabs{margin-top:10px;position:relative;z-index:1}
+.about-pane{display:none;margin-top:9px;position:relative;z-index:1;animation:lbPaneIn .3s var(--lb-ease) both}
 .about-pane.on{display:block}
-@keyframes lbPaneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.about-adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.about-adv li{display:flex;gap:9px;padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18);font-size:11px;line-height:1.62;color:var(--dim);transition:transform .25s var(--lb-ease),box-shadow .25s var(--lb-ease),background .25s var(--lb-ease)}
-.about-adv li:hover{transform:translateY(-2px);background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),0 10px 20px -14px rgba(var(--acc-deep-rgb),.45)}
+@keyframes lbPaneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.about-panel{padding:10px 11px;border-radius:17px;background:rgba(255,255,255,.60);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18),inset 0 1px 0 #fff}
+.about-adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;padding:0;list-style:none}
+.about-adv li{display:flex;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(104,146,214,.15);font-size:10.8px;line-height:1.52;color:var(--dim);transition:transform .25s var(--lb-ease),box-shadow .25s var(--lb-ease),background .25s var(--lb-ease)}
+.about-adv li:hover{transform:translateY(-1px);background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),0 8px 16px -12px rgba(var(--acc-deep-rgb),.4)}
 .about-adv li b{color:var(--txt)}
-.about-adv li i{flex:none;width:19px;height:19px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 4px 8px -4px rgba(var(--acc-deep-rgb),.55);margin-top:1px}
-.about-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
-.about-link{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;border:0;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--acc-deep);background:rgba(var(--acc-rgb),.08);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.22)}
+.about-adv li i{flex:none;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--acc-hi),var(--acc));box-shadow:0 4px 8px -4px rgba(var(--acc-deep-rgb),.55);margin-top:1px}
+.about-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.about-link{display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 11px;border-radius:999px;border:0;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--acc-deep);background:rgba(var(--acc-rgb),.08);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.22)}
 .about-link:hover{transform:translateY(-1px);background:rgba(var(--acc-rgb),.15);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.36)}
 .about-link svg{width:11px;height:11px;flex:none}
-.about-note{font-size:10.5px;line-height:1.6;color:var(--faint);margin-top:8px}
-.about-credits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.credit-card{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18);font-size:10.5px;line-height:1.58;color:var(--dim);transition:transform .24s var(--lb-ease),box-shadow .24s var(--lb-ease),background .24s var(--lb-ease)}
-.credit-card:hover{transform:translateY(-2px);background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26),0 12px 22px -16px rgba(var(--acc-deep-rgb),.45)}
+.about-note{font-size:10.5px;line-height:1.5;color:var(--faint);margin-top:6px}
+.about-credits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.credit-card{padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18),inset 0 1px 0 #fff;font-size:10.5px;line-height:1.58;color:var(--dim);transition:transform .24s var(--lb-ease),box-shadow .24s var(--lb-ease),background .24s var(--lb-ease)}
+.credit-card:hover{transform:translateY(-1px);background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26),0 10px 20px -14px rgba(var(--acc-deep-rgb),.4)}
 .credit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .credit-name{font-size:11.5px;font-weight:750;color:var(--txt);line-height:1.4;margin:0}
 .credit-role{margin-top:2px;font-size:10px;color:var(--acc-deep);font-weight:650}
@@ -1427,27 +1430,30 @@ html{scroll-behavior:smooth}
 .credit-foot button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit;font-size:9.5px;font-weight:750;color:var(--acc-deep)}
 .credit-foot button:hover{text-decoration:underline}
 .credit-foot button svg{width:10px;height:10px}
-.lang-bar{display:flex;height:22px;border-radius:99px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(104,146,214,.2),0 8px 18px -12px rgba(24,66,150,.35);background:rgba(255,255,255,.6)}
-.lang-bar i{display:block;height:100%;transition:width .8s var(--lb-ease)}
-.lang-rows{display:flex;flex-direction:column;gap:7px;margin-top:10px}
-.lang-row{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:13px;background:rgba(255,255,255,.56);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18);font-size:11px;color:var(--dim);transition:background .22s,transform .22s var(--lb-ease)}
-.lang-row:hover{background:#fff;transform:translateX(2px)}
-.lang-dot{width:10px;height:10px;border-radius:50%;flex:none}
-.lang-row b{color:var(--txt);font-size:11.5px;min-width:150px}
-.lang-pct{font-weight:800;color:var(--acc-deep);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
-.lang-note{flex:1;min-width:0;font-size:10.5px;line-height:1.5}
+.lang-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(20,50,100,.08);box-shadow:inset 0 0 0 1px rgba(104,146,214,.2)}
+.lang-bar i{display:block;height:100%;min-width:2px;transition:width .8s var(--lb-ease)}
+.lang-rows{display:flex;flex-direction:column;margin-top:9px}
+.lang-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:11px;font-size:11.5px;color:var(--dim);transition:background .2s}
+.lang-row+.lang-row{box-shadow:0 -1px 0 rgba(104,146,214,.13)}
+.lang-row:hover{background:rgba(255,255,255,.72)}
+.lang-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.lang-row b{color:var(--txt);font-size:12px;font-weight:750;min-width:168px}
+.lang-pct{font-weight:800;color:var(--acc-deep);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.lang-note{flex:1;min-width:0;font-size:11px;line-height:1.55}
 .about-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.about-block{padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.56);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18)}
-.about-block h4{font-size:11.5px;font-weight:750;color:var(--txt);display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.about-block{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18),inset 0 1px 0 #fff}
+.about-block h4{font-size:12px;font-weight:750;color:var(--txt);display:flex;align-items:center;gap:6px;margin:0 0 7px}
 .about-block h4::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;background:linear-gradient(140deg,var(--acc-hi),var(--acc))}
 .about-block ul{margin:0;padding-left:15px;font-size:10.5px;line-height:1.65;color:var(--dim)}
 .about-block li+li{margin-top:4px}
 .about-block li::marker{color:var(--acc)}
 .about-changelog{grid-column:1/-1}
 @media (max-width:860px){
-  .set-modal.set-wide{width:calc(100% - 24px);padding:0 16px 18px}
-  .set-wide .set-head{margin:0 -16px 12px;padding:18px 16px 12px 20px}
+  .set-modal.set-wide{width:calc(100% - 24px);padding:0 16px 16px}
+  .set-wide .set-head{margin:0 -16px;padding:15px 16px 12px 20px}
   .set-wide .set-head::after{left:20px;right:16px}
+  .set-nav{margin-top:11px}
+  .set-wide .set-sec{padding:15px 15px 14px}
   .about-adv,.about-credits,.about-cols{grid-template-columns:1fr}
   .lang-row{flex-wrap:wrap}
   .lang-note{flex-basis:100%}
@@ -1775,157 +1781,190 @@ html{scroll-behavior:smooth}
 <div class="modal-backdrop hidden" id="settingsModal">
   <div class="modal glass set-modal set-wide">
     <div class="set-head">
-      <h2><img class="h-ic" src="/assets/icon.png?v=2" alt="">设置 <em>外观 · 设备 · 网络 · 关于与更新</em> <span class="ver-pill" id="setVerPill" title="跳到关于与更新">v0.1.1</span></h2>
+      <div class="set-head-main">
+        <img class="h-ic" src="/assets/icon.png?v=2" alt="">
+        <div class="set-head-text">
+          <h2>设置</h2>
+          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.7</span></p>
+        </div>
+      </div>
       <button class="icon-btn tiny" id="setClose" title="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="set-grid">
-      <div class="set-col">
-        <section class="set-sec" id="setLookSec">
-          <div class="set-title">主题颜色</div>
-          <p class="set-desc">换一种光色：主按钮、雷达、标题渐变、开关高亮和手机端「网页互传」页面都会同步变色，液态玻璃质感全局保持一致。</p>
-          <div class="swatches" id="accentSwatches"></div>
-          <div class="set-actions accent-actions">
-            <label class="accent-custom" title="自定义任意颜色">
-              <input type="color" id="setAccentCustom" value="#0a76ff" aria-label="自定义主题颜色">
-              <span>自定义取色</span>
-            </label>
-            <span class="accent-cur" id="accentCur">#0a76ff</span>
-            <button class="link-btn muted" id="setAccentReset" type="button">恢复默认蓝</button>
-          </div>
-          <div class="accent-preview" aria-hidden="true">
-            <span class="ap-title">隔空互传 · 光埠快传</span>
-            <span class="ap-bar"><i></i></span>
-            <span class="ap-btn">发送</span>
-          </div>
-        </section>
 
-        <section class="set-sec" id="setBgSec">
-          <div class="set-title">自定义背景</div>
-          <p class="set-desc">上传一张自己的图片做界面背景（JPG / PNG / WebP / BMP）。软件会弹出裁剪器：可「铺满窗口」按软件窗口比例自动裁剪，也可「完整适应窗口」保留整张图；上传前就能拖动、缩放微调构图。</p>
-          <div class="bg-panel">
-            <div class="bg-thumb" id="bgThumb"><span>默认渐变背景</span></div>
-            <div class="bg-ctrl">
-              <div class="set-actions bg-actions">
-                <button class="btn primary small" id="setBgPick" type="button">上传背景图片</button>
-                <button class="btn ghost small" id="setBgRecrop" type="button" style="display:none">重新裁剪</button>
-                <button class="btn danger-soft small" id="setBgRemove" type="button" style="display:none">移除背景</button>
+    <div class="lseg set-nav" id="setNav" role="tablist" aria-label="设置分类">
+      <i class="lseg-thumb" aria-hidden="true"></i>
+      <button type="button" class="lseg-btn set-nav-btn on" role="tab" aria-selected="true" data-stab="look">外观与背景</button>
+      <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="device">设备与网络</button>
+      <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="about">关于与更新</button>
+    </div>
+
+    <div class="set-pages">
+      <!-- 外观与背景 -->
+      <div class="set-page on" data-spane="look" role="tabpanel" aria-label="外观与背景">
+        <div class="set-grid">
+          <div class="set-col">
+            <section class="set-sec" id="setLookSec">
+              <div class="set-title">主题颜色</div>
+              <p class="set-desc">选择界面主色：雷达、按钮、开关、标题渐变和手机端「网页互传」都会同步变色，液态玻璃质感全局保持一致。</p>
+              <div class="swatches" id="accentSwatches"></div>
+              <div class="set-actions accent-actions">
+                <label class="accent-custom" title="自定义任意颜色">
+                  <input type="color" id="setAccentCustom" value="#0a76ff" aria-label="自定义主题颜色">
+                  <span>自定义取色</span>
+                </label>
+                <span class="accent-cur" id="accentCur">#0a76ff</span>
+                <button class="link-btn muted" id="setAccentReset" type="button">恢复默认蓝</button>
               </div>
-              <input type="file" id="setBgFile" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" hidden>
-              <p class="set-hint" id="setBgHint">还没有自定义背景 · 显示软件默认的白色液态玻璃底色。</p>
-            </div>
+              <div class="accent-preview" aria-hidden="true">
+                <span class="ap-title">隔空互传 · 光埠快传</span>
+                <span class="ap-bar"><i></i></span>
+                <span class="ap-btn">发送</span>
+              </div>
+            </section>
           </div>
-          <div class="bg-modes disabled" id="bgModes">
-            <label class="bg-mode on"><input type="radio" name="bgMode" value="cover" checked><i></i><span><b>铺满窗口</b><em>自动裁剪填满，不留空边（推荐）</em></span></label>
-            <label class="bg-mode"><input type="radio" name="bgMode" value="contain"><i></i><span><b>完整适应</b><em>整张图都显示，空余处由底色补齐</em></span></label>
+          <div class="set-col">
+            <section class="set-sec" id="setBgSec">
+              <div class="set-title">自定义背景</div>
+              <p class="set-desc">上传图片作为界面背景（JPG / PNG / WebP / BMP），可拖动裁剪并调节遮罩与模糊；图片只保存在本机。</p>
+              <div class="bg-panel">
+                <div class="bg-thumb" id="bgThumb"><span>默认渐变背景</span></div>
+                <div class="bg-ctrl">
+                  <div class="set-actions bg-actions">
+                    <button class="btn primary small" id="setBgPick" type="button">上传背景图片</button>
+                    <button class="btn ghost small" id="setBgRecrop" type="button" style="display:none">重新裁剪</button>
+                    <button class="btn danger-soft small" id="setBgRemove" type="button" style="display:none">移除背景</button>
+                  </div>
+                  <input type="file" id="setBgFile" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" hidden>
+                  <p class="set-hint" id="setBgHint">还没有自定义背景 · 显示软件默认的白色液态玻璃底色。</p>
+                </div>
+              </div>
+              <div class="lseg bg-modes disabled" id="bgModes" role="group" aria-label="背景适配方式">
+                <i class="lseg-thumb" aria-hidden="true"></i>
+                <button type="button" class="lseg-btn bg-mode on" data-bmode="cover" aria-pressed="true">铺满窗口</button>
+                <button type="button" class="lseg-btn bg-mode" data-bmode="contain" aria-pressed="false">完整适应</button>
+              </div>
+              <p class="bg-mode-desc" id="bgModeDesc">铺满窗口：按窗口比例自动裁剪填满，不留空边（推荐）。</p>
+              <div class="bg-sliders disabled" id="bgSliders">
+                <label class="bg-slider"><span>白色柔化遮罩</span><input type="range" id="setBgVeil" min="0" max="85" step="1" value="0"><b id="setBgVeilVal">0%</b></label>
+                <label class="bg-slider"><span>背景模糊</span><input type="range" id="setBgBlur" min="0" max="24" step="1" value="0"><b id="setBgBlurVal">0px</b></label>
+              </div>
+              <p class="set-hint">背景图片只保存在本机数据目录（background.jpg），不会上传到任何服务器；随时可以一键恢复默认背景。</p>
+            </section>
           </div>
-          <div class="bg-sliders disabled" id="bgSliders">
-            <label class="bg-slider"><span>白色柔化遮罩</span><input type="range" id="setBgVeil" min="0" max="85" step="1" value="0"><b id="setBgVeilVal">0%</b></label>
-            <label class="bg-slider"><span>背景模糊</span><input type="range" id="setBgBlur" min="0" max="24" step="1" value="0"><b id="setBgBlurVal">0px</b></label>
-          </div>
-          <p class="set-hint">背景图片只保存在本机数据目录（background.jpg），不会上传到任何服务器；随时可以一键恢复默认背景。</p>
-        </section>
-
-        <section class="set-sec">
-          <div class="set-title">设备名称</div>
-          <p class="set-desc">显示在手机 / 平板「华为分享」列表里的名字；改名后接收端会立即用新名字重新广播。</p>
-          <div class="set-line">
-            <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · Lumferry" autocomplete="off" spellcheck="false">
-            <button class="btn primary" id="setNameSave">保存</button>
-          </div>
-          <p class="set-hint">1–40 个字符；留空保存 = 恢复默认名称（主机名-PC）。</p>
-        </section>
+        </div>
       </div>
 
-      <div class="set-col">
-        <section class="set-sec">
-          <div class="set-title">网络网卡</div>
-          <p class="set-desc">默认「自动（全部网卡）」：同时在所有在线局域网网卡上广播并开放网页互传——手机连电脑「移动热点」、或者连家里 Wi-Fi / 路由器，都能发现本机并互传。也可以在这里限定只用某一张网卡。小米 / OPPO / vivo 自带「互传」是互传联盟私有协议，搜不到本机，请用「网页互传」扫码或装 LocalSend。</p>
-          <div class="set-line">
-            <select class="glass-input" id="setLan" title="选择局域网网卡"></select>
-            <button class="btn primary" id="setLanSave">保存</button>
-          </div>
-          <p class="set-hint" id="setLanHint">当前：—</p>
-        </section>
+      <!-- 设备与网络 -->
+      <div class="set-page" data-spane="device" role="tabpanel" aria-label="设备与网络">
+        <div class="set-grid">
+          <div class="set-col">
+            <section class="set-sec">
+              <div class="set-title">设备名称</div>
+              <p class="set-desc">显示在手机 / 平板「华为分享」列表里的名字，改名后接收端会立即用新名字重新广播。</p>
+              <div class="set-line">
+                <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · Lumferry" autocomplete="off" spellcheck="false">
+                <button class="btn primary" id="setNameSave">保存</button>
+              </div>
+              <p class="set-hint">1–40 个字符；留空保存 = 恢复默认名称（主机名-PC）。</p>
+            </section>
 
-        <section class="set-sec" id="setSaveSec">
-          <div class="set-title">收到的文件保存位置</div>
-          <p class="set-desc">华为分享直传、共享至电脑、闪传联盟（LocalSend）和网页互传收到的文件都会保存到这里；默认在软件所在目录的「光埠快传」文件夹（自动创建，例如 D:\Software\Lumferry\光埠快传）。可以手动填写路径，也可以点“选择…”用系统文件夹选择框挑一个目录；选好后会记住，下次启动仍然保存到这个文件夹。</p>
-          <div class="set-line">
-            <input class="glass-input" id="setSaveDir" placeholder="例如 D:\Lumferry 收到的文件" autocomplete="off" spellcheck="false">
-            <button class="btn ghost" id="setSaveDirPick" type="button" title="打开系统的“选择文件夹”对话框">选择…</button>
-            <button class="btn primary" id="setSaveDirSave" type="button">保存</button>
-          </div>
-          <p class="set-hint" id="setSaveDirHint">当前：—</p>
-          <div class="set-actions">
-            <button class="link-btn" id="setSaveDirOpen" type="button">打开保存位置</button>
-            <button class="link-btn muted" id="setSaveDirReset" type="button">恢复默认位置</button>
-          </div>
-        </section>
+            <section class="set-sec">
+              <div class="set-title">网络网卡</div>
+              <p class="set-desc">默认自动使用全部在线网卡，也可限定只用某一张。小米 / OPPO / vivo 自带「互传」为互传联盟私有协议，搜不到本机时请用「网页互传」或 LocalSend。</p>
+              <div class="set-line">
+                <select class="glass-input" id="setLan" title="选择局域网网卡"></select>
+                <button class="btn primary" id="setLanSave">保存</button>
+              </div>
+              <p class="set-hint" id="setLanHint">当前：—</p>
+            </section>
 
-        <section class="set-sec">
-          <div class="set-row">
-            <div>
-              <div class="set-title">开机自启动</div>
-              <p class="set-desc">登录 Windows 后自动以托盘方式启动：只驻留后台服务，不创建窗口，占用很小。</p>
-            </div>
-            <button class="switch" id="setAutoStart" role="switch" aria-checked="false" title="开机自启动"><i></i></button>
+            <section class="set-sec">
+              <div class="set-row">
+                <div>
+                  <div class="set-title">开机自启动</div>
+                  <p class="set-desc">登录 Windows 后自动以托盘方式在后台启动，不创建窗口，占用很小。</p>
+                </div>
+                <button class="switch" id="setAutoStart" role="switch" aria-checked="false" title="开机自启动"><i></i></button>
+              </div>
+              <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run → 主程序 -tray）。</p>
+            </section>
           </div>
-          <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run → 主程序 -tray）。</p>
-        </section>
 
-        <section class="set-sec">
-          <div class="set-row">
-            <div>
-              <div class="set-title">蓝牙发现（补充）</div>
-              <p class="set-desc">Wi-Fi 雷达负责发现华为分享设备；蓝牙会对附近可检测的蓝牙设备做一次约 7 秒的扫描（经典蓝牙 + BLE 低功耗广播，只用于发现与品牌识别，不参与分享协议）。</p>
-            </div>
-            <button class="btn ghost small" id="btnBtScan">扫描蓝牙</button>
+          <div class="set-col">
+            <section class="set-sec" id="setSaveSec">
+              <div class="set-title">收到的文件保存位置</div>
+              <p class="set-desc">华为分享、共享至电脑、LocalSend 与网页互传收到的文件都保存在这里；默认在软件所在目录的「光埠快传」文件夹（自动创建），可手动填写或选择目录，保存后下次启动继续沿用。</p>
+              <div class="set-line">
+                <input class="glass-input" id="setSaveDir" placeholder="例如 D:\Lumferry 收到的文件" autocomplete="off" spellcheck="false">
+                <button class="btn ghost" id="setSaveDirPick" type="button" title="打开系统的“选择文件夹”对话框">选择…</button>
+                <button class="btn primary" id="setSaveDirSave" type="button">保存</button>
+              </div>
+              <p class="set-hint" id="setSaveDirHint">当前：—</p>
+              <div class="set-actions">
+                <button class="link-btn" id="setSaveDirOpen" type="button">打开保存位置</button>
+                <button class="link-btn muted" id="setSaveDirReset" type="button">恢复默认位置</button>
+              </div>
+            </section>
+
+            <section class="set-sec">
+              <div class="set-row">
+                <div>
+                  <div class="set-title">蓝牙发现（补充）</div>
+                  <p class="set-desc">Wi-Fi 雷达负责发现华为分享设备；蓝牙会做一次约 7 秒的补充扫描（经典蓝牙 + BLE 广播），仅用于发现与品牌识别，不参与分享协议。</p>
+                </div>
+                <button class="btn ghost small" id="btnBtScan">扫描蓝牙</button>
+              </div>
+              <div class="bt-status" id="btStatus">尚未扫描</div>
+              <div class="bt-list" id="btList"></div>
+            </section>
           </div>
-          <div class="bt-status" id="btStatus">尚未扫描</div>
-          <div class="bt-list" id="btList"></div>
-        </section>
+        </div>
       </div>
 
-      <section class="set-sec about-sec" id="setAboutSec">
-        <div class="about-hero">
-          <div class="about-brand">
-            <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
-            <div>
-              <h3>光埠快传 <span>LUMFERRY</span></h3>
-              <p>版本 <b id="aboutVer">0.1.6</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+      <!-- 关于与更新 -->
+      <div class="set-page about-page" data-spane="about" role="tabpanel" aria-label="关于与更新">
+        <section class="set-sec about-sec" id="setAboutSec">
+          <div class="about-hero">
+            <div class="about-brand">
+              <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
+              <div>
+                <h3>光埠快传 <span>LUMFERRY</span></h3>
+                <p>版本 <b id="aboutVer">0.1.7</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+              </div>
+            </div>
+            <div class="about-actions">
+              <button class="btn ghost small" id="btnCheckUpdate" type="button">检查更新</button>
+              <button class="btn primary small" id="btnDownloadUpdate" type="button" hidden>下载并更新</button>
+              <button class="btn primary small" id="btnRestartUpdate" type="button" hidden>重启并安装</button>
             </div>
           </div>
-          <div class="about-actions">
-            <button class="btn ghost small" id="btnCheckUpdate" type="button">检查更新</button>
-            <button class="btn primary small" id="btnDownloadUpdate" type="button" hidden>下载并更新</button>
-            <button class="btn primary small" id="btnRestartUpdate" type="button" hidden>重启并安装</button>
+          <div class="upd-box" id="updBox">
+            <div class="upd-head">
+              <i class="upd-dot"></i>
+              <span class="upd-title" id="updTitle">检查更新</span>
+              <span class="upd-badge" id="updBadge" hidden></span>
+              <span class="upd-sub" id="updSub"></span>
+            </div>
+            <div class="upd-msg" id="updMsg">尚未检查。点击「检查更新」获取最新版本信息；优先使用增量补丁，仅下载变化部分。</div>
+            <div class="upd-progress"><i id="updBar"></i></div>
+            <ul class="upd-notes" id="updNotes" hidden></ul>
+            <div class="upd-meta" id="updMeta">更新仅覆盖主程序：原安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。</div>
           </div>
-        </div>
-        <div class="upd-box" id="updBox">
-          <div class="upd-head">
-            <i class="upd-dot"></i>
-            <span class="upd-title" id="updTitle">检查更新</span>
-            <span class="upd-badge" id="updBadge" hidden></span>
-            <span class="upd-sub" id="updSub"></span>
+          <div class="lseg about-tabs" id="aboutTabs" role="tablist" aria-label="关于内容">
+            <i class="lseg-thumb" aria-hidden="true"></i>
+            <button type="button" class="lseg-btn about-tab on" role="tab" aria-selected="true" data-atab="overview">概览与优势</button>
+            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="langs">语言成分</button>
+            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="credits">引用与许可</button>
+            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="legal">声明与致谢</button>
           </div>
-          <div class="upd-msg" id="updMsg">尚未检查。点击「检查更新」获取最新版本信息；优先使用增量补丁，仅下载变化部分。</div>
-          <div class="upd-progress"><i id="updBar"></i></div>
-          <ul class="upd-notes" id="updNotes" hidden></ul>
-          <div class="upd-meta" id="updMeta">更新只覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。</div>
-        </div>
-        <div class="about-tabs" id="aboutTabs" role="tablist">
-          <button type="button" class="about-tab on" data-atab="overview">概览与优势</button>
-          <button type="button" class="about-tab" data-atab="langs">语言成分</button>
-          <button type="button" class="about-tab" data-atab="credits">引用与许可</button>
-          <button type="button" class="about-tab" data-atab="legal">声明与致谢</button>
-        </div>
-        <div class="about-pane on" data-apane="overview" id="aboutOverview"></div>
-        <div class="about-pane" data-apane="langs" id="aboutLangs"></div>
-        <div class="about-pane" data-apane="credits" id="aboutCredits"></div>
-        <div class="about-pane" data-apane="legal" id="aboutLegal"></div>
-      </section>
+          <div class="about-pane on" data-apane="overview" id="aboutOverview"></div>
+          <div class="about-pane" data-apane="langs" id="aboutLangs"></div>
+          <div class="about-pane" data-apane="credits" id="aboutCredits"></div>
+          <div class="about-pane" data-apane="legal" id="aboutLegal"></div>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -1938,9 +1977,10 @@ html{scroll-behavior:smooth}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="crop-tabs" id="cropTabs">
-      <button type="button" class="crop-tab on" data-cmode="cover"><b>铺满窗口 · 自动裁剪</b><em>按软件窗口比例（约 3:2）裁掉多余部分，不留空边</em></button>
-      <button type="button" class="crop-tab" data-cmode="contain"><b>完整适应窗口 · 保留全图</b><em>整张图片都显示出来，空余位置由主题底色补齐</em></button>
+    <div class="lseg crop-tabs" id="cropTabs" role="tablist" aria-label="背景适配方式">
+      <i class="lseg-thumb" aria-hidden="true"></i>
+      <button type="button" class="lseg-btn crop-tab on" role="tab" aria-selected="true" data-cmode="cover"><b>铺满窗口 · 自动裁剪</b><em>按软件窗口比例（约 3:2）裁掉多余部分，不留空边</em></button>
+      <button type="button" class="lseg-btn crop-tab" role="tab" aria-selected="false" data-cmode="contain"><b>完整适应窗口 · 保留全图</b><em>整张图片都显示出来，空余位置由主题底色补齐</em></button>
     </div>
     <div class="crop-stage-wrap">
       <div class="crop-stage" id="cropStage">
@@ -2145,6 +2185,48 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const escAttr = esc;
 const cssEsc = s => String(s).replace(/["\\]/g, '\\$&');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- 统一分段切换滑块：与顶栏 .seg 同款材质与弹性位移 ---------- */
+function syncLseg(el){
+  if (!el) return;
+  const thumb = el.querySelector('.lseg-thumb');
+  const on = el.querySelector('.lseg-btn.on') || el.querySelector('.lseg-btn');
+  if (!thumb || !on) return;
+  const er = el.getBoundingClientRect();
+  const k = el.offsetWidth > 0 ? er.width / el.offsetWidth : 1;
+  if (er.width < 1 || k < 0.01) return;
+  const br = on.getBoundingClientRect();
+  const w = br.width / k, x = (br.left - er.left) / k;
+  if (w < 1) return;
+  thumb.style.width = w.toFixed(2) + 'px';
+  thumb.style.transform = `translateX(${x.toFixed(2)}px)`;
+  if (!el.classList.contains('ready')) requestAnimationFrame(() => el.classList.add('ready'));
+}
+function initLseg(el){
+  if (!el || el._lsegInit) return;
+  el._lsegInit = true;
+  const run = () => syncLseg(el);
+  try { const ro = new ResizeObserver(run); ro.observe(el); el._lsegRO = ro; } catch (e){}
+  window.addEventListener('resize', run);
+  run();
+}
+function initAllLsegs(){
+  $$('.lseg').forEach(initLseg);
+  if (window._lsegKeys) return;
+  window._lsegKeys = true;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const el = e.target && e.target.closest ? e.target.closest('.lseg') : null;
+    if (!el) return;
+    const btns = $$('.lseg-btn', el);
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+    if (next){ next.focus(); next.click(); }
+  });
+}
+function syncAllLsegs(){ $$('.lseg').forEach(syncLseg); }
 
 function fmtBytes(n){
   n = Number(n) || 0;
@@ -4173,7 +4255,12 @@ function cropResetZoom(){
 }
 function cropUpdateMode(){
   const contain = CROP.mode === 'contain';
-  $$('#cropTabs .crop-tab').forEach(b => b.classList.toggle('on', b.dataset.cmode === CROP.mode));
+  $$('#cropTabs .crop-tab').forEach(b => {
+    const on = b.dataset.cmode === CROP.mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  syncLseg($('#cropTabs'));
   const tag = $('#cropModeTag'); if (tag) tag.textContent = contain ? '完整适应窗口' : '铺满窗口 · 自动裁剪';
   const frame = $('#cropFrame'); if (frame) frame.classList.toggle('off', contain);
   const stage = $('#cropStage'); if (stage) stage.classList.toggle('contain-mode', contain);
@@ -4388,10 +4475,10 @@ function initAppearance(){
   const fileInp = $('#setBgFile'); if (fileInp) fileInp.addEventListener('change', onBgFilePicked);
   const recrop = $('#setBgRecrop'); if (recrop) recrop.addEventListener('click', recropBg);
   const rm = $('#setBgRemove'); if (rm) rm.addEventListener('click', removeBg);
-  $$('#bgModes .bg-mode').forEach(lb => {
-    const inp = lb.querySelector('input');
-    if (inp) inp.addEventListener('change', () => { if (inp.checked) setBgMode(inp.value); });
-  });
+  $$('#bgModes .bg-mode').forEach(b => b.addEventListener('click', () => {
+    if (b.classList.contains('on') || !S.settings || !(S.settings.bgExists && S.settings.bgUrl)) return;
+    setBgMode(b.dataset.bmode === 'contain' ? 'contain' : 'cover');
+  }));
   ['#setBgVeil', '#setBgBlur'].forEach(sel => { const el = $(sel); if (el) el.addEventListener('input', onBgTuneInput); });
   // 裁剪弹窗事件
   $('#cropClose').addEventListener('click', closeCrop);
@@ -4422,22 +4509,69 @@ function initAppearance(){
 }
 
 /* ---------- settings / bluetooth ---------- */
+function animateSettingsHeight(modal, mutate){
+  if (!modal){ mutate(); return; }
+  if (modal._hAnim){ try { modal._hAnim.cancel(); } catch (e){} modal._hAnim = null; }
+  const from = modal.getBoundingClientRect().height;
+  mutate();
+  const to = modal.offsetHeight;
+  if (Math.abs(to - from) > 1 && modal.animate){
+    try { modal._hAnim = modal.animate([{height:from + 'px'},{height:to + 'px'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'}); } catch (e){}
+  }
+}
+function switchSettingsTab(key, animate){
+  const modal = document.querySelector('#settingsModal .set-modal');
+  const nav = $('#setNav');
+  const btns = $$('#setNav .lseg-btn');
+  const pages = $$('#settingsModal .set-page');
+  if (!btns.length) return;
+  if (!btns.some(b => b.dataset.stab === key)) key = 'look';
+  const activeBtn = btns.find(b => b.dataset.stab === key);
+  if (activeBtn && activeBtn.classList.contains('on')){ syncLseg(nav); return; }
+  const mutate = () => {
+    btns.forEach(b => {
+      const on = b.dataset.stab === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    pages.forEach(p => {
+      const on = p.dataset.spane === key;
+      p.classList.toggle('on', on);
+      if (on) p.scrollTop = 0;
+    });
+  };
+  if (animate) animateSettingsHeight(modal, mutate);
+  else { if (modal && modal._hAnim){ try { modal._hAnim.cancel(); } catch (e){} modal._hAnim = null; } mutate(); }
+  syncLseg(nav);
+  setTimeout(() => { syncAllLsegs(); syncLseg(nav); }, 40);
+  setTimeout(syncAllLsegs, 360);
+}
 function openSettings(focusSave){
-  $('#settingsModal').classList.remove('hidden');
+  const box = $('#settingsModal');
+  box.classList.remove('hidden');
+  initAllLsegs();
   $('#setName').value = (S.settings && S.settings.deviceName) || '';
   const dirInp = $('#setSaveDir');
   if (dirInp) dirInp.value = ((S.settings && S.settings.saveDir) || '');
   renderSettings(); renderBt();
   loadAbout(); loadUpdateState();
+  switchSettingsTab(focusSave ? 'device' : 'look', false);
+  requestAnimationFrame(() => syncAllLsegs());
   setTimeout(() => {
     try {
-      const g = document.querySelector('#settingsModal .set-grid');
-      if (g) g.scrollTop = 0;
-      if (focusSave){ const sec = $('#setSaveSec'); if (sec) sec.scrollIntoView({ block:'center' }); dirInp.focus(); }
+      syncAllLsegs();
+      if (focusSave){
+        const sec = $('#setSaveSec'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block:'nearest' });
+        if (dirInp) dirInp.focus();
+      }
     } catch (e){}
-  }, 60);
+  }, 80);
 }
-function closeSettings(){ $('#settingsModal').classList.add('hidden'); }
+function closeSettings(){
+  const modal = document.querySelector('#settingsModal .set-modal');
+  if (modal && modal._hAnim){ try { modal._hAnim.cancel(); } catch (e){} modal._hAnim = null; }
+  $('#settingsModal').classList.add('hidden');
+}
 
 function renderSettings(){
   const st = S.settings || {};
@@ -4512,12 +4646,16 @@ function renderSettings(){
     ? `已启用自定义背景 · ${bgMode === 'contain' ? '完整适应窗口（保留整张图）' : '铺满窗口（已按窗口比例自动裁剪）'} · 只保存在本机`
     : '还没有自定义背景 · 显示软件默认的白色液态玻璃底色。';
   const bgModes = $('#bgModes'); if (bgModes) bgModes.classList.toggle('disabled', !hasBg);
-  $$('#bgModes .bg-mode').forEach(lb => {
-    const inp = lb.querySelector('input');
-    const on = !!inp && inp.value === bgMode;
-    lb.classList.toggle('on', on);
-    if (inp) inp.checked = on;
+  const bgModeDesc = $('#bgModeDesc');
+  if (bgModeDesc) bgModeDesc.textContent = bgMode === 'contain'
+    ? '完整适应：整张图片保留，空余位置由主题底色补齐。'
+    : '铺满窗口：按窗口比例自动裁剪填满，不留空边（推荐）。';
+  $$('#bgModes .bg-mode').forEach(b => {
+    const on = b.dataset.bmode === bgMode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  syncLseg(bgModes);
   const bgSliders = $('#bgSliders'); if (bgSliders) bgSliders.classList.toggle('disabled', !hasBg);
   const veilInp = $('#setBgVeil'), blurInp = $('#setBgBlur');
   const veilVal = hasBg ? clamp(Number(st.bgVeil) || 0, 0, 85) : 0;
@@ -4581,13 +4719,13 @@ function renderAbout(){
     return `<li><i>${i + 1}</i><span>${head ? '<b>' + esc(head) + '</b>：' : ''}${esc(rest)}</span></li>`;
   }).join('');
   const ov = $('#aboutOverview');
-  if (ov) ov.innerHTML = `<ul class="about-adv">${adv}</ul><div class="about-links">${links}</div><p class="about-note">${esc(A.copyright || '')} · 运行时 ${esc(A.runtime || '')} · ${esc(A.form || '')}</p>`;
+  if (ov) ov.innerHTML = `<div class="about-panel"><ul class="about-adv">${adv}</ul><div class="about-links">${links}</div></div><p class="about-note">${esc(A.copyright || '')} · 运行时 ${esc(A.runtime || '')} · ${esc(A.form || '')}</p>`;
 
   const langs = A.languages || [];
   const bar = langs.map(l => `<i style="width:${clamp(Number(l.pct) || 0, 0, 100)}%;background:${escAttr(l.color || '#64748b')}" title="${escAttr((l.name || '') + ' ' + (l.pct || 0) + '%')}"></i>`).join('');
   const rows = langs.map(l => `<div class="lang-row"><span class="lang-dot" style="background:${escAttr(l.color || '#64748b')}"></span><b>${esc(l.name)}</b><span class="lang-pct">${Number(l.pct) || 0}%</span><span class="lang-note">${esc(l.note || '')}</span></div>`).join('');
   const lg = $('#aboutLangs');
-  if (lg) lg.innerHTML = `<div class="lang-bar">${bar}</div><div class="lang-rows">${rows}</div><p class="about-note">${esc(A.languageNote || '')}</p>`;
+  if (lg) lg.innerHTML = `<div class="about-panel lang-panel"><div class="lang-bar">${bar}</div><div class="lang-rows">${rows}</div></div><p class="about-note">${esc(A.languageNote || '')}</p>`;
 
   const cards = (A.credits || []).map(c => {
     const meta = `${c.bundled ? '随本软件分发' : '协议兼容参考 · 未内嵌源码'}${c.modified ? ' · 已修改：' + c.modified : ''}`;
@@ -4620,7 +4758,7 @@ function renderUpdate(){
   if (rsBtn) rsBtn.hidden = phase !== 'ready';
 
   const title = $('#updTitle'), badge = $('#updBadge'), sub = $('#updSub'), msg = $('#updMsg'), notes = $('#updNotes'), bar = $('#updBar'), meta = $('#updMeta');
-  let t = '检查更新', b = '', s = '', m = '', isErr = false, showNotes = false, metaTxt = '更新只覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe）：原安装位置、用户设置、保存目录、身份密钥与已收到的文件全部保持不变，更新日志不含设备或文件隐私。';
+  let t = '检查更新', b = '', s = '', m = '', isErr = false, showNotes = false, metaTxt = '更新仅覆盖主程序：原安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。';
   const pct = clamp(Number(u.progress) || 0, 0, 100);
   const total = Number(u.total) || Number(u.asset && u.asset.size) || 0;
   const got = Number(u.downloaded) || 0;
@@ -4833,6 +4971,12 @@ function initSettings(){
   $('#btnSettings').addEventListener('click', () => openSettings(false));
   $('#setClose').addEventListener('click', closeSettings);
   $('#settingsModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSettings(); });
+  const setNav = $('#setNav');
+  if (setNav) setNav.addEventListener('click', e => {
+    const b = e.target.closest('.lseg-btn');
+    if (!b) return;
+    switchSettingsTab(b.dataset.stab || 'look', true);
+  });
   const btnCheck = $('#btnCheckUpdate'), btnDl = $('#btnDownloadUpdate'), btnRe = $('#btnRestartUpdate');
   if (btnCheck) btnCheck.addEventListener('click', checkForUpdate);
   if (btnDl) btnDl.addEventListener('click', downloadUpdate);
@@ -4842,15 +4986,27 @@ function initSettings(){
     const tab = e.target.closest('.about-tab');
     if (tab){
       const key = tab.dataset.atab;
-      $$('#aboutTabs .about-tab').forEach(b => b.classList.toggle('on', b.dataset.atab === key));
-      $$('#setAboutSec .about-pane').forEach(p => p.classList.toggle('on', p.dataset.apane === key));
+      if (tab.classList.contains('on')) return;
+      const modal = document.querySelector('#settingsModal .set-modal');
+      const page = modal && modal.querySelector('.set-page.on');
+      if (page) page.scrollTop = 0;
+      animateSettingsHeight(modal, () => {
+        $$('#aboutTabs .about-tab').forEach(b => {
+          const on = b.dataset.atab === key;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        $$('#setAboutSec .about-pane').forEach(p => p.classList.toggle('on', p.dataset.apane === key));
+      });
+      syncLseg($('#aboutTabs'));
+      requestAnimationFrame(syncAllLsegs);
       return;
     }
     const link = e.target.closest('[data-open-url]');
     if (link && link.dataset.openUrl) openExternal(link.dataset.openUrl);
   });
   const verPill = $('#setVerPill');
-  if (verPill) verPill.addEventListener('click', () => { const sec = $('#setAboutSec'); if (sec) sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  if (verPill) verPill.addEventListener('click', () => switchSettingsTab('about', true));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settingsModal').classList.contains('hidden')) closeSettings(); });
   $('#setNameSave').addEventListener('click', saveDeviceName);
   $('#setName').addEventListener('keydown', e => { if (e.key === 'Enter') saveDeviceName(); });
@@ -5285,6 +5441,7 @@ function init(){
   });
   initAppearance();
   initSettings();
+  initAllLsegs();
 
   const dz = $('#dropzone'), picker = $('#filePicker');
   dz.addEventListener('click', () => picker.click());

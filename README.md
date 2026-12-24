@@ -8,16 +8,16 @@
 
 <br clear="left"/>
 
-[![Version](https://img.shields.io/badge/version-0.1.6-5b6cf6?style=flat-square)](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6)
+[![Version](https://img.shields.io/badge/version-0.1.7-5b6cf6?style=flat-square)](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-2f7de1?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-2ea44f?style=flat-square)](#下载与安装)
 [![Language](https://img.shields.io/badge/language-Go%20%7C%20HTML%2FCSS%2FJS-00add8?style=flat-square)](#语言成分)
 
 **光埠快传（Lumferry）** 把电脑与手机之间的近场互传集中在一个桌面窗口里：隔空互传（鸿蒙 6/7 华为分享直连、鸿蒙 4.0 共享至电脑、LocalSend 兼容、浏览器扫码网页互传）、跨品牌设备雷达、手机投屏与鼠标反向控制、剪贴板同步、文件拖拽互传全部本地完成，不经过云端，不需要注册账号。
 
-**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.6 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
+**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.7 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
 
-> 当前版本 **0.1.6**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
+> 当前版本 **0.1.7**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
 >
 > 仓库与官网已统一为 **Lumferry**（`github.com/20200505-1/Lumferry` · `20200505-1.github.io/Lumferry/`）；旧 `LinkBeam` GitHub 仓库、Release 与 raw 链接自动跳转，旧官网路径已停用；安装文件名 `LinkBeam.exe` 与配置目录继续保留以兼容旧版升级。
 
@@ -46,14 +46,14 @@
 
 | 文件 | 适用场景 | 下载 |
 | --- | --- | --- |
-| `Lumferry-0.1.6.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.6 MB） | [GitHub Releases v0.1.6](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6) |
-| `Lumferry-0.1.5-to-0.1.6.patch` | 已在使用 0.1.5 时手动增量升级（约 2.7 MB） | [GitHub Releases v0.1.6](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6) |
-| `Lumferry-0.1.4-to-0.1.6.patch` | 已在使用 0.1.4 时手动增量升级（约 2.7 MB） | [GitHub Releases v0.1.6](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6) |
+| `Lumferry-0.1.7.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.6 MB） | [GitHub Releases v0.1.7](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7) |
+| `Lumferry-0.1.6-to-0.1.7.patch` | 已在使用 0.1.6 时手动增量升级（约 2.7 MB） | [GitHub Releases v0.1.7](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7) |
+| `Lumferry-0.1.5-to-0.1.7.patch` | 已在使用 0.1.5 时手动增量升级（约 2.6 MB） | [GitHub Releases v0.1.7](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7) |
 | `latest.json` | 软件内「设置 → 关于与更新 → 检查更新」的更新清单 | [latest.json](latest.json) |
 
 **使用步骤**
 
-1. 从 [Releases](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6) 下载 `Lumferry-0.1.6.exe`，放到任意文件夹（例如 `D:\Software\Lumferry\`）。
+1. 从 [Releases](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7) 下载 `Lumferry-0.1.7.exe`，放到任意文件夹（例如 `D:\Software\Lumferry\`）。
 2. 双击运行。程序是单个原生窗口应用，会在托盘常驻，不弹出命令行窗口。
 3. 首次运行如出现 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可（开源程序未购买商业代码签名证书）。
 4. 手机与电脑连接同一局域网，打开手机「华为分享 / 共享至电脑」，或在电脑上开启「扫描」；也可以点击「网页互传」用手机相机 / 微信 / 浏览器扫码。
@@ -188,7 +188,7 @@
    - `https://raw.githubusercontent.com/20200505-1/Lumferry/main/latest.json`
    - `https://20200505-1.github.io/Lumferry/latest.json`
    - 开发 / 测试时可用环境变量 `LINKBEAM_UPDATE_URL` 指向本地清单。
-2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.5 / 0.1.4 → 0.1.6 约 2.7 MB，约为完整包的 17.4%）；否则下载完整包。
+2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.6 / 0.1.5 → 0.1.7 约 2.6–2.7 MB，约为完整包的 16.6%–17.4%）；否则下载完整包。
 3. 下载后校验 SHA-256；补丁采用内容定义分块（CDC）+ deflate 压缩的二进制差异操作流，应用后再次校验目标文件 SHA-256，任何校验失败自动回退下载完整包一次。
 4. 更新包准备就绪后，重启脚本等待旧进程退出，**备份旧 exe 到更新目录，仅覆盖原安装路径的 `Lumferry.exe`，然后重新启动**。
 5. 更新不会触碰用户配置、保存位置、身份密钥、已收到的文件、工具缓存或安装目录结构；升级后原保存位置与设置保持原样。
