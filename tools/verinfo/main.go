@@ -29,8 +29,8 @@ func main() {
 	must(rs.SetIcon(winres.ID(1), icon))
 
 	vi := version.Info{}
-	vi.SetFileVersion("0.1.7.0")
-	vi.SetProductVersion("0.1.7.0")
+	vi.SetFileVersion("0.1.8.0")
+	vi.SetProductVersion("0.1.8.0")
 	vi.Type = version.App
 	for _, lang := range []uint16{0x0409, 0x0804} {
 		for _, kv := range [][2]string{

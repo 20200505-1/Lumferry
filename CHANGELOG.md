@@ -6,6 +6,20 @@
 
 ---
 
+## [0.1.8] - 2026-12-24
+
+### 变更
+
+- 配置目录更名为 `%LOCALAPPDATA%\Lumferry`，关于页优势说明、README、官网与源码注释中的路径同步更新。
+- 首次启动自动迁移旧目录中的用户设置、身份密钥、LocalSend 证书、自定义背景与工具缓存；跳过可再生的运行态与 WebView2 缓存，旧目录保留不删除，原有保存位置与已收文件不受影响。
+
+### 兼容性
+
+- 0.1.7 与 0.1.6 用户可分别通过 `Lumferry-0.1.7-to-0.1.8.patch` 与 `Lumferry-0.1.6-to-0.1.8.patch` 增量升级，升级仅覆盖原主程序并自动重启；安装位置、配置、保存位置与已收文件保持不变。
+- 本日志不含任何个人、设备名、局域网地址、文件或运行环境隐私信息。
+
+---
+
 ## [0.1.7] - 2026-12-24
 
 ### 变更
@@ -174,3 +188,4 @@
 [0.1.5]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.5
 [0.1.6]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.6
 [0.1.7]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.7
+[0.1.8]: https://github.com/20200505-1/Lumferry/releases/tag/v0.1.8

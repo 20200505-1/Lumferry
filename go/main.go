@@ -37,7 +37,7 @@ func addCommon(fs *flag.FlagSet, c *commonFlags) {
 	fs.StringVar(&c.address, "address", "", "本机用于分享的 IPv4（默认自动选 Wi-Fi 网卡）")
 	fs.IntVar(&c.prefix, "prefix", 0, "子网前缀长度（默认随网卡）")
 	fs.StringVar(&c.name, "name", defaultName(), "在手机华为分享里显示的本机名称")
-	fs.StringVar(&c.identity, "identity", "", "身份密钥文件（默认 %LOCALAPPDATA%\\hwshare\\huawei\\identity.pem）")
+	fs.StringVar(&c.identity, "identity", "", "身份密钥文件（默认 %LOCALAPPDATA%\\Lumferry\\huawei\\identity.pem）")
 	fs.BoolVar(&c.debug, "debug", false, "打印调试信息")
 }
 

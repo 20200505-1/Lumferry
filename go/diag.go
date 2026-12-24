@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // diag.go 记录接收端握手失败时的首帧摘要，排查“手机/平板连上来却被拒”的兼容性问题。
-// 日志位置：%LOCALAPPDATA%\hwshare\logs\incoming.log（最多保留约 512KB，超出后重写）。
+// 日志位置：%LOCALAPPDATA%\Lumferry\logs\incoming.log（最多保留约 512KB，超出后重写）。
 
 package main
 
@@ -24,11 +24,7 @@ const diagMaxBytes = 512 << 10
 var diagMu sync.Mutex
 
 func diagLogPath() string {
-	base := os.Getenv("LOCALAPPDATA")
-	if base == "" {
-		base = os.TempDir()
-	}
-	return filepath.Join(base, "hwshare", "logs", "incoming.log")
+	return filepath.Join(hwshareDataDir(), "logs", "incoming.log")
 }
 
 func diagQuote(b []byte, max int) string {

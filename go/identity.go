@@ -58,11 +58,7 @@ func generateIdentity() (*Identity, error) {
 }
 
 func defaultIdentityPath() string {
-	base := os.Getenv("LOCALAPPDATA")
-	if base == "" {
-		base = os.TempDir()
-	}
-	return filepath.Join(base, "hwshare", "huawei", "identity.pem")
+	return filepath.Join(hwshareDataDir(), "huawei", "identity.pem")
 }
 
 func loadIdentity(path string) (*Identity, error) {

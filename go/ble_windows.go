@@ -4,7 +4,7 @@
 
 // ble_windows.go: Windows 上的 BLE 广播扫描——把内嵌的 blewatch.exe（WinRT
 // BluetoothLEAdvertisementWatcher 的 .NET Framework 小工具，源码见
-// notes/tools/blewatch）解压到 %LOCALAPPDATA%\hwshare\tools\ 后拉起，
+// notes/tools/blewatch）解压到 %LOCALAPPDATA%\Lumferry\tools\ 后拉起，
 // 无窗口运行，读它逐行输出的 JSON。只在用户点“扫描蓝牙”时执行。
 package main
 

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // settings.go: 用户设置（自定义设备名称、开机自启动）的读写。存放在
-// %LOCALAPPDATA%\hwshare\config.json（与身份密钥同一目录）。
+// %LOCALAPPDATA%\Lumferry\config.json（与身份密钥同一目录）。
 package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -35,14 +37,89 @@ type appConfig struct {
 
 var configMu sync.Mutex
 
-func hwshareDataDir() string {
+const (
+	dataDirName       = "Lumferry"
+	legacyDataDirName = "hwshare"
+)
+
+var dataDirMigrateOnce sync.Once
+
+func dataBaseDir() string {
 	if base := os.Getenv("LOCALAPPDATA"); base != "" {
-		return filepath.Join(base, "hwshare")
+		return base
 	}
 	if base, err := os.UserCacheDir(); err == nil && base != "" {
-		return filepath.Join(base, "hwshare")
+		return base
 	}
-	return filepath.Join(os.TempDir(), "hwshare")
+	return os.TempDir()
+}
+
+func hwshareDataDir() string {
+	base := dataBaseDir()
+	dataDirMigrateOnce.Do(func() { migrateLegacyDataDir(base) })
+	return filepath.Join(base, dataDirName)
+}
+
+// migrateLegacyDataDir 把旧版本 %LOCALAPPDATA%\hwshare 里的用户数据一次性复制到
+// %LOCALAPPDATA%\Lumferry：保留设置、身份密钥、LocalSend 证书、自定义背景和工具缓存，
+// 跳过可再生的 WebView2 缓存、日志与运行态文件。旧目录保持原样不删除，方便回退。
+func migrateLegacyDataDir(base string) {
+	oldDir := filepath.Join(base, legacyDataDirName)
+	newDir := filepath.Join(base, dataDirName)
+	if info, err := os.Stat(oldDir); err != nil || !info.IsDir() {
+		return
+	}
+	for _, name := range []string{"config.json", "background.jpg", "huawei", "localsend", "tools"} {
+		copyMissingFile(filepath.Join(oldDir, name), filepath.Join(newDir, name))
+	}
+}
+
+func copyMissingFile(src, dst string) {
+	info, err := os.Stat(src)
+	if err != nil {
+		return
+	}
+	if info.IsDir() {
+		if err := os.MkdirAll(dst, 0o755); err != nil {
+			return
+		}
+		entries, err := os.ReadDir(src)
+		if err != nil {
+			return
+		}
+		for _, e := range entries {
+			copyMissingFile(filepath.Join(src, e.Name()), filepath.Join(dst, e.Name()))
+		}
+		return
+	}
+	if !info.Mode().IsRegular() {
+		return
+	}
+	if _, err := os.Stat(dst); err == nil {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return
+	}
+	defer in.Close()
+	tmp := fmt.Sprintf("%s.migrate-%d", dst, os.Getpid())
+	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return
+	}
+	_, cpErr := io.Copy(out, in)
+	closeErr := out.Close()
+	if cpErr != nil || closeErr != nil {
+		_ = os.Remove(tmp)
+		return
+	}
+	if err := os.Rename(tmp, dst); err != nil {
+		_ = os.Remove(tmp)
+	}
 }
 
 func configPath() string {

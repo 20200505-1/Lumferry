@@ -2,7 +2,7 @@
 //
 // icon.go: 光埠快传 / Lumferry 的品牌图标（用户提供的浅蓝圆角方块 + 白色纸飞机 + 弧形箭头）。
 // 图标 PNG 通过 go:embed 打进可执行文件：
-//   - 运行时生成 %LOCALAPPDATA%\hwshare\app.ico（256/128/64/48/32/16），供托盘与窗口使用；
+//   - 运行时生成 %LOCALAPPDATA%\Lumferry\app.ico（256/128/64/48/32/16），供托盘与窗口使用；
 //   - UI 通过 /assets/icon.png 取图，显示在左上角品牌位与 favicon；
 //   - 构建前可用 `Lumferry icon assets/app.ico` 导出 ICO，再用 rsrc 嵌入 exe 文件图标。
 package main

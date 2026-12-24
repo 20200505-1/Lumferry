@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // mirror_assets.go: 首次使用「投屏」时把内嵌的投屏组件解压到
-// %LOCALAPPDATA%\hwshare\tools\：
+// %LOCALAPPDATA%\Lumferry\tools\：
 //   - adb.exe / AdbWinApi.dll / AdbWinUsbApi.dll：Google platform-tools（Android 调试桥）
 //   - scrcpy-server.jar：Genymobile scrcpy v3.1 的设备端服务（Apache-2.0）
 //

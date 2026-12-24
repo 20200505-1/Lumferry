@@ -19,7 +19,7 @@ import (
 
 func newTestUIApp(t *testing.T) (*uiApp, *httptest.Server) {
 	t.Helper()
-	// 隔离用户配置：测试不该读到本机真实的 %LOCALAPPDATA%\hwshare\config.json
+	// 隔离用户配置：测试不该读到本机真实的 %LOCALAPPDATA%\Lumferry\config.json
 	//（比如用户关掉了扫描开关 scanOff=true，会让依赖发现结果的用例误报）。
 	t.Setenv("LOCALAPPDATA", t.TempDir())
 	dir := t.TempDir()

@@ -5,7 +5,7 @@
 //
 // 组成（全部在本项目内自研实现，不调用 scrcpy.exe，也不依赖 FFmpeg）：
 //   - 内嵌 Google platform-tools 的 adb.exe 与 Genymobile scrcpy v3.1 的设备端
-//     scrcpy-server.jar（首次使用时释放到 %LOCALAPPDATA%\hwshare\tools\）；
+//     scrcpy-server.jar（首次使用时释放到 %LOCALAPPDATA%\Lumferry\tools\）；
 //   - 用 Go 写 scrcpy 客户端协议：adb forward → 视频 socket（dummy 字节 + 设备名
 //   - 12 字节 codec 头 + [pts/flags/size + 载荷] 帧流）与控制 socket（触摸 /
 //     滚轮 / 按键 / 文本 / 剪贴板消息编码，设备端剪贴板消息解码）；

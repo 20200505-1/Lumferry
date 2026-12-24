@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    构建光埠快传 Lumferry 0.1.7 免安装单文件可执行程序。
+    构建光埠快传 Lumferry 0.1.8 免安装单文件可执行程序。
 
 .DESCRIPTION
     在仓库根目录运行：

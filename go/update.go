@@ -6,7 +6,7 @@
 //  1. GET 公开静态清单 latest.json（GitHub Raw → GitHub Pages → Gitee 镜像，依次尝试）。
 //  2. 前端展示版本说明；用户点击后才下载，优先选择与当前版本匹配的 LBPATCH1 增量补丁，
 //     没有对应补丁则下载完整 exe。
-//  3. 下载到 %LOCALAPPDATA%\hwshare\update，校验大小与 SHA-256；补丁在当前 exe 上
+//  3. 下载到 %LOCALAPPDATA%\Lumferry\update，校验大小与 SHA-256；补丁在当前 exe 上
 //     应用后再次校验目标 SHA-256，写入 LinkBeam.exe.new。
 //  4. 用户点击“重启并更新”后，通过一个一次性 PowerShell 脚本等待本程序退出，仅覆盖
 //     原安装位置的 LinkBeam.exe，然后重新启动。用户配置、保存目录、身份密钥、工具
@@ -696,7 +696,7 @@ func (a *uiApp) handleUpdateRestart(w http.ResponseWriter, r *http.Request) {
 }
 
 // writeUpdateScript 生成覆盖式更新脚本：只替换 exe 本体，不改动同目录其他文件，
-// 也不触碰 %LOCALAPPDATA%\hwshare 下的配置、身份、保存目录设置和已收到文件。
+// 也不触碰 %LOCALAPPDATA%\Lumferry 下的配置、身份、保存目录设置和已收到文件。
 func writeUpdateScript(dir, exe, staged string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err

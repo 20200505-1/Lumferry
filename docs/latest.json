@@ -1,38 +1,37 @@
 {
-  "version": "0.1.7",
-  "version_code": 1007,
+  "version": "0.1.8",
+  "version_code": 1008,
   "released": "2026-12-24",
   "notes": [
-    "设置页重做为顶部分段导航的三页式布局（外观与背景 / 设备与网络 / 关于与更新），头部、卡片圆角、间距与滚动区域重新协调，左右两列卡片底部对齐，切换时弹层高度平滑过渡。",
-    "全局分段切换统一为顶栏同款滑动胶囊并带弹性位移动画：设置分类、关于四标签、背景适配方式（铺满窗口 / 完整适应）与裁剪弹窗切换全部一致，支持键盘左右方向键。",
-    "关于页重新排版：概览与优势、语言成分、引用与许可、声明与致谢四页独立滚动；更新提示更紧凑，概览页一屏展示完整优势与链接。",
-    "提供 0.1.6 → 0.1.7 与 0.1.5 → 0.1.7 增量补丁，升级仅覆盖原主程序并自动重启，配置、保存位置与已收文件保持不变。",
+    "配置目录更名为 %LOCALAPPDATA%\\Lumferry，关于页与 README、官网等文档中的路径同步更新。",
+    "首次启动自动迁移旧目录中的用户设置、身份密钥、LocalSend 证书、自定义背景与工具缓存；旧目录保留不删除，升级不丢失原有配置。",
+    "提供 0.1.7 → 0.1.8 与 0.1.6 → 0.1.8 增量补丁，仅覆盖原主程序并自动重启，保存位置与已收文件保持不变。",
     "更新日志不含任何设备名、IP、文件路径或运行环境隐私信息。"
   ],
   "full": {
-    "file": "Lumferry-0.1.7.exe",
-    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.7/Lumferry-0.1.7.exe",
-    "size": 16345088,
-    "sha256": "628eff140c5b5ff3fad3a87138140128eee9549743c06850260349d22cf7c1b3"
+    "file": "Lumferry-0.1.8.exe",
+    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.8/Lumferry-0.1.8.exe",
+    "size": 16349184,
+    "sha256": "b974d9ca37fac0760d87fd41236213e1b55ddb1f98947491bb62b84260bc41e7"
   },
   "patches": [
     {
-      "from": "0.1.6",
-      "file": "Lumferry-0.1.6-to-0.1.7.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.7/Lumferry-0.1.6-to-0.1.7.patch",
-      "size": 2850607,
-      "sha256": "f4af3d602262d8172cd648bda6961e899b3610994f784f0d10f93040b4111f09",
-      "targetSha256": "628eff140c5b5ff3fad3a87138140128eee9549743c06850260349d22cf7c1b3",
-      "targetSize": 16345088
+      "from": "0.1.7",
+      "file": "Lumferry-0.1.7-to-0.1.8.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.8/Lumferry-0.1.7-to-0.1.8.patch",
+      "size": 2898906,
+      "sha256": "71c83ed6d01f5e0bdfb2532d598990012eae3ab9e0c03b9fb6851ce70794ae69",
+      "targetSha256": "b974d9ca37fac0760d87fd41236213e1b55ddb1f98947491bb62b84260bc41e7",
+      "targetSize": 16349184
     },
     {
-      "from": "0.1.5",
-      "file": "Lumferry-0.1.5-to-0.1.7.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.7/Lumferry-0.1.5-to-0.1.7.patch",
-      "size": 2714445,
-      "sha256": "542ee242ba683425c274bbdce9d7bbdd4350147dc7bddde4dd7313089dce04da",
-      "targetSha256": "628eff140c5b5ff3fad3a87138140128eee9549743c06850260349d22cf7c1b3",
-      "targetSize": 16345088
+      "from": "0.1.6",
+      "file": "Lumferry-0.1.6-to-0.1.8.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.8/Lumferry-0.1.6-to-0.1.8.patch",
+      "size": 2936922,
+      "sha256": "d1d13a794030b45dc6abe64165fb52ce1244cff8eb27b2ffdcb1169e0d2b06ad",
+      "targetSha256": "b974d9ca37fac0760d87fd41236213e1b55ddb1f98947491bb62b84260bc41e7",
+      "targetSize": 16349184
     }
   ]
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // appearance.go: 外观设置后端——主题色调色板（主界面与网页互传页共用同一套算法）与
-// 自定义背景图片的保存 / 读取 / 删除。背景图片只存本机 %LOCALAPPDATA%\hwshare\background.jpg。
+// 自定义背景图片的保存 / 读取 / 删除。背景图片只存本机 %LOCALAPPDATA%\Lumferry\background.jpg。
 package main
 
 import (
