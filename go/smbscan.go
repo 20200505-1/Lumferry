@@ -15,17 +15,37 @@ import (
 	"sync"
 )
 
+// filterSMBHosts 过滤掉网关地址（路由器/光猫也可能开着 SMB1，但绝不是
+// 旧款鸿蒙设备的“共享至电脑”），同时按字典序去重输出。
+func filterSMBHosts(hosts []string, skip map[string]bool) []string {
+	seen := make(map[string]bool, len(hosts))
+	out := make([]string, 0, len(hosts))
+	for _, h := range hosts {
+		if h == "" || seen[h] || skip[h] {
+			continue
+		}
+		seen[h] = true
+		out = append(out, h)
+	}
+	sort.Strings(out)
+	return out
+}
+
 // scanSMB1Hosts 并发探测本机所在 /24 网段内所有主机的 445 端口（仅接受
 // SMB1 + 扩展安全的应答）。最坏耗时约 4 轮 * 450ms，对局域网几乎无负担。
 func scanSMB1Hosts(ctx context.Context, lan *lanInfo) []string {
+	if lan == nil {
+		return nil
+	}
 	ip4 := net.ParseIP(lan.Address).To4()
 	if ip4 == nil {
 		return nil
 	}
+	skip := defaultGatewayIPs()
 	hosts := make([]string, 0, 254)
 	for i := 1; i <= 254; i++ {
 		h := fmt.Sprintf("%d.%d.%d.%d", ip4[0], ip4[1], ip4[2], i)
-		if h == lan.Address {
+		if h == lan.Address || skip[h] {
 			continue
 		}
 		hosts = append(hosts, h)
@@ -53,6 +73,5 @@ func scanSMB1Hosts(ctx context.Context, lan *lanInfo) []string {
 		}(h)
 	}
 	wg.Wait()
-	sort.Strings(found)
-	return found
+	return filterSMBHosts(found, skip)
 }

@@ -12,6 +12,7 @@
 package main
 
 import (
+	"bufio"
 	"crypto/md5"
 	"encoding/binary"
 	"errors"
@@ -1054,6 +1055,7 @@ func (c *smbClient) smbGet(remotePath, localPath string, progress func(done, tot
 	if err != nil {
 		return err
 	}
+	bw := bufio.NewWriterSize(f, 1<<20)
 	ok := false
 	defer func() {
 		_ = f.Close()
@@ -1072,7 +1074,7 @@ func (c *smbClient) smbGet(remotePath, localPath string, progress func(done, tot
 		if len(part) == 0 {
 			break
 		}
-		if _, err := f.Write(part); err != nil {
+		if _, err := bw.Write(part); err != nil {
 			return err
 		}
 		off += uint64(len(part))
@@ -1085,6 +1087,9 @@ func (c *smbClient) smbGet(remotePath, localPath string, progress func(done, tot
 		if len(part) < chunk {
 			break
 		}
+	}
+	if err := bw.Flush(); err != nil {
+		return err
 	}
 	if err := f.Sync(); err != nil {
 		return err

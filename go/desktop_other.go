@@ -14,6 +14,12 @@ func desktopNativeAvailable() bool { return false }
 
 func runUIWindow(url string) int { return 1 }
 
+func runAskWindow(url string) int { return 1 }
+
+func spawnAskPopup(url string) {}
+
+func closeAskPopup() {}
+
 func attachParentConsole() {}
 
 func desktopMain(mode string) int {

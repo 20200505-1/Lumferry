@@ -14,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"os"
@@ -78,6 +79,8 @@ type uiTransfer struct {
 	Enc bool `json:"enc,omitempty"`
 	// Speed：实时速度（字节/秒），传输结束后为本次平均速度；由 updateTransfer 按进度自动计算。
 	Speed float64 `json:"speed,omitempty"`
+	// EtaSec：预计剩余完成时间（秒），仅在传输进行中且速度有效时给出。
+	EtaSec int `json:"etaSec,omitempty"`
 
 	cancel func()
 
@@ -171,8 +174,9 @@ func (h *eventHub) shouldExit(linger time.Duration) bool {
 
 type uiApp struct {
 	c      commonFlags
-	lan    *lanInfo   // 主网卡（界面显示 / 网页互传默认二维码 / LocalSend 证书）
-	lans   []*lanInfo // 本次运行启用的全部网卡（默认 = 所有在线私有 IPv4 网卡）
+	lanMu  sync.RWMutex // 保护 lan / lans（网卡变化时热更新）
+	lan    *lanInfo     // 主网卡（界面显示 / 网页互传默认二维码 / LocalSend 证书）
+	lans   []*lanInfo   // 本次运行启用的全部网卡（默认 = 所有在线私有 IPv4 网卡）
 	me     *Identity
 	hub    *eventHub
 	linger time.Duration
@@ -214,6 +218,8 @@ type uiApp struct {
 
 	// 桌面外壳（托盘/窗口）的退出回调；为 nil 时走默认 os.Exit 退出
 	onQuit func()
+	// 桌面外壳收到/解除传输确认时的回调（用于弹出全局置顶提醒）；浏览器模式为 nil
+	onAskChange func(*rxAsk)
 
 	// LAN receiver
 	rxMu       sync.Mutex
@@ -228,9 +234,12 @@ type uiApp struct {
 	rxErr      string
 
 	// pending receive confirmations
-	askMu  sync.Mutex
-	askSeq int
-	asks   map[string]chan bool
+	askMu            sync.Mutex
+	askSeq           int
+	asks             map[string]chan bool
+	askCur           *rxAsk // 当前等待确认的请求（供 /api/state 与全局置顶弹窗同步）
+	askPopupExpected bool   // 桌面外壳：由独立的全局置顶提醒窗口负责确认
+	askPopupConns    int    // 正在连接的全局提醒窗口 SSE 连接数（在线 > 0）
 
 	// remembered SMB credentials (this process only)
 	credMu sync.Mutex
@@ -245,6 +254,9 @@ type uiApp struct {
 
 	// 局域网 mDNS 嗅探（识别小米澎湃互联 / 小米互联广播，见 mdns.go）
 	mdns *mdnsWatcher
+
+	// 临时专属通道（Windows 移动热点直连）
+	hot *hotspotManager
 }
 
 func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir string, linger time.Duration) *uiApp {
@@ -282,13 +294,29 @@ func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir str
 	a.ls = newLocalSendService(a)
 	a.mirror = newMirrorManager(a)
 	a.mdns = newMDNSWatcher(a)
+	a.hot = newHotspotManager(a)
 	return a
+}
+
+// primaryLAN 返回当前主网卡（网卡热更新时可能变化）。
+func (a *uiApp) primaryLAN() *lanInfo {
+	a.lanMu.RLock()
+	defer a.lanMu.RUnlock()
+	if a.lan != nil {
+		return a.lan
+	}
+	if len(a.lans) > 0 {
+		return a.lans[0]
+	}
+	return nil
 }
 
 // activeLANs 返回本次运行启用的网卡列表（至少包含主网卡）。
 func (a *uiApp) activeLANs() []*lanInfo {
+	a.lanMu.RLock()
+	defer a.lanMu.RUnlock()
 	if len(a.lans) > 0 {
-		return a.lans
+		return append([]*lanInfo(nil), a.lans...)
 	}
 	if a.lan != nil {
 		return []*lanInfo{a.lan}
@@ -311,21 +339,26 @@ func (a *uiApp) netsPayload() []map[string]any {
 
 // lanForIP 返回 ip 所属的已启用网卡；不属于任何已启用网段时返回 nil。
 func (a *uiApp) lanForIP(ip net.IP) *lanInfo {
-	if l := lanForIP(a.activeLANs(), ip); l != nil {
+	lans := a.activeLANs()
+	if l := lanForIP(lans, ip); l != nil {
 		return l
 	}
-	if a.lan != nil && a.lan.admits(ip) {
-		return a.lan
+	if p := a.primaryLAN(); p != nil && p.admits(ip) {
+		return p
 	}
 	return nil
 }
 
 // onLocalSegment 判断 ip 是否落在任一已启用网卡的子网内（含本机地址）。
 func (a *uiApp) onLocalSegment(ip net.IP) bool {
-	if onLANSegment(a.activeLANs(), ip) {
+	lans := a.activeLANs()
+	if onLANSegment(lans, ip) {
 		return true
 	}
-	return a.lan != nil && a.lan.Network != nil && a.lan.Network.Contains(ip.To4())
+	if p := a.primaryLAN(); p != nil && p.Network != nil && p.Network.Contains(ip.To4()) {
+		return true
+	}
+	return false
 }
 
 func (a *uiApp) run() {
@@ -355,7 +388,101 @@ func (a *uiApp) run() {
 	}
 	go a.discoveryLoop()
 	go a.smbDiscoveryLoop()
+	go a.lanWatchLoop()
 	go a.idleJanitor()
+	// 上次异常退出留下的“光埠快传”临时热点：启动后异步清理，不动用户自己的热点。
+	if hotspotPlatformSupported() {
+		go func() { _ = hotspotPlatformCleanup() }()
+	}
+}
+
+// lanWatchLoop 持续观察在线网卡：笔记本从有线切到家里 Wi-Fi、或 Wi-Fi
+// 掉线后重新连上时，不需要重启软件——自动把新网卡加入广播/探测，并同步
+// 界面的本机地址与网页互传链接（设置里手动锁定了单张网卡时不做热切换）。
+func (a *uiApp) lanWatchLoop() {
+	t := time.NewTicker(4 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-a.ctx.Done():
+			return
+		case <-t.C:
+			if a.refreshLANs() {
+				a.kickScan()
+				a.kickSMB()
+			}
+		}
+	}
+}
+
+// refreshLANs 重新枚举在线私有 IPv4 网卡；有变化时更新主网卡/网卡列表，
+// 通知接收端广播换到新网卡，并推送最新状态给界面。
+func (a *uiApp) refreshLANs() bool {
+	if a.c.address != "" || strings.TrimSpace(loadConfig().LANAddress) != "" {
+		return false // 用户通过参数或设置固定了单张网卡
+	}
+	all := collectLANs()
+	// 热点关闭后 Windows 可能把 192.168.137.1 留在虚拟网卡上一小段时间甚至直到重启；
+	// 专属通道没开时不要把它当成可用局域网，避免设置页/雷达/网页入口出现幽灵网卡。
+	if a.hot == nil || !a.hot.active() {
+		kept := all[:0]
+		for _, l := range all {
+			if l != nil && strings.HasPrefix(l.Address, "192.168.137.") {
+				continue
+			}
+			kept = append(kept, l)
+		}
+		all = kept
+	}
+	if len(all) == 0 {
+		return false
+	}
+	primary, err := detectLAN()
+	if err != nil || primary == nil {
+		primary = all[0]
+	}
+	out := []*lanInfo{primary}
+	for _, l := range all {
+		if l.Address != primary.Address {
+			out = append(out, l)
+		}
+	}
+
+	a.lanMu.Lock()
+	old := a.lans
+	oldPrimary := a.lan
+	changed := len(old) != len(out)
+	if !changed && oldPrimary != nil && oldPrimary.Address != primary.Address {
+		changed = true
+	}
+	if !changed {
+		have := make(map[string]bool, len(old))
+		for _, l := range old {
+			if l != nil {
+				have[fmt.Sprintf("%s/%d", l.Address, l.Prefix)] = true
+			}
+		}
+		for _, l := range out {
+			if !have[fmt.Sprintf("%s/%d", l.Address, l.Prefix)] {
+				changed = true
+				break
+			}
+		}
+	}
+	if changed {
+		a.lan = primary
+		a.lans = out
+	}
+	a.lanMu.Unlock()
+	if !changed {
+		return false
+	}
+	if ann := a.runningAnnouncer(); ann != nil {
+		ann.setLANs(out)
+	}
+	a.refreshWebShareLinks()
+	a.hub.publish("state", a.statePayload())
+	return true
 }
 
 // smbDiscoveryLoop 定期在局域网里找“共享至电脑”（SMB1 over TCP 445）的旧款
@@ -427,6 +554,9 @@ func (a *uiApp) kickSMB() {
 }
 
 func (a *uiApp) shutdown() {
+	if a.hot != nil {
+		a.hot.stopForQuit()
+	}
 	if a.mirror != nil {
 		a.mirror.shutdown()
 	}
@@ -822,6 +952,14 @@ func (a *uiApp) updateTransfer(id string, fn func(t *uiTransfer)) {
 			t.lastDone = t.Done
 			t.lastTick = now
 		}
+		if (t.State == "receiving" || t.State == "sending") && t.Total > t.Done && t.Speed > 0 {
+			t.EtaSec = int(math.Ceil(float64(t.Total-t.Done) / t.Speed))
+			if t.EtaSec < 1 {
+				t.EtaSec = 1
+			}
+		} else {
+			t.EtaSec = 0
+		}
 	} else {
 		if t.Done > prevDone && t.startTick == 0 {
 			t.startTick = prevTick
@@ -832,6 +970,7 @@ func (a *uiApp) updateTransfer(id string, fn func(t *uiTransfer)) {
 		} else if t.State != "done" {
 			t.Speed = 0
 		}
+		t.EtaSec = 0
 		t.lastDone = t.Done
 		t.lastTick = now
 	}
@@ -899,10 +1038,102 @@ func (a *uiApp) newAsk() string {
 	return id
 }
 
+// finishAsk 收尾一次确认，只清理等待通道，不直接改动 askCur。
 func (a *uiApp) finishAsk(id string) {
 	a.askMu.Lock()
 	delete(a.asks, id)
 	a.askMu.Unlock()
+}
+
+// currentAsk 返回当前等待确认的传输请求（没有则为 nil），供状态接口与弹窗初始化。
+func (a *uiApp) currentAsk() *rxAsk {
+	a.askMu.Lock()
+	defer a.askMu.Unlock()
+	if a.askCur == nil {
+		return nil
+	}
+	cp := *a.askCur
+	return &cp
+}
+
+// setAskPopupExpected 标记当前桌面外壳会为确认请求拉起全局置顶提醒窗口。
+// 主窗口据此隐藏重复的确认弹窗，只在提醒窗口没起来/被意外关闭时回退显示。
+func (a *uiApp) setAskPopupExpected(v bool) {
+	a.askMu.Lock()
+	if a.askPopupExpected == v {
+		a.askMu.Unlock()
+		return
+	}
+	a.askPopupExpected = v
+	a.askMu.Unlock()
+	a.publishAskSurface()
+}
+
+// askPopupStatus 返回（是否由桌面提醒接管，提醒窗口当前是否在线）。
+func (a *uiApp) askPopupStatus() (expected, online bool) {
+	a.askMu.Lock()
+	defer a.askMu.Unlock()
+	return a.askPopupExpected, a.askPopupConns > 0
+}
+
+// askPopupConn 记录全局提醒页面 SSE 连接的建立/断开，并在在线状态变化时通知主界面。
+func (a *uiApp) askPopupConn(delta int) {
+	a.askMu.Lock()
+	before := a.askPopupConns > 0
+	a.askPopupConns += delta
+	if a.askPopupConns < 0 {
+		a.askPopupConns = 0
+	}
+	after := a.askPopupConns > 0
+	a.askMu.Unlock()
+	if before != after {
+		a.publishAskSurface()
+	}
+}
+
+func (a *uiApp) publishAskSurface() {
+	expected, online := a.askPopupStatus()
+	a.hub.publish("askSurface", map[string]any{"askPopupExpected": expected, "askPopupOnline": online})
+}
+
+// showAsk 发布一条新的确认请求，并通知桌面外壳弹出全局置顶提醒。
+func (a *uiApp) showAsk(q *rxAsk) {
+	if q == nil {
+		return
+	}
+	a.askMu.Lock()
+	a.askCur = q
+	a.askMu.Unlock()
+	a.hub.publish("ask", q)
+	if a.onAskChange != nil {
+		go a.onAskChange(q)
+	}
+}
+
+// clearAsk 仅在当前请求就是 id 对应那条时清空，避免并发请求互相误清。
+func (a *uiApp) clearAsk(id string) {
+	a.askMu.Lock()
+	if a.askCur == nil || (id != "" && a.askCur.ID != id) {
+		a.askMu.Unlock()
+		return
+	}
+	a.askCur = nil
+	a.askMu.Unlock()
+	a.hub.publish("ask", nil)
+	if a.onAskChange != nil {
+		go a.onAskChange(nil)
+	}
+}
+
+// clearAskAll 停止接收时清空所有待确认请求并通知界面与弹窗。
+func (a *uiApp) clearAskAll() {
+	a.askMu.Lock()
+	a.askCur = nil
+	a.askMu.Unlock()
+	a.hub.publish("ask", nil)
+	if a.onAskChange != nil {
+		go a.onAskChange(nil)
+	}
 }
 
 // answerAsk resolves a pending confirmation; declines must arrive even when
@@ -1059,7 +1290,7 @@ func (a *uiApp) stopReceive() {
 	for _, id := range ids {
 		a.answerAsk(id, false)
 	}
-	a.hub.publish("ask", nil)
+	a.clearAskAll()
 	a.publishRx()
 	a.kickScan()
 }
@@ -1184,10 +1415,10 @@ func (a *uiApp) handleIncoming(ctx context.Context, conn *net.TCPConn, host stri
 		}
 		askID := a.newAsk()
 		a.updateTransfer(cur.ID, func(x *uiTransfer) { x.AskID = askID })
-		a.hub.publish("ask", &rxAsk{ID: askID, Peer: host, PeerName: sender, Count: count, Total: total})
+		a.showAsk(&rxAsk{ID: askID, Peer: host, PeerName: sender, Count: count, Total: total})
 		defer func() {
 			a.finishAsk(askID)
-			a.hub.publish("ask", nil)
+			a.clearAsk(askID)
 		}()
 		select {
 		case ok := <-a.asks[askID]:
@@ -1291,7 +1522,10 @@ func (a *uiApp) launchSend(host string, port int, files []Outgoing) (string, err
 	t.cancel = func() { once.Do(func() { close(stopCh) }) }
 	t = a.addTransfer(t)
 
-	localAddr := a.lan.Address
+	localAddr := ""
+	if p := a.primaryLAN(); p != nil {
+		localAddr = p.Address
+	}
 	if pl := a.lanForIP(ip); pl != nil {
 		localAddr = pl.Address
 	}
@@ -1404,26 +1638,36 @@ func (a *uiApp) statePayload() map[string]any {
 		creds[k] = v
 	}
 	a.credMu.Unlock()
+	primary := a.primaryLAN()
+	primaryIP, primaryPrefix, primaryName := "", 24, ""
+	if primary != nil {
+		primaryIP, primaryPrefix, primaryName = primary.Address, primary.Prefix, primary.Name
+	}
+	askPopupExpected, askPopupOnline := a.askPopupStatus()
 	return map[string]any{
 		"me": map[string]any{
-			"name": a.localName(), "ip": a.lan.Address, "prefix": a.lan.Prefix,
-			"iface": a.lan.Name, "udid": a.me.udid(), "sender": a.me.senderID(),
+			"name": a.localName(), "ip": primaryIP, "prefix": primaryPrefix,
+			"iface": primaryName, "udid": a.me.udid(), "sender": a.me.senderID(),
 			"nets": a.netsPayload(),
 		},
-		"settings":    a.settingsPayload(),
-		"bt":          a.btPayload(),
-		"receive":     rx,
-		"devices":     a.snapshotDevices(),
-		"transfers":   a.snapshotTransfers(),
-		"scanning":    scanning,
-		"scanError":   scanErr,
-		"scanEnabled": scanOn,
-		"creds":       creds,
-		"recvDir":     a.recvDirPath(),
-		"platform":    runtime.GOOS,
-		"webshare":    a.webShareInfo(),
-		"localsend":   a.localSendInfo(),
-		"mirror":      a.mirror.info(),
+		"settings":         a.settingsPayload(),
+		"bt":               a.btPayload(),
+		"receive":          rx,
+		"devices":          a.snapshotDevices(),
+		"transfers":        a.snapshotTransfers(),
+		"ask":              a.currentAsk(),
+		"askPopupExpected": askPopupExpected,
+		"askPopupOnline":   askPopupOnline,
+		"scanning":         scanning,
+		"scanError":        scanErr,
+		"scanEnabled":      scanOn,
+		"creds":            creds,
+		"recvDir":          a.recvDirPath(),
+		"platform":         runtime.GOOS,
+		"webshare":         a.webShareInfo(),
+		"localsend":        a.localSendInfo(),
+		"mirror":           a.mirror.info(),
+		"hotspot":          a.hot.snapshot(),
 	}
 }
 
@@ -1432,6 +1676,7 @@ func (a *uiApp) statePayload() map[string]any {
 func (a *uiApp) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", a.handleIndex)
+	mux.HandleFunc("/ask-popup", a.handleAskPopup)
 	mux.HandleFunc("/assets/icon.png", a.handleAppIcon)
 	mux.HandleFunc("/api/state", a.handleState)
 	mux.HandleFunc("/api/events", a.handleEvents)
@@ -1441,6 +1686,9 @@ func (a *uiApp) routes() http.Handler {
 	mux.HandleFunc("/api/web/qr", a.handleWebQR)
 	mux.HandleFunc("/api/localsend", a.handleLocalSendSwitch)
 	mux.HandleFunc("/api/localsend/scan", a.handleLocalSendScan)
+	mux.HandleFunc("/api/hotspot/start", a.handleHotspotStart)
+	mux.HandleFunc("/api/hotspot/stop", a.handleHotspotStop)
+	mux.HandleFunc("/api/hotspot/qr", a.handleHotspotQR)
 	mux.HandleFunc("/api/receive/start", a.handleRxStart)
 	mux.HandleFunc("/api/receive/stop", a.handleRxStop)
 	mux.HandleFunc("/api/receive/answer", a.handleRxAnswer)
@@ -1507,6 +1755,11 @@ func (a *uiApp) handleEvents(w http.ResponseWriter, r *http.Request) {
 	hdr.Set("X-Accel-Buffering", "no")
 	ch := a.hub.subscribe()
 	defer a.hub.unsubscribe(ch)
+	// 全局即时提醒窗口的 SSE 连接代表它当前在线；主界面据此避免同时弹出两份确认框。
+	if r.URL.Query().Get("surface") == "popup" {
+		a.askPopupConn(1)
+		defer a.askPopupConn(-1)
+	}
 
 	_, _ = io.WriteString(w, "retry: 1500\n\n")
 	intro, _ := json.Marshal(map[string]any{"type": "state", "data": a.statePayload()})
@@ -1698,7 +1951,7 @@ func (a *uiApp) handleUpload(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, err)
 		return
 	}
-	n, err := io.Copy(f, r.Body)
+	n, err := copyBuffered(f, r.Body)
 	cerr := f.Close()
 	if err == nil {
 		err = cerr
@@ -2226,7 +2479,12 @@ func cmdUI(args []string) int {
 			fmt.Fprintln(os.Stderr, "[ui] 打开浏览器失败:", err)
 		}
 	}
-	fmt.Printf("光埠快传 已启动\n  界面:     %s\n  本机:     %s (%s/%d)\n  接收目录: %s\n  保持本窗口（或后台）运行即可；在界面右上角点“退出”结束。\n", sv.url, sv.app.localName(), sv.app.lan.Address, sv.app.lan.Prefix, sv.absDir)
+	prim := sv.app.primaryLAN()
+	primIP, primPrefix := "", 24
+	if prim != nil {
+		primIP, primPrefix = prim.Address, prim.Prefix
+	}
+	fmt.Printf("光埠快传 已启动\n  界面:     %s\n  本机:     %s (%s/%d)\n  接收目录: %s\n  保持本窗口（或后台）运行即可；在界面右上角点“退出”结束。\n", sv.url, sv.app.localName(), primIP, primPrefix, sv.absDir)
 
 	sigCtx, stopSig := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stopSig()

@@ -8,16 +8,16 @@
 
 <br clear="left"/>
 
-[![Version](https://img.shields.io/badge/version-0.1.10-5b6cf6?style=flat-square)](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10)
+[![Version](https://img.shields.io/badge/version-0.1.11-5b6cf6?style=flat-square)](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-2f7de1?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-2ea44f?style=flat-square)](#下载与安装)
 [![Language](https://img.shields.io/badge/language-Go%20%7C%20HTML%2FCSS%2FJS-00add8?style=flat-square)](#语言成分)
 
 **光埠快传（Lumferry）** 把电脑与手机之间的近场互传集中在一个桌面窗口里：隔空互传（鸿蒙 6/7 华为分享直连、鸿蒙 4.0 共享至电脑、LocalSend 兼容、浏览器扫码网页互传）、跨品牌设备雷达、手机投屏与鼠标反向控制、剪贴板同步、文件拖拽互传全部本地完成，不经过云端，不需要注册账号。
 
-**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.10 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) · [Gitee 开源镜像](https://gitee.com/MrZhaoik/Lumferry) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
+**官方入口：** [光埠快传 Lumferry 官网](https://20200505-1.github.io/Lumferry/) · [v0.1.11 发布与下载](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11) · [Gitee 开源镜像](https://gitee.com/MrZhaoik/Lumferry) · 搜索关键词：**光埠快传**、**Lumferry**、Windows 局域网互传
 
-> 当前版本 **0.1.10**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
+> 当前版本 **0.1.11**。仅发布软件本体与对应源码；仓库不包含任何个人设备信息、个人文件、测试笔记或未授权素材。
 >
 > 仓库与官网已统一为 **Lumferry**（`github.com/20200505-1/Lumferry` · `gitee.com/MrZhaoik/Lumferry` · `20200505-1.github.io/Lumferry/`）；旧 `LinkBeam` GitHub 仓库、Release 与 raw 链接自动跳转，旧官网路径已停用；安装文件名 `LinkBeam.exe` 继续保留以兼容旧版升级；配置目录已更名为 `%LOCALAPPDATA%\Lumferry`，旧目录数据在首次启动时自动迁移，旧目录保留不删除。
 
@@ -46,18 +46,20 @@
 
 | 文件 | 适用场景 | 下载 |
 | --- | --- | --- |
-| `Lumferry-0.1.10.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.6 MB） | [GitHub Releases v0.1.10](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) |
-| `Lumferry-0.1.9-to-0.1.10.patch` | 已在使用 0.1.9 时手动增量升级（约 2.62 MB） | [GitHub Releases v0.1.10](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) |
-| `Lumferry-0.1.8-to-0.1.10.patch` | 已在使用 0.1.8 时手动增量升级（约 2.76 MB） | [GitHub Releases v0.1.10](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) |
+| `Lumferry-0.1.11.exe` | 首次使用 / 全新安装（免安装绿色版，约 15.7 MB） | [GitHub Releases v0.1.11](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11) |
+| `Lumferry-0.1.10-to-0.1.11.patch` | 已在使用 0.1.10 时手动增量升级（约 3.10 MB） | [GitHub Releases v0.1.11](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11) |
+| `Lumferry-0.1.9-to-0.1.11.patch` | 已在使用 0.1.9 时手动增量升级（约 3.11 MB） | [GitHub Releases v0.1.11](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11) |
+| `Lumferry-0.1.11.exe`（Gitee 镜像） | 国内访问更稳定，完整包与增量补丁同步发布 | [Gitee 发行版 v0.1.11](https://gitee.com/MrZhaoik/Lumferry/releases/tag/v0.1.11) |
 | `latest.json` | 软件内「设置 → 关于与更新 → 检查更新」的更新清单 | [latest.json](latest.json) |
 
 **使用步骤**
 
-1. 从 [Releases](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10) 下载 `Lumferry-0.1.10.exe`，放到任意文件夹（例如 `D:\Software\Lumferry\`）。
+1. 从 [Releases](https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11) 下载 `Lumferry-0.1.11.exe`，放到任意文件夹（例如 `D:\Software\Lumferry\`）；国内也可从 [Gitee 发行版](https://gitee.com/MrZhaoik/Lumferry/releases/tag/v0.1.11) 下载。
 2. 双击运行。程序是单个原生窗口应用，会在托盘常驻，不弹出命令行窗口。
 3. 首次运行如出现 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可（开源程序未购买商业代码签名证书）。
 4. 手机与电脑连接同一局域网，打开手机「华为分享 / 共享至电脑」，或在电脑上开启「扫描」；也可以点击「网页互传」用手机相机 / 微信 / 浏览器扫码。
-5. 点击主界面右上角本机名称胶囊可直接改名并立即重新广播；雷达区「扫描」旁可一键重新扫描；首次点右上角 × 会询问是收进托盘后台运行还是彻底退出，并可勾选「下次不再提醒」；也可在「设置」里修改保存位置、主题色、自定义背景与关闭按钮行为，并查看「关于与更新」。
+5. 收到需要确认的传输请求时，桌面会弹出独立置顶的玻璃提醒窗（主窗口收进托盘或被遮挡也能看到），可直接点「接收 / 拒绝」。
+6. 点击主界面右上角本机名称胶囊可直接改名并立即重新广播；雷达区「扫描」旁可一键重新扫描；首次点右上角 × 会询问是收进托盘后台运行还是彻底退出，并可勾选「下次不再提醒」；也可在「设置」里修改保存位置、主题色、自定义背景、关闭按钮行为与 Gitee 镜像入口，并查看「关于与更新」。
 
 **运行要求**
 
@@ -97,15 +99,18 @@
 ### 4. 发送台与接收台
 
 - 拖拽 / 点选多个文件发送，也可以粘贴本机文件路径回车。
-- 接收目录可自定义、立即生效并持久记忆；传输列表支持「打开文件所在位置」。
-- 传输过程展示 **传输速度、当前速率、传输方式（华为分享直传 / 网页互传端到端加密 / LocalSend HTTPS / 共享至电脑 SMB1）以及本机保存提示**。
+- 接收目录可自定义、立即生效并持久记忆；接收台支持一键「打开文件夹」直达本次保存目录，传输列表支持「打开文件所在位置」。
+- 传输过程展示 **传输速度、当前速率、剩余时间（ETA）、传输方式（华为分享直传 / 网页互传端到端加密 / LocalSend HTTPS / 共享至电脑 SMB1）以及本机保存提示**；速度显示平滑不跳动，手机端与华为设备端同步回传进度与状态。
+- **临时专属通道 · 热点直连**：接收台可一键开启电脑临时热点并展示 Wi-Fi 二维码，手机扫码直连电脑（单跳、不经路由器中转），大文件更快更稳；10 分钟无传输自动关闭，传输中自动延长，退出软件自动恢复系统原热点设置（Windows 10/11，网卡需为「自动」）。
+- **全局置顶传输确认**：需要确认的传输请求使用独立桌面置顶提醒窗，不依赖主窗口是否可见，支持接收 / 拒绝，连续请求复用同一提醒窗。
 - 接收完成后文件只保留在本机，不上传任何服务器。
 
 ### 5. 外观与更新
 
 - 白色浅色液态玻璃视觉、统一圆角与光影层级；主题色可换、自定义背景可上传并内置裁剪器（按窗口比例自动裁剪，也可手动调整）。
 - 全局一致动效：顶栏 / 视图入场、卡片渐显、弹层弹性展开、按钮与开关反馈、页面切换过渡，并遵守系统「减少动态效果」偏好。
-- 设置页加宽为双栏布局，新增 **「关于与更新」**：版本信息、语言成分、引用方案与许可证、优势、免责声明、特别感谢，以及检查更新 / 增量更新 / 重启安装。
+- 顶栏导航对称居中并加入线性图标；本机名称胶囊整合头像、在线徽标与编辑入口；设置按钮与窗口最小化 / 最大化 / 关闭统一收进玻璃胶囊。
+- 设置页加宽为双栏布局，新增 **「关于与更新」**：版本信息、语言成分、引用方案与许可证、优势、免责声明、特别感谢，以及检查更新 / 增量更新 / 重启安装与 Gitee 镜像入口。
 
 ---
 
@@ -136,16 +141,16 @@
 
 ## 语言成分
 
-按随软件交付的源码字节数估算（统计于 2026-12-24，排除测试文件；内嵌网页模板与 TweetNaCl.js 计入对应项）：
+按随软件交付的源码字节数估算（统计于 2026-12-26，排除测试文件；内嵌网页模板与 TweetNaCl.js 计入对应项）：
 
 | 语言 | 占比（取整） | 实测字节 | 说明 |
 | --- | ---: | ---: | --- |
-| Go | 62% | 589,000 B（62.2%） | 核心服务、协议、发现、传输、投屏客户端、更新与本地 HTTP API |
-| HTML / CSS / JavaScript | 36% | 343,294 B（36.2%） | 内嵌桌面界面、手机网页互传页与全局交互动效（含 TweetNaCl.js 18,456 B） |
-| C# | 1% | 7,116 B（0.75%） | Windows BLE 广播扫描辅助工具 `blewatch`（.NET Framework，编译后内嵌） |
-| PowerShell / 其他 | 1% | 7,928 B（0.84%） | 构建、打包、测试与发行脚本 |
+| Go | 62% | 659,816 B（61.6%） | 核心服务、协议、发现、传输、投屏客户端、更新与本地 HTTP API |
+| HTML / CSS / JavaScript | 37% | 399,768 B（37.3%） | 内嵌桌面界面、手机网页互传页与全局交互动效（含 TweetNaCl.js 18,456 B） |
+| C# | 1% | 7,116 B（0.7%） | Windows BLE 广播扫描辅助工具 `blewatch`（.NET Framework，编译后内嵌） |
+| PowerShell / 其他 | 0% | 1,207 B（0.1%） | 构建、打包、测试与发行脚本 |
 
-合计约 947,338 B。语言占比按整数展示，合计 100%。
+合计约 1,067,907 B。语言占比按四舍五入取整展示，合计 100%。
 
 ---
 
@@ -187,8 +192,9 @@
 1. 检查更新并发请求以下清单地址，任一成功即使用：
    - `https://raw.githubusercontent.com/20200505-1/Lumferry/main/latest.json`
    - `https://20200505-1.github.io/Lumferry/latest.json`
+   - `https://gitee.com/MrZhaoik/Lumferry/raw/main/latest.json`（Gitee 镜像兜底）
    - 开发 / 测试时可用环境变量 `LINKBEAM_UPDATE_URL` 指向本地清单。
-2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.9 / 0.1.8 → 0.1.10 约 2.62–2.76 MB，约为完整包的 16.8%–17.7%）；否则下载完整包。
+2. 若清单中存在与当前版本匹配的 **LBPATCH1 增量补丁**（`patches[].from == 当前版本`），优先下载补丁（0.1.10 / 0.1.9 → 0.1.11 约 3.10–3.11 MB，约为完整包的 19.7%–19.8%）；否则下载完整包。
 3. 下载后校验 SHA-256；补丁采用内容定义分块（CDC）+ deflate 压缩的二进制差异操作流，应用后再次校验目标文件 SHA-256，任何校验失败自动回退下载完整包一次。
 4. 更新包准备就绪后，重启脚本等待旧进程退出，**备份旧 exe 到更新目录，仅覆盖原安装路径的 `Lumferry.exe`，然后重新启动**。
 5. 更新不会触碰用户配置、保存位置、身份密钥、已收到的文件、工具缓存或安装目录结构；升级后原保存位置与设置保持原样。
@@ -238,6 +244,9 @@ A：不会。检查更新与安装过程只替换 `Lumferry.exe` 本身，旧文
 
 **Q：为什么有些小米 / OPPO / vivo / 荣耀设备只能识别、不能直接互传？**
 A：这些厂商的互传协议并未公开完整规范，且随系统版本变化。本软件通过 mDNS / BLE 广播识别品牌并给出可用操作建议，不伪造官方协议；你可以改用网页互传、LocalSend 模式或让手机通过华为分享 / 共享至电脑发送到本机。
+
+**Q：传输时提示「待接收」或进度不动怎么办？**
+A：0.1.11 已修复华为设备端已开始传输却仍显示「待接收」的状态同步问题，并改为异步节流回传进度；若手机与电脑互相发现不稳定，请确认二者在同一局域网、Windows 防火墙允许 Lumferry，或直接在接收台开启「临时专属通道 · 热点直连」扫码接入后再发送。
 
 **Q：网页互传安全吗？**
 A：网页互传使用 LB-E2E v1 端到端加密（X25519 + XSalsa20-Poly1305），密钥只在浏览器与电脑内存中；二维码与短链只在当前局域网有效，不经过云端。请仍只在可信局域网内使用，并在使用后关闭网页互传。

@@ -492,13 +492,20 @@ func channelKeyFromValue(value map[string]any) ([32]byte, error) {
 
 // bytesFrame is the byte channel's shorter frame header.
 func bytesFrame(key *[32]byte, plain []byte) []byte {
+	return bytesFrameSeq(key, 0, plain)
+}
+
+// bytesFrameSeq frames a byte-channel payload with an explicit sequence. The
+// receiver echoes the sequence in both the frame header and the AES-GCM nonce.
+func bytesFrameSeq(key *[32]byte, seq uint32, plain []byte) []byte {
 	var nonce [12]byte
 	copy(nonce[:], randomBytes(12))
-	copy(nonce[:4], []byte{0, 0, 0, 0})
+	binary.LittleEndian.PutUint32(nonce[:4], seq)
 	sealed := seal12(key, nonce, plain)
 	out := make([]byte, 16, 16+len(sealed))
 	binary.LittleEndian.PutUint32(out[0:], softbusMagic)
-	// out[4:12] stays zero
+	binary.LittleEndian.PutUint32(out[4:], seq)
+	// out[8:12] stays zero
 	binary.LittleEndian.PutUint32(out[12:], uint32(len(sealed)))
 	return append(out, sealed...)
 }

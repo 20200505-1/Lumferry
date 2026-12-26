@@ -124,6 +124,50 @@ func randomHex(n int) string {
 
 // ---- lifecycle ----
 
+// buildWebShareLinks 按当前启用的每张网卡生成一条网页互传地址，主网卡排在第一位。
+func buildWebShareLinks(lans []*lanInfo, primary *lanInfo, port int, token string) ([]map[string]any, string) {
+	var links []map[string]any
+	link := ""
+	primAddr, primName := "", ""
+	if primary != nil {
+		primAddr, primName = primary.Address, primary.Name
+	}
+	for _, l := range lans {
+		if l == nil || l.Address == "" {
+			continue
+		}
+		u := fmt.Sprintf("http://%s/w/%s/", net.JoinHostPort(l.Address, strconv.Itoa(port)), token)
+		links = append(links, map[string]any{"name": l.Name, "address": l.Address, "url": u})
+		if link == "" || l.Address == primAddr {
+			link = u
+		}
+	}
+	if link == "" {
+		host := primAddr
+		if host == "" {
+			host = "127.0.0.1"
+		}
+		link = fmt.Sprintf("http://%s/w/%s/", net.JoinHostPort(host, strconv.Itoa(port)), token)
+		links = append(links, map[string]any{"name": primName, "address": host, "url": link})
+	}
+	return links, link
+}
+
+// refreshWebShareLinks 在网卡热更新后重建网页互传链接（不重启 HTTP 服务与加密会话）。
+func (a *uiApp) refreshWebShareLinks() {
+	ws := a.ws
+	if ws == nil {
+		return
+	}
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	if !ws.on || ws.port == 0 || ws.token == "" {
+		return
+	}
+	links, link := buildWebShareLinks(a.activeLANs(), a.primaryLAN(), ws.port, ws.token)
+	ws.links, ws.url = links, link
+}
+
 func (a *uiApp) webShareEnabled() bool {
 	ws := a.ws
 	ws.mu.Lock()
@@ -185,30 +229,7 @@ func (a *uiApp) startWebShare() error {
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
-	var links []map[string]any
-	link := ""
-	for _, l := range a.activeLANs() {
-		if l == nil || l.Address == "" {
-			continue
-		}
-		u := fmt.Sprintf("http://%s/w/%s/", net.JoinHostPort(l.Address, strconv.Itoa(port)), token)
-		links = append(links, map[string]any{"name": l.Name, "address": l.Address, "url": u})
-		if link == "" || l.Address == a.lan.Address {
-			link = u
-		}
-	}
-	if link == "" {
-		host := a.lan.Address
-		if host == "" {
-			host = "127.0.0.1"
-		}
-		link = fmt.Sprintf("http://%s/w/%s/", net.JoinHostPort(host, strconv.Itoa(port)), token)
-		links = append(links, map[string]any{"name": a.lan.Name, "address": host, "url": link})
-		// 主网卡放第一位
-		if len(links) > 1 {
-			links[0], links[len(links)-1] = links[len(links)-1], links[0]
-		}
-	}
+	links, link := buildWebShareLinks(a.activeLANs(), a.primaryLAN(), port, token)
 
 	ws.mu.Lock()
 	if ws.on { // 并发启动：另一个协程已成功
@@ -1160,7 +1181,7 @@ func copyFileForWeb(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := io.Copy(out, in); err != nil {
+	if _, err := copyBuffered(out, in); err != nil {
 		_ = out.Close()
 		_ = os.Remove(dst)
 		return err

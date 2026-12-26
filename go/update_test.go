@@ -43,9 +43,9 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 					Size: int64(len(newExe)), SHA256: shaHex(newExe),
 				},
 				Patches: []updatePatch{{
-					From: "0.1.10",
+					From: "0.1.11",
 					updateAsset: updateAsset{
-						File: "Lumferry-0.1.10-to-0.2.0.patch", URL: "/delta.patch",
+						File: "Lumferry-0.1.11-to-0.2.0.patch", URL: "/delta.patch",
 						Size: int64(len(patch)), SHA256: shaHex(patch),
 						TargetSHA256: shaHex(newExe), TargetSize: int64(len(newExe)),
 					},
@@ -171,7 +171,7 @@ func TestAboutEndpoint(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["version"] != "0.1.10" {
+	if payload["version"] != "0.1.11" {
 		t.Fatalf("version=%v", payload["version"])
 	}
 }

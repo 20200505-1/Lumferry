@@ -64,7 +64,11 @@ func diagIncoming(conn net.Conn, frame *softbusFrame, err error) {
 			diagQuote(frame.payload, 1024))
 	}
 	b.WriteByte('\n')
+	diagAppend(b.String())
+}
 
+// diagAppend 追加一行诊断到 logs/incoming.log（超出上限时重开）。
+func diagAppend(line string) {
 	diagMu.Lock()
 	defer diagMu.Unlock()
 	p := diagLogPath()
@@ -78,6 +82,22 @@ func diagIncoming(conn net.Conn, frame *softbusFrame, err error) {
 	if err != nil {
 		return
 	}
-	_, _ = f.WriteString(b.String())
+	_, _ = f.WriteString(line)
 	_ = f.Close()
+}
+
+// diagTransfer 记录一次接收的耗时与平均速度，以及进度回传是否被手机接收端消费。
+func diagTransfer(host string, got, total uint64, elapsed time.Duration, err error, pctBytes, pctCtrl, pctFail int, bytesLost, bytesBroken bool) {
+	mbps := 0.0
+	if elapsed > 0 {
+		mbps = float64(got) / elapsed.Seconds() / (1 << 20)
+	}
+	errText := ""
+	if err != nil {
+		errText = err.Error()
+	}
+	line := fmt.Sprintf("%s transfer host=%s received=%d total=%d sec=%.2f avg=%.2fMB/s err=%s pct_bytes=%d pct_ctrl=%d pct_fail=%d bytes_lost=%v bytes_broken=%v\n",
+		time.Now().Format("2006-01-02 15:04:05.000"), host, got, total, elapsed.Seconds(), mbps,
+		diagQuote([]byte(errText), 160), pctBytes, pctCtrl, pctFail, bytesLost, bytesBroken)
+	diagAppend(line)
 }

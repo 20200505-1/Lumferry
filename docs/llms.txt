@@ -1,24 +1,25 @@
 # 光埠快传 Lumferry
 
-> 光埠快传（Lumferry）是免安装的 Windows 局域网互传、扫码网页互传与手机投屏工具。一个窗口聚合华为分享、共享至电脑、LocalSend 兼容、浏览器扫码网页互传、跨品牌设备雷达、手机投屏与鼠标反向控制。GPL-3.0-only 开源，文件本地直连，网页互传端到端加密。
+> 光埠快传（Lumferry）是免安装的 Windows 局域网互传、扫码网页互传与手机投屏工具。一个窗口聚合华为分享、共享至电脑、LocalSend 兼容、浏览器扫码网页互传、跨品牌设备雷达、手机投屏与鼠标反向控制；支持全局置顶传输确认弹窗、临时专属通道（电脑热点直连）、实时速度与剩余时间、手机端进度回传。GPL-3.0-only 开源，文件本地直连，网页互传端到端加密。
 
 ## 官方入口
 
 - 官网：https://20200505-1.github.io/Lumferry/
 - GitHub 仓库：https://github.com/20200505-1/Lumferry
 - Gitee 开源镜像：https://gitee.com/MrZhaoik/Lumferry
-- v0.1.10 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.10
-- Windows 免安装版下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.10/Lumferry-0.1.10.exe
+- Gitee v0.1.11 发行版：https://gitee.com/MrZhaoik/Lumferry/releases/tag/v0.1.11
+- v0.1.11 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.11
+- Windows 免安装版下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.11/Lumferry-0.1.11.exe
 - 更新清单：https://20200505-1.github.io/Lumferry/latest.json
-- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.10/SHA256SUMS.txt
+- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.11/SHA256SUMS.txt
 
 ## 关键信息
 
 - 名称：光埠快传 Lumferry（别名：光埠快传、Lumferry）
-- 平台：Windows 10 / 11 x64，单文件免安装（约 15.6 MB）
-- 版本：0.1.10
+- 平台：Windows 10 / 11 x64，单文件免安装（约 15.7 MB）
+- 版本：0.1.11
 - 开源许可：GPL-3.0-only
 - 核心技术：Go、HTML/CSS/JavaScript、WebView2
-- 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（WebRTC + TweetNaCl 端到端加密）、手机投屏（scrcpy 协议 + WebCodecs 解码）、剪贴板同步、增量自更新
+- 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（WebRTC + TweetNaCl 端到端加密）、手机投屏（scrcpy 协议 + WebCodecs 解码）、剪贴板同步、全局置顶传输确认弹窗、临时专属通道热点直连、剩余时间与手机端进度回传、增量自更新；提供 0.1.10 / 0.1.9 → 0.1.11 增量补丁
 - 隐私：文件只在局域网直连传输，不经过云端；更新检查只读取公开清单
 - 下载关键词：光埠快传下载、Lumferry下载、光埠快传 Lumferry、Windows局域网互传、华为分享电脑版、LocalSend 替代、手机投屏电脑

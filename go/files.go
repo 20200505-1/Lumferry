@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -127,11 +128,31 @@ func safeName(raw string) string {
 	}
 }
 
+// stagedWriteBuffer batches tiny protocol chunks (DFile sends 1422-byte
+// chunks) so each packet no longer costs a write syscall and a filesystem
+// filter callback.
+const stagedWriteBuffer = 1 << 20
+
+// copyBuffered batches destination writes for stream copies whose source
+// delivers small pieces (HTTP bodies, SMB chunks, local copies).
+func copyBuffered(dst io.Writer, src io.Reader) (int64, error) {
+	bw := bufio.NewWriterSize(dst, 1<<20)
+	n, err := io.Copy(bw, src)
+	if err != nil {
+		return n, err
+	}
+	if err := bw.Flush(); err != nil {
+		return n, err
+	}
+	return n, nil
+}
+
 // staged is a received file under a temporary name, removed unless published.
 type staged struct {
 	raw       string
 	folder    string
 	file      *os.File
+	buf       *bufio.Writer
 	tmp       string
 	closed    bool
 	published bool
@@ -154,19 +175,24 @@ func (s *staged) write(data []byte, last bool) error {
 			return err
 		}
 		s.file = f
+		s.buf = bufio.NewWriterSize(f, stagedWriteBuffer)
 		s.tmp = f.Name()
 	}
 	if s.file != nil && len(data) > 0 {
-		if _, err := s.file.Write(data); err != nil {
+		if _, err := s.buf.Write(data); err != nil {
 			return err
 		}
 	}
 	if last {
 		if s.file != nil {
+			if err := s.buf.Flush(); err != nil {
+				return err
+			}
 			if err := s.file.Close(); err != nil {
 				return err
 			}
 			s.file = nil
+			s.buf = nil
 		}
 		s.closed = true
 	}
@@ -181,6 +207,7 @@ func (s *staged) discard() {
 	if s.file != nil {
 		_ = s.file.Close()
 		s.file = nil
+		s.buf = nil
 	}
 	if s.tmp != "" {
 		_ = os.Remove(s.tmp)

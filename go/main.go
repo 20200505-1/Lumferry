@@ -149,6 +149,12 @@ func main() {
 			url = args[1]
 		}
 		os.Exit(runUIWindow(url))
+	case "-ask-child":
+		url := ""
+		if len(args) > 1 {
+			url = args[1]
+		}
+		os.Exit(runAskWindow(url))
 	}
 	// CLI paths: a -H=windowsgui build has no console of its own, so attach to the
 	// parent terminal and route stdout/stderr there before printing anything.

@@ -396,10 +396,25 @@ func open12(key *[32]byte, data []byte) ([]byte, error) {
 }
 
 // DFile uses the first half of its key, AES-128-GCM, AAD = 64 'A', nonce last.
+var dfileAAD = bytes.Repeat([]byte{'A'}, 64)
+
+// dfileGCM builds the AES-128-GCM AEAD once per transfer instead of rebuilding
+// the cipher and GHASH tables for every 1422-byte chunk.
+func dfileGCM(key *[32]byte) (cipher.AEAD, error) {
+	block, err := aes.NewCipher(key[:16])
+	if err != nil {
+		return nil, err
+	}
+	return cipher.NewGCM(block)
+}
+
 func sealDFile(key *[32]byte, data []byte) []byte {
+	gcm, err := dfileGCM(key)
+	if err != nil {
+		panic(err)
+	}
 	nonce := randomBytes(12)
-	aad := bytes.Repeat([]byte{'A'}, 64)
-	out := sealGCM(key[:16], nonce, aad, data)
+	out := gcm.Seal(nil, nonce, data, dfileAAD)
 	return append(out, nonce...)
 }
 
@@ -407,9 +422,16 @@ func openDFile(key *[32]byte, data []byte) ([]byte, error) {
 	if len(data) < 12+16 {
 		return nil, bad("truncated DFile frame")
 	}
+	gcm, err := dfileGCM(key)
+	if err != nil {
+		return nil, err
+	}
 	sealed, nonce := data[:len(data)-12], data[len(data)-12:]
-	aad := bytes.Repeat([]byte{'A'}, 64)
-	return openGCM(key[:16], nonce, aad, sealed)
+	plain, err := gcm.Open(nil, nonce, sealed, dfileAAD)
+	if err != nil {
+		return nil, bad("integrity check failed")
+	}
+	return plain, nil
 }
 
 // ---- session ----

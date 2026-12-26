@@ -528,6 +528,7 @@ type announcer struct {
 	lookID string
 	tick   int
 	quit   chan struct{}
+	kick   chan struct{}
 	once   sync.Once
 
 	mu      sync.Mutex
@@ -556,9 +557,10 @@ func startAnnouncer(lans []*lanInfo, name string, port int, udid string, debug b
 		return nil, fmt.Errorf("绑定 UDP %d 失败: %v（请检查端口是否被其他程序占用）", coapPort, err)
 	}
 	a := &announcer{
-		conn: conn, lans: lans, name: name, port: port, udid: udid, debug: debug,
+		conn: conn, lans: append([]*lanInfo(nil), lans...), name: name, port: port, udid: udid, debug: debug,
 		lookID:  strings.ToUpper(hex.EncodeToString(randomBytes(16))),
 		quit:    make(chan struct{}),
+		kick:    make(chan struct{}, 1),
 		visible: true, replies: map[string]bool{}, peers: map[string]*peer{},
 	}
 	go a.sendLoop()
@@ -593,6 +595,28 @@ func (a *announcer) currentName() string {
 	return a.name
 }
 
+// setLANs 在网卡热更新时切换广播网卡，并立刻补发一轮公告（不必等下一秒）。
+func (a *announcer) setLANs(lans []*lanInfo) {
+	if len(lans) == 0 {
+		return
+	}
+	a.mu.Lock()
+	a.lans = append([]*lanInfo(nil), lans...)
+	a.replies = map[string]bool{}
+	a.tick = 0 // 让下一拍立刻带一次 mode-1 探测
+	a.mu.Unlock()
+	select {
+	case a.kick <- struct{}{}:
+	default:
+	}
+}
+
+func (a *announcer) getLANs() []*lanInfo {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return append([]*lanInfo(nil), a.lans...)
+}
+
 func (a *announcer) sendLoop() {
 	ticker := time.NewTicker(advertEvery)
 	defer ticker.Stop()
@@ -601,6 +625,8 @@ func (a *announcer) sendLoop() {
 		select {
 		case <-a.quit:
 			return
+		case <-a.kick:
+			a.beat()
 		case <-ticker.C:
 			a.beat()
 		}
@@ -617,25 +643,26 @@ func (a *announcer) beat() {
 	visible := a.visible
 	a.tick++
 	probe := visible && a.tick%probeEvery == 1
+	lans := append([]*lanInfo(nil), a.lans...)
 	a.mu.Unlock()
-	if !visible || len(a.lans) == 0 {
+	if !visible || len(lans) == 0 {
 		return
 	}
 	// 每张网卡向自己的子网广播地址各发一份公告。
-	for _, lan := range a.lans {
+	for _, lan := range lans {
 		data := a.advert(lan, false)
 		if _, err := a.conn.WriteToUDP(data, &net.UDPAddr{IP: lan.Broadcast, Port: coapPort}); err != nil && a.debug {
 			fmt.Fprintln(os.Stderr, "  [debug] announce send:", err)
 		}
 	}
 	// 组播走系统默认路由网卡，补一份（有些路由器只放行多播不放行广播）。
-	primary := a.lans[0]
+	primary := lans[0]
 	if _, err := a.conn.WriteToUDP(a.advert(primary, false), &net.UDPAddr{IP: net.ParseIP(multicast), Port: coapPort}); err != nil && a.debug {
 		fmt.Fprintln(os.Stderr, "  [debug] multicast announce send:", err)
 	}
 	if probe {
 		nm := a.currentName()
-		for _, lan := range a.lans {
+		for _, lan := range lans {
 			pkt := buildAdvertisement(lan.Address, nm, 0, true, a.lookID)
 			if _, err := a.conn.WriteToUDP(pkt, &net.UDPAddr{IP: lan.Broadcast, Port: coapPort}); err != nil && a.debug {
 				fmt.Fprintln(os.Stderr, "  [debug] discover send:", err)
@@ -673,7 +700,7 @@ func (a *announcer) readLoop() {
 			}
 			continue
 		}
-		lan := lanForIP(a.lans, src.IP)
+		lan := lanForIP(a.getLANs(), src.IP)
 		if lan == nil {
 			continue
 		}

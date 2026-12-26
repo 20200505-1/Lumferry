@@ -39,6 +39,16 @@ func (a *uiApp) settingsPayload() map[string]any {
 		}
 	}
 	lans := listLANs()
+	if a.hot == nil || !a.hot.active() {
+		kept := lans[:0]
+		for _, l := range lans {
+			if l != nil && strings.HasPrefix(l.Address, "192.168.137.") {
+				continue
+			}
+			kept = append(kept, l)
+		}
+		lans = kept
+	}
 	lanItems := make([]map[string]any, 0, len(lans))
 	for _, l := range lans {
 		lanItems = append(lanItems, map[string]any{
@@ -57,6 +67,11 @@ func (a *uiApp) settingsPayload() map[string]any {
 		accent = defaultAccent
 	}
 	bgExists, _ := backgroundState()
+	primary := a.primaryLAN()
+	lanName, lanAddress := "", ""
+	if primary != nil {
+		lanName, lanAddress = primary.Name, primary.Address
+	}
 	return map[string]any{
 		"accent":             accent, // 生效中的主题色（默认光束蓝）
 		"accentCustom":       cfg.Accent != "",
@@ -70,8 +85,8 @@ func (a *uiApp) settingsPayload() map[string]any {
 		"autoStartSupported": runtime.GOOS == "windows",
 		"autoStartActive":    isAutoStartEnabled(),
 		"nativeWindow":       desktopNativeAvailable(),
-		"lanName":            a.lan.Name,
-		"lanAddress":         a.lan.Address,
+		"lanName":            lanName,
+		"lanAddress":         lanAddress,
 		"lanSelected":        cfg.LANAddress, // "" = 自动（全部在线网卡同时启用）
 		"lanList":            lanItems,
 		"lanPending":         pending,
@@ -253,8 +268,10 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 			}
-			if same && prim != nil && prim.Address != a.lan.Address {
-				same = false
+			if same && prim != nil {
+				if curPrim := a.primaryLAN(); curPrim == nil || prim.Address != curPrim.Address {
+					same = false
+				}
 			}
 			restartNeeded = !same
 		} else {

@@ -77,10 +77,10 @@ button{font-family:inherit}
 /* ============ top bar ============ */
 .topbar{
   position:fixed;top:8px;left:50%;transform:translateX(-50%);
-  width:min(1320px,calc(100% - 36px));height:64px;border-radius:22px;
-  display:flex;align-items:center;gap:14px;padding:0 14px 0 16px;z-index:50;
+  width:min(1320px,calc(100% - 36px));height:64px;border-radius:24px;
+  display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;z-index:50;
 }
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:none}
 .brand-mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none;
   background:transparent;overflow:hidden;
   filter:drop-shadow(0 6px 12px rgba(10,110,220,.28));}
@@ -90,37 +90,46 @@ button{font-family:inherit}
 .brand-text b{font-size:16px;letter-spacing:.08em;font-weight:800}
 .brand-text span{font-size:9px;letter-spacing:.26em;color:var(--faint);font-weight:600;margin-top:2px}
 
-.seg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;padding:4px;border-radius:16px;
+/* 顶栏导航：在品牌与右侧操作区之间自动水平居中，间距始终对称 */
+.seg{--segw:106px;position:relative;margin:0 auto;flex:none;display:flex;padding:4px;border-radius:16px;
   background:rgba(0,0,0,.24);box-shadow:inset 0 1px 2px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.06);}
-.seg button{position:relative;z-index:2;border:0;background:none;color:var(--dim);font-size:13px;font-weight:650;
-  width:92px;height:36px;border-radius:12px;cursor:pointer;transition:color .3s;letter-spacing:.04em;}
-.seg button.on{color:#fff}
-.seg-thumb{position:absolute;z-index:1;top:4px;left:4px;width:92px;height:36px;border-radius:12px;
+.seg button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--dim);font-size:13px;font-weight:650;
+  width:var(--segw);height:36px;border-radius:12px;cursor:pointer;transition:color .3s;letter-spacing:.02em;white-space:nowrap;}
+.seg button svg{width:14px;height:14px;flex:none;opacity:.72;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.seg button:hover svg{opacity:1;transform:scale(1.06)}
+.seg button.on{color:#fff;font-weight:750}
+.seg button.on svg{opacity:1}
+.seg-thumb{position:absolute;z-index:1;top:4px;left:4px;width:var(--segw);height:36px;border-radius:12px;
   background:linear-gradient(140deg,rgba(255,255,255,.3),rgba(255,255,255,.1));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 4px 12px -2px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.08);
   transition:transform .5s cubic-bezier(.32,1.35,.4,1);}
-.seg[data-i="1"] .seg-thumb{transform:translateX(92px)}
-.seg[data-i="2"] .seg-thumb{transform:translateX(184px)}
+.seg[data-i="1"] .seg-thumb{transform:translateX(var(--segw))}
+.seg[data-i="2"] .seg-thumb{transform:translateX(calc(var(--segw) * 2))}
 
-.top-right{margin-left:auto;display:flex;align-items:center;gap:5px}
-.host-chip{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 10px;border-radius:14px;margin-right:2px;
+.top-right{margin-left:0;display:flex;align-items:center;gap:8px;flex:none}
+.host-chip{display:flex;align-items:center;gap:9px;height:42px;padding:0 7px 0 6px;border-radius:15px;margin-right:0;border:0;
   font-family:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;
   background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14);
   transition:background .25s,box-shadow .25s,transform .25s cubic-bezier(.3,1.4,.5,1);}
-.host-chip:hover{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.5),inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px -6px rgba(var(--acc-deep-rgb),.42)}
+.host-chip:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.5),inset 0 1px 0 rgba(255,255,255,.18),0 8px 16px -8px rgba(var(--acc-deep-rgb),.46)}
 .host-chip:active{transform:scale(.97)}
 .host-chip:focus-visible{outline:2px solid rgba(var(--acc-rgb),.7);outline-offset:2px}
 .host-chip.editing{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.13)}
 .host-chip.just{animation:hostChipPop .65s cubic-bezier(.25,1.5,.4,1)}
 @keyframes hostChipPop{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
-.host-edit-ic{width:12px;height:12px;display:grid;place-items:center;flex:none;opacity:.45;color:var(--dim);margin-left:-3px;transition:opacity .2s,color .2s,transform .2s}
-.host-edit-ic svg{width:11px;height:11px;display:block}
-.host-chip:hover .host-edit-ic,.host-chip.editing .host-edit-ic{opacity:1;color:var(--acc-deep);transform:rotate(-6deg)}
+.host-avatar{position:relative;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--acc-deep);
+  background:linear-gradient(145deg,#ffffff,rgba(var(--acc-rgb),.20));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(104,146,214,.28),0 4px 10px -6px rgba(24,66,150,.38);}
+.host-avatar svg{width:17px;height:17px;display:block}
+.host-avatar .pulse-dot{position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#18b24b;flex:none;animation:pulseDot 2.2s ease-out infinite}
+.host-edit-ic{width:28px;height:28px;display:grid;place-items:center;flex:none;opacity:.75;color:var(--dim);margin-left:0;border-radius:9px;background:rgba(255,255,255,.10);transition:opacity .2s,color .2s,background .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+.host-edit-ic svg{width:16px;height:16px;display:block}
+.host-chip:hover .host-edit-ic,.host-chip.editing .host-edit-ic{opacity:1;color:var(--acc-deep);background:rgba(var(--acc-rgb),.13);transform:rotate(-5deg)}
 .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;animation:pulseDot 2.2s ease-out infinite}
 @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
-.host-text{display:block;line-height:1.2;min-width:0}
-.host-text b{display:block;font-size:12.5px;font-weight:650;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.host-text span{display:block;font-size:10.5px;color:var(--faint);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.host-text{display:block;line-height:1.22;min-width:0}
+.host-text b{display:block;font-size:12.5px;font-weight:750;letter-spacing:.015em;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.host-text span{display:block;margin-top:1px;font-size:10.5px;color:var(--faint);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 
 /* 本机名称编辑浮层：从右上角本机胶囊处展开 */
 .host-pop{position:fixed;z-index:70;width:min(334px,calc(100vw - 24px));padding:16px 16px 14px;border-radius:22px;transform-origin:top right;
@@ -149,13 +158,11 @@ button{font-family:inherit}
 .host-pop-reset{border:0;background:none;padding:4px 2px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:650;color:var(--dim);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(var(--acc-rgb),.4);transition:color .2s}
 .host-pop-reset:hover{color:var(--acc-deep)}
 @media (max-width:1220px){
-  .seg button{width:84px}
-  .seg-thumb{width:84px}
-  .seg[data-i="1"] .seg-thumb{transform:translateX(84px)}
-  .seg[data-i="2"] .seg-thumb{transform:translateX(168px)}
+  .topbar{gap:8px;padding:0 10px 0 14px}
+  .seg{--segw:96px}
+  .top-right{gap:6px}
+  .host-chip{height:38px;padding:0 6px 0 4px}
   .host-text b{max-width:104px}
-  .icon-btn{width:36px;height:36px}
-  .icon-btn.win-btn{width:30px;height:30px}
   .brand-text span,.host-chip .host-text span{display:none}
 }
 
@@ -172,17 +179,27 @@ button{font-family:inherit}
 .icon-btn.tiny svg{width:14px;height:14px}
 
 /* 窗口控制（仅原生桌面壳显示：系统标题栏已去掉，并入这一行） */
-.win-ctrls{display:none;align-items:center;gap:3px;margin-left:2px;padding-left:8px;position:relative}
-.win-ctrls::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:22px;background:rgba(120,160,220,.28)}
+.win-ctrls{display:none;align-items:center;gap:2px;margin-left:0;padding:4px;border-radius:14px;position:relative;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14);}
 html.shell .win-ctrls{display:flex}
 html.shell .topbar{user-select:none;-webkit-user-select:none}
 html[data-rs="left"] *,html[data-rs="right"] *{cursor:ew-resize!important}
 html[data-rs="top"] *,html[data-rs="bottom"] *{cursor:ns-resize!important}
 html[data-rs="topleft"] *,html[data-rs="bottomright"] *{cursor:nwse-resize!important}
 html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!important}
-.icon-btn.win-btn{width:32px;height:32px;border-radius:10px}
+.icon-btn.win-btn{width:32px;height:32px;border-radius:10px;background:transparent;box-shadow:none;color:var(--dim)}
 .icon-btn.win-btn svg{width:15px;height:15px}
-.icon-btn.win-btn.close:hover{color:#d92d20;background:linear-gradient(150deg,rgba(255,69,58,.16),rgba(255,69,58,.06))}
+.win-ctrls .icon-btn.win-btn:hover{transform:none;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.win-ctrls .icon-btn.win-btn:active{transform:scale(.92)}
+.win-ctrls .icon-btn.win-btn.close:hover{color:#ff9b93;background:rgba(255,69,58,.22);box-shadow:none}
+#btnSettings{width:40px;height:40px;border-radius:14px}
+#btnSettings svg{transition:transform .55s cubic-bezier(.24,1.28,.4,1)}
+#btnSettings:hover svg{transform:rotate(38deg)}
+@media (max-width:1220px){
+  #btnSettings{width:36px;height:36px}
+  .icon-btn.win-btn{width:30px;height:30px}
+  .win-ctrls{padding:3px}
+}
 
 /* ============ layout ============ */
 #main{width:min(1320px,calc(100% - 36px));margin:0 auto;padding:90px 0 122px;position:relative;z-index:2}
@@ -523,7 +540,7 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .dock-empty{flex:1;font-size:11.5px;color:var(--faint);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
 .dock-clear{display:none}
 .dock.has .dock-clear{display:grid}
-.tile{flex:none;width:350px;padding:9px 11px 10px 12px;border-radius:17px;display:flex;gap:10px;align-items:flex-start;
+.tile{flex:none;width:378px;padding:9px 11px 10px 12px;border-radius:17px;display:flex;gap:10px;align-items:flex-start;
   background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -10px rgba(0,0,0,.5);
   animation:itemIn .4s cubic-bezier(.3,1.4,.5,1) both;}
@@ -532,7 +549,7 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .tile-ic svg{width:18px;height:18px}
 .tile-main{flex:1;min-width:0}
 .tile-title{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:1px}
-.tile-sub{font-size:10.5px;color:var(--dim);margin-top:2px;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.tile-sub{font-size:10px;color:var(--dim);margin-top:2px;display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
 .tile-sub i{font-style:normal;opacity:.45}
 .tile-meta{font-size:9.5px;color:var(--faint);margin-top:3px;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-height:15px}
 .tile-meta>span{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
@@ -626,14 +643,12 @@ html[data-rs="topright"] *,html[data-rs="bottomleft"] *{cursor:nesw-resize!impor
 .quit-card p b{color:rgba(238,246,255,.9)}
 
 @media (max-width:1120px){
-  .seg{position:static;transform:none;margin-left:6px}
-  .seg button,.seg-thumb{width:104px}
-  .seg[data-i="1"] .seg-thumb{transform:translateX(104px)}
-  .seg[data-i="2"] .seg-thumb{transform:translateX(208px)}
+  .seg{--segw:92px}
   .brand-text span{display:none}
   #viewLan,#viewSmb,#viewMirror{grid-template-columns:1fr}
   .radar-card,.smb-browser{min-height:580px}
   .host-text{display:none}
+  .host-chip{gap:6px;padding:0 6px 0 4px}
 }
 @media (prefers-reduced-motion:reduce){
   .blob,.self-halo,.self-avatar,.self-avatar::before,.orb-halo,.ask-ring,.ask-ring::after,.radar-empty,.re-empty-ic.scanning::after,.re-empty-ic.scanning svg{animation:none !important}
@@ -689,17 +704,27 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
 
 /* top bar */
 .brand-text span{color:rgba(16,36,66,.62)}
-.seg{background:rgba(18,48,98,.09);box-shadow:inset 0 1px 2px rgba(20,50,110,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
-.seg button{color:rgba(16,38,70,.74)}
+.seg{background:linear-gradient(145deg,rgba(216,231,252,.80),rgba(236,244,255,.66));box-shadow:inset 0 1px 3px rgba(24,58,120,.12),inset 0 0 0 1px rgba(255,255,255,.82),0 4px 12px -10px rgba(20,60,140,.30)}
+.seg button{color:rgba(16,38,70,.68)}
+.seg button:hover{color:#0757d6}
 .seg button.on{color:#0757d6}
-.seg-thumb{background:linear-gradient(140deg,#ffffff,#e4efff);box-shadow:inset 0 1px 0 #fff,0 6px 16px -4px rgba(24,66,160,.32),0 0 0 1px rgba(90,146,236,.32)}
-.host-chip{background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(110,150,216,.34),inset 0 1px 0 #fff,0 2px 8px -4px rgba(30,70,150,.18)}
-.host-chip:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.46),inset 0 1px 0 #fff,0 6px 14px -6px rgba(var(--acc-deep-rgb),.34)}
-.host-chip.editing{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.12),0 6px 14px -6px rgba(var(--acc-deep-rgb),.3)}
-.host-edit-ic{color:rgba(16,38,70,.7)}
+.seg-thumb{background:linear-gradient(145deg,#ffffff,#eaf3ff);box-shadow:inset 0 1px 0 #fff,0 8px 18px -6px rgba(24,66,160,.30),0 0 0 1px rgba(90,146,236,.26)}
+.host-chip{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(226,240,255,.68));box-shadow:inset 0 0 0 1px rgba(104,146,214,.26),inset 0 1px 0 #fff,0 6px 16px -10px rgba(24,66,150,.36)}
+.host-chip:hover{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.44),inset 0 1px 0 #fff,0 10px 20px -12px rgba(var(--acc-deep-rgb),.42)}
+.host-chip.editing{background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.62),0 0 0 3px rgba(var(--acc-rgb),.12),0 10px 20px -12px rgba(var(--acc-deep-rgb),.36)}
+.host-avatar{background:linear-gradient(145deg,#fff,rgba(var(--acc-rgb),.20));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(var(--acc-rgb),.26),0 4px 10px -6px rgba(var(--acc-deep-rgb),.38)}
+.host-avatar .pulse-dot{border-color:#fff}
+.host-edit-ic{color:rgba(16,38,70,.68);background:rgba(20,60,120,.055)}
+.host-chip:hover .host-edit-ic,.host-chip.editing .host-edit-ic{background:rgba(var(--acc-rgb),.14);color:var(--acc-deep)}
 .icon-btn{color:rgba(12,34,68,.86);background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(110,150,216,.34),0 4px 10px -4px rgba(30,70,150,.26)}
 .icon-btn:hover{background:linear-gradient(150deg,#fff,#e7f1ff);color:#0757d6}
 .icon-btn.danger:hover{color:#d92d20;background:linear-gradient(150deg,rgba(255,69,58,.14),rgba(255,69,58,.06))}
+#btnSettings{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(236,245,255,.80));box-shadow:inset 0 0 0 1px rgba(104,146,214,.28),inset 0 1px 0 #fff,0 4px 12px -8px rgba(24,66,150,.26)}
+#btnSettings:hover{background:linear-gradient(150deg,#fff,var(--acc-soft));color:var(--acc-deep);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.42),inset 0 1px 0 #fff,0 8px 18px -10px rgba(var(--acc-deep-rgb),.36)}
+.win-ctrls{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(238,246,255,.70));box-shadow:inset 0 0 0 1px rgba(104,146,214,.26),inset 0 1px 0 #fff,0 4px 12px -8px rgba(24,66,150,.26)}
+.icon-btn.win-btn{color:rgba(12,34,68,.74);background:transparent;box-shadow:none}
+.win-ctrls .icon-btn.win-btn:hover{transform:none;background:#fff;color:var(--acc-deep);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),0 2px 6px -4px rgba(var(--acc-deep-rgb),.30)}
+.win-ctrls .icon-btn.win-btn.close:hover{color:#d92d20;background:rgba(255,69,58,.12);box-shadow:none}
 
 /* radar */
 .radar-head h1{background:linear-gradient(100deg,#06152c 6%,#0650d0 52%,#5530e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -909,6 +934,14 @@ button:focus-visible,input:focus-visible{outline-color:rgba(10,110,240,.65)}
 .dual-stats{margin-top:10px;padding:9px 12px;border-radius:12px;font-size:11.5px;line-height:1.6;color:#42557a;background:rgba(10,132,255,.06);box-shadow:inset 0 0 0 1px rgba(10,132,255,.12)}
 .dual-stats.v{background:rgba(94,92,230,.06);box-shadow:inset 0 0 0 1px rgba(94,92,230,.14)}
 .dual-stats.err{color:#c62828;background:rgba(220,38,38,.06);box-shadow:inset 0 0 0 1px rgba(220,38,38,.18)}
+.hot-badge{font-style:normal;font-size:10px;font-weight:700;color:var(--acc-deep);background:rgba(var(--acc-rgb),.11);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.2);padding:1px 7px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.hot-row .btn.small{padding:4px 11px;font-size:11px;min-height:0;line-height:1.4}
+.rx-dir-name{min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;color:#1d3557}
+.kv-r .rx-open-btn{display:inline-flex;align-items:center;gap:5px;height:26px;min-height:0;padding:0 10px;font-size:11.5px;line-height:1;border-radius:9px;flex:none;white-space:nowrap}
+.kv-r .rx-open-btn svg{width:13px;height:13px;flex:none}
+.hot-row .btn.small.on{color:#0f8a3d;box-shadow:inset 0 0 0 1px rgba(15,138,61,.35),0 4px 10px -6px rgba(15,138,61,.35)}
+.hot-pass{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+.hot-modal .qr-frame.off .qr-off{display:block}
 .ls-body{display:flex;flex-direction:column}
 .ls-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .ls-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(120,160,220,.26),0 4px 12px -8px rgba(30,70,150,.25)}
@@ -1108,8 +1141,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .b4{background:radial-gradient(circle at 50% 50%,var(--b4c),transparent 62%)}
 .glass::before{background:linear-gradient(140deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.6) 22%,rgba(255,255,255,.2) 46%,rgba(var(--acc-hi-rgb),.36) 72%,rgba(255,255,255,.9) 100%)}
 .glass::after{background:radial-gradient(90% 60% at 10% -10%,rgba(255,255,255,.8),transparent 55%),radial-gradient(70% 50% at 100% 115%,rgba(var(--acc-hi-rgb),.2),transparent 60%)}
-.seg button.on{color:var(--acc-deep)}
-.seg-thumb{background:linear-gradient(140deg,#ffffff,var(--acc-soft));box-shadow:inset 0 1px 0 #fff,0 6px 16px -4px rgba(var(--acc-deep-rgb),.32),0 0 0 1px rgba(var(--acc-hi-rgb),.34)}
+.seg button:hover,.seg button.on{color:var(--acc-deep)}
+.seg-thumb{background:linear-gradient(145deg,#ffffff,var(--acc-soft));box-shadow:inset 0 1px 0 #fff,0 8px 18px -6px rgba(var(--acc-deep-rgb),.32),0 0 0 1px rgba(var(--acc-hi-rgb),.30)}
 .icon-btn:hover{background:linear-gradient(150deg,#fff,var(--acc-soft));color:var(--acc-deep)}
 .icon-btn.danger:hover{color:#d92d20;background:linear-gradient(150deg,rgba(255,69,58,.14),rgba(255,69,58,.06))}
 .mini-spin{border-top-color:var(--acc)}
@@ -1161,19 +1194,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .dual-modal .set-head h2 .h-ic{box-shadow:0 5px 12px -5px rgba(var(--acc-deep-rgb),.55),0 0 0 1px rgba(255,255,255,.7)}
 .dual-modal .set-head h2 em{color:var(--acc-deep);background:rgba(var(--acc-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28)}
 
-/* ---- 设置弹层 v4：分类分段导航 + 自适应高度 + 统一玻璃分区卡片 ---- */
-.set-modal.set-wide{width:min(1060px,calc(100% - 48px));padding:0 26px 22px;max-height:90vh;text-align:left;overflow:hidden;display:flex;flex-direction:column;border-radius:30px}
-.set-wide .set-head{flex:none;margin:0 -26px;padding:17px 26px 14px 30px;border-bottom:1px solid rgba(20,60,120,.10);position:relative;z-index:3;
-  background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.84) 100%);
+/* ---- 设置弹层 v5：顶栏一体式分段导航 + 对齐卡片网格 ---- */
+.set-modal.set-wide{width:min(1060px,calc(100% - 48px));padding:0 26px 20px;max-height:90vh;text-align:left;overflow:hidden;display:flex;flex-direction:column;border-radius:30px}
+.set-wide .set-head{flex:none;margin:0 -26px;padding:14px 22px 14px 28px;border-bottom:1px solid rgba(20,60,120,.10);position:relative;z-index:3;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.82) 100%);
   box-shadow:0 10px 22px -18px rgba(24,66,150,.45)}
-.set-wide .set-head::after{content:"";position:absolute;left:30px;right:26px;bottom:-1px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-2) 45%,transparent);opacity:.6}
-.set-head-main{display:flex;align-items:center;gap:12px;min-width:0}
+.set-wide .set-head::after{content:"";position:absolute;left:28px;right:22px;bottom:-1px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-2) 45%,transparent);opacity:.6}
+.set-head-main{display:flex;align-items:center;gap:12px;min-width:0;justify-self:start}
 .set-head-main .h-ic{width:34px;height:34px;border-radius:11px;flex:none;display:block;object-fit:contain;box-shadow:0 7px 16px -7px rgba(var(--acc-deep-rgb),.6),0 0 0 1px rgba(255,255,255,.8)}
 .set-head-text{min-width:0}
-.set-wide .set-head h2{font-size:20px;line-height:1.15;letter-spacing:.06em;display:block}
-.set-head-text p{margin-top:3px;display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:650;color:var(--faint);letter-spacing:.04em;line-height:1.2}
+.set-wide .set-head h2{font-size:19px;line-height:1.15;letter-spacing:.06em;display:block}
+.set-head-text p{margin-top:3px;display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:650;color:var(--faint);letter-spacing:.04em;line-height:1.2;white-space:nowrap}
 .ver-pill{cursor:pointer;font-size:10px;font-weight:750;letter-spacing:.04em;color:var(--acc-deep);background:rgba(var(--acc-rgb),.09);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.24);padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .22s,box-shadow .22s}
 .ver-pill:hover{background:rgba(var(--acc-rgb),.16);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.4)}
+#setClose{justify-self:end}
 
 /* 全局统一分段切换：与顶栏 .seg 同一套滑块材质与弹性动效 */
 .lseg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:stretch;padding:4px;border-radius:16px;background:rgba(18,48,98,.09);box-shadow:inset 0 1px 2px rgba(20,50,110,.16),inset 0 0 0 1px rgba(255,255,255,.72);isolation:isolate;z-index:1}
@@ -1183,26 +1218,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .lseg-btn:hover{color:var(--acc-deep)}
 .lseg-btn.on{color:var(--acc-deep);font-weight:750}
 .lseg.disabled{opacity:.45;pointer-events:none}
-.set-nav{flex:none;margin:14px 0 0}
-.set-nav .lseg-btn{height:38px;font-size:13px;letter-spacing:.05em}
+.set-nav{margin:0;justify-self:center;width:336px;max-width:100%;flex:none}
+.set-nav .lseg-btn{height:36px;padding:0 10px;font-size:12.5px;letter-spacing:.04em}
 .set-pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.set-page{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px 8px 6px 4px;margin:0 -8px 0 -4px;scrollbar-gutter:stable}
+.set-page{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:16px 8px 6px 4px;margin:0 -8px 0 -4px;scrollbar-gutter:stable}
 .set-page.on{display:block;animation:setPageIn .32s cubic-bezier(.22,1,.36,1) both}
 @keyframes setPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .set-page::-webkit-scrollbar{width:8px}
 .set-page::-webkit-scrollbar-thumb{background:rgba(var(--acc-rgb),.26);border-radius:99px}
 .set-page::-webkit-scrollbar-thumb:hover{background:rgba(var(--acc-rgb),.42)}
-.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;align-items:stretch}
-.set-col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.set-wide .set-sec{position:relative;flex:1 1 auto;padding:17px 18px 16px;border-radius:20px;border-bottom:0;overflow:hidden;
-  background:linear-gradient(160deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.64) 55%,rgba(255,255,255,.76) 100%);
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:stretch}
+.set-wide .set-sec{position:relative;display:flex;flex-direction:column;min-width:0;padding:16px 18px 15px;border-radius:18px;border-bottom:0;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.90) 0%,rgba(255,255,255,.68) 55%,rgba(255,255,255,.78) 100%);
   box-shadow:inset 0 0 0 1px rgba(104,146,214,.20),inset 0 1px 0 #fff,0 12px 26px -20px rgba(24,66,150,.40);
   transition:box-shadow .3s ease,background .3s ease;
   animation:secIn .45s cubic-bezier(.2,.9,.3,1.04) both}
 .set-wide .set-sec::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--acc-hi-rgb),.6),transparent);opacity:0;transition:opacity .35s;pointer-events:none}
 .set-wide .set-sec:hover{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.26),inset 0 1px 0 #fff,0 16px 32px -22px rgba(var(--acc-deep-rgb),.42)}
 .set-wide .set-sec:hover::before{opacity:1}
-.set-col .set-sec:nth-child(1){animation-delay:.02s}.set-col .set-sec:nth-child(2){animation-delay:.06s}.set-col .set-sec:nth-child(3){animation-delay:.10s}
+.set-grid .set-sec:nth-child(1){animation-delay:.02s}.set-grid .set-sec:nth-child(2){animation-delay:.06s}
+.set-grid .set-sec:nth-child(3){animation-delay:.04s}.set-grid .set-sec:nth-child(4){animation-delay:.08s}
+.set-grid .set-sec:nth-child(5){animation-delay:.06s}.set-grid .set-sec:nth-child(6){animation-delay:.10s}
 @keyframes secIn{from{opacity:0;transform:translateY(9px) scale(.988)}to{opacity:1;transform:none}}
 .set-wide .set-title{display:flex;align-items:center;font-size:14px;font-weight:800;letter-spacing:.03em;color:var(--txt)}
 .set-wide .set-title::before{content:"";width:7px;height:7px;border-radius:50%;margin-right:8px;flex:none;background:linear-gradient(140deg,var(--acc-hi),var(--acc-2));box-shadow:0 0 9px rgba(var(--acc-rgb),.6)}
@@ -1211,7 +1247,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 .set-wide .set-line .btn{height:38px;padding:0 18px;font-size:12.5px;border-radius:12px;min-width:64px}
 .set-wide .glass-input{height:38px}
 .set-wide .set-sec .set-hint{margin-top:8px;font-size:10.5px;line-height:1.55}
+.set-wide .set-sec > .set-hint:last-child{margin-top:auto;padding-top:8px}
 .set-wide .set-actions{margin-top:10px;gap:12px}
+.set-wide .set-sec > .set-actions:last-child{margin-top:auto;padding-top:10px}
 .set-wide .set-row .btn.small{height:34px;padding:0 15px;font-size:12px;border-radius:11px}
 
 /* 主题颜色 */
@@ -1351,9 +1389,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 @media (max-width:860px){
   .set-grid{grid-template-columns:1fr}
   .set-modal.set-wide{width:calc(100% - 24px);padding:0 16px 16px}
-  .set-wide .set-head{margin:0 -16px;padding:15px 16px 12px 20px}
-  .set-wide .set-head::after{left:20px;right:16px}
-  .set-nav{margin-top:11px}
+  .set-wide .set-head{margin:0 -16px;padding:13px 16px 12px 18px;grid-template-columns:minmax(0,1fr) auto;row-gap:10px;gap:10px}
+  .set-wide .set-head::after{left:18px;right:16px}
+  .set-nav{grid-column:1/-1;grid-row:2;width:100%;justify-self:stretch}
+  #setClose{grid-column:2;grid-row:1}
+  .set-wide .set-sec{padding:15px 15px 14px}
+  .about-adv,.about-credits,.about-cols{grid-template-columns:1fr}
+  .lang-row{flex-wrap:wrap}
+  .lang-note{flex-basis:100%}
 }
 </style>
 <style id="layoutFit">
@@ -1441,10 +1484,11 @@ html{scroll-behavior:smooth}
 .blob{filter:saturate(1.08)}
 #bgImg{transition:transform .9s var(--lb-ease),opacity .6s var(--lb-ease)}
 
-/* ============ 设置弹层 v3：关于与更新面板 ============ */
-.set-wide .set-grid{gap:16px 18px}
-.about-sec{grid-column:1/-1;padding:15px 16px 13px !important;border-radius:22px !important}
-.about-sec::after{content:"";position:absolute;right:-60px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc-hi-rgb),.16),transparent 68%);pointer-events:none}
+/* ============ 设置弹层 v5：关于与更新面板（与设置卡片同一套玻璃分区） ============ */
+.about-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.about-sec{position:relative}
+.about-hero-card::after{content:"";position:absolute;right:-60px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc-hi-rgb),.16),transparent 68%);pointer-events:none}
+.about-detail-card{padding-top:14px !important}
 .about-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
 .about-brand{display:flex;align-items:center;gap:13px;min-width:0}
 .about-logo{width:48px;height:48px;border-radius:15px;object-fit:contain;flex:none;box-shadow:0 14px 26px -14px rgba(var(--acc-deep-rgb),.65),0 0 0 1px rgba(255,255,255,.8);animation:lbFloat 5.5s ease-in-out infinite}
@@ -1482,11 +1526,11 @@ html{scroll-behavior:smooth}
 .upd-meta{margin-top:5px;font-size:10px;color:var(--faint);line-height:1.45}
 .upd-meta b{color:var(--dim)}
 
-.about-tabs{margin-top:10px;position:relative;z-index:1}
-.about-pane{display:none;margin-top:9px;position:relative;z-index:1;animation:lbPaneIn .3s var(--lb-ease) both}
+.about-tabs{margin-top:0;position:relative;z-index:1}
+.about-pane{display:none;margin-top:10px;position:relative;z-index:1;animation:lbPaneIn .3s var(--lb-ease) both}
 .about-pane.on{display:block}
 @keyframes lbPaneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.about-panel{padding:10px 11px;border-radius:17px;background:rgba(255,255,255,.60);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18),inset 0 1px 0 #fff}
+.about-panel{padding:10px 11px;border-radius:15px;background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(104,146,214,.18),inset 0 1px 0 #fff}
 .about-adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;padding:0;list-style:none}
 .about-adv li{display:flex;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(104,146,214,.15);font-size:10.8px;line-height:1.52;color:var(--dim);transition:transform .25s var(--lb-ease),box-shadow .25s var(--lb-ease),background .25s var(--lb-ease)}
 .about-adv li:hover{transform:translateY(-1px);background:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.28),0 8px 16px -12px rgba(var(--acc-deep-rgb),.4)}
@@ -1527,16 +1571,6 @@ html{scroll-behavior:smooth}
 .about-block li+li{margin-top:4px}
 .about-block li::marker{color:var(--acc)}
 .about-changelog{grid-column:1/-1}
-@media (max-width:860px){
-  .set-modal.set-wide{width:calc(100% - 24px);padding:0 16px 16px}
-  .set-wide .set-head{margin:0 -16px;padding:15px 16px 12px 20px}
-  .set-wide .set-head::after{left:20px;right:16px}
-  .set-nav{margin-top:11px}
-  .set-wide .set-sec{padding:15px 15px 14px}
-  .about-adv,.about-credits,.about-cols{grid-template-columns:1fr}
-  .lang-row{flex-wrap:wrap}
-  .lang-note{flex-basis:100%}
-}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   .about-logo{animation:none !important}
@@ -1560,12 +1594,16 @@ html{scroll-behavior:smooth}
   </div>
   <nav class="seg" id="seg" data-i="0">
     <i class="seg-thumb"></i>
-    <button data-view="lan" class="on">隔空互传</button>
-    <button data-view="smb">共享至电脑</button>
-    <button data-view="mirror">投屏</button>
+    <button data-view="lan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 14 0"/><path d="M2 9.5a15 15 0 0 1 20 0"/></svg><span>隔空互传</span></button>
+    <button data-view="smb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg><span>共享至电脑</span></button>
+    <button data-view="mirror"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-6"/><path d="M3 15a6 6 0 0 1 6 6"/><path d="M3 11a10 10 0 0 1 10 10"/><circle cx="3.6" cy="20.4" r=".9" fill="currentColor" stroke="none"/></svg><span>投屏</span></button>
   </nav>
   <div class="top-right">
-    <button type="button" class="host-chip" id="hostChip" aria-haspopup="dialog" aria-expanded="false" title="点击修改本机名称"><span class="pulse-dot"></span>
+    <button type="button" class="host-chip" id="hostChip" aria-haspopup="dialog" aria-expanded="false" title="点击修改本机名称">
+      <span class="host-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.4"/><path d="M8 20h8"/><path d="M12 16.5V20"/></svg>
+        <i class="pulse-dot"></i>
+      </span>
       <span class="host-text"><b id="meName">—</b><span id="meIp">—</span></span>
       <span class="host-edit-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
     </button>
@@ -1706,8 +1744,9 @@ html{scroll-behavior:smooth}
         <div class="recv-body dim" id="rxBody">
           <div class="kv"><span>状态</span><b id="rxState">未开启</b></div>
           <div class="kv"><span>直传端口</span><b id="rxPort">—</b></div>
-          <div class="kv"><span>保存到</span><span class="kv-r"><button class="link-btn" id="rxDirBtn" title="在资源管理器中打开">光埠快传</button><button class="link-btn subtle" id="rxDirChange" type="button" title="更改收到的文件保存位置">更改</button></span></div>
+          <div class="kv"><span>保存到</span><span class="kv-r"><span class="rx-dir-name" id="rxDirName" title="收到的文件保存位置">光埠快传</span><button class="btn ghost small rx-open-btn" id="rxDirOpen" type="button" title="在资源管理器中打开收到的文件文件夹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>打开文件夹</span></button><button class="link-btn subtle" id="rxDirChange" type="button" title="更改收到的文件保存位置">更改</button></span></div>
           <div class="kv"><span>自动接收（无需确认）</span><button class="switch small" id="autoSwitch" role="switch" aria-checked="false" title="自动接收"><i></i></button></div>
+          <div class="kv hot-row"><span>临时专属通道<em class="hot-badge">热点直连</em></span><button class="btn ghost small" id="hotspotBtn" type="button" title="临时开一个电脑热点，让手机扫码直连电脑（不经过路由器中转），大文件更快更稳">开启专线</button></div>
           <div class="rule"></div>
           <div class="incoming" id="incoming">
             <div class="incoming-ring">
@@ -1881,197 +1920,192 @@ html{scroll-behavior:smooth}
         <img class="h-ic" src="/assets/icon.png?v=2" alt="">
         <div class="set-head-text">
           <h2>设置</h2>
-          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.10</span></p>
+          <p><span>光埠快传 · Lumferry</span><span class="ver-pill" id="setVerPill" title="查看关于与更新">v0.1.11</span></p>
         </div>
+      </div>
+      <div class="lseg set-nav" id="setNav" role="tablist" aria-label="设置分类">
+        <i class="lseg-thumb" aria-hidden="true"></i>
+        <button type="button" class="lseg-btn set-nav-btn on" role="tab" aria-selected="true" data-stab="look">外观与背景</button>
+        <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="device">设备与网络</button>
+        <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="about">关于与更新</button>
       </div>
       <button class="icon-btn tiny" id="setClose" title="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
-    <div class="lseg set-nav" id="setNav" role="tablist" aria-label="设置分类">
-      <i class="lseg-thumb" aria-hidden="true"></i>
-      <button type="button" class="lseg-btn set-nav-btn on" role="tab" aria-selected="true" data-stab="look">外观与背景</button>
-      <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="device">设备与网络</button>
-      <button type="button" class="lseg-btn set-nav-btn" role="tab" aria-selected="false" data-stab="about">关于与更新</button>
-    </div>
-
     <div class="set-pages">
       <!-- 外观与背景 -->
       <div class="set-page on" data-spane="look" role="tabpanel" aria-label="外观与背景">
         <div class="set-grid">
-          <div class="set-col">
-            <section class="set-sec" id="setLookSec">
-              <div class="set-title">主题颜色</div>
-              <p class="set-desc">选择界面主色：雷达、按钮、开关、标题渐变和手机端「网页互传」都会同步变色，液态玻璃质感全局保持一致。</p>
-              <div class="swatches" id="accentSwatches"></div>
-              <div class="set-actions accent-actions">
-                <label class="accent-custom" title="自定义任意颜色">
-                  <input type="color" id="setAccentCustom" value="#0a76ff" aria-label="自定义主题颜色">
-                  <span>自定义取色</span>
-                </label>
-                <span class="accent-cur" id="accentCur">#0a76ff</span>
-                <button class="link-btn muted" id="setAccentReset" type="button">恢复默认蓝</button>
-              </div>
-              <div class="accent-preview" aria-hidden="true">
-                <span class="ap-title">隔空互传 · 光埠快传</span>
-                <span class="ap-bar"><i></i></span>
-                <span class="ap-btn">发送</span>
-              </div>
-            </section>
-          </div>
-          <div class="set-col">
-            <section class="set-sec" id="setBgSec">
-              <div class="set-title">自定义背景</div>
-              <p class="set-desc">上传图片作为界面背景（JPG / PNG / WebP / BMP），可拖动裁剪并调节遮罩与模糊；图片只保存在本机。</p>
-              <div class="bg-panel">
-                <div class="bg-thumb" id="bgThumb"><span>默认渐变背景</span></div>
-                <div class="bg-ctrl">
-                  <div class="set-actions bg-actions">
-                    <button class="btn primary small" id="setBgPick" type="button">上传背景图片</button>
-                    <button class="btn ghost small" id="setBgRecrop" type="button" style="display:none">重新裁剪</button>
-                    <button class="btn danger-soft small" id="setBgRemove" type="button" style="display:none">移除背景</button>
-                  </div>
-                  <input type="file" id="setBgFile" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" hidden>
-                  <p class="set-hint" id="setBgHint">还没有自定义背景 · 显示软件默认的白色液态玻璃底色。</p>
+          <section class="set-sec" id="setLookSec">
+            <div class="set-title">主题颜色</div>
+            <p class="set-desc">选择界面主色：雷达、按钮、开关、标题渐变和手机端「网页互传」都会同步变色，液态玻璃质感全局保持一致。</p>
+            <div class="swatches" id="accentSwatches"></div>
+            <div class="set-actions accent-actions">
+              <label class="accent-custom" title="自定义任意颜色">
+                <input type="color" id="setAccentCustom" value="#0a76ff" aria-label="自定义主题颜色">
+                <span>自定义取色</span>
+              </label>
+              <span class="accent-cur" id="accentCur">#0a76ff</span>
+              <button class="link-btn muted" id="setAccentReset" type="button">恢复默认蓝</button>
+            </div>
+            <div class="accent-preview" aria-hidden="true">
+              <span class="ap-title">隔空互传 · 光埠快传</span>
+              <span class="ap-bar"><i></i></span>
+              <span class="ap-btn">发送</span>
+            </div>
+          </section>
+          <section class="set-sec" id="setBgSec">
+            <div class="set-title">自定义背景</div>
+            <p class="set-desc">上传图片作为界面背景（JPG / PNG / WebP / BMP），可拖动裁剪并调节遮罩与模糊；图片只保存在本机。</p>
+            <div class="bg-panel">
+              <div class="bg-thumb" id="bgThumb"><span>默认渐变背景</span></div>
+              <div class="bg-ctrl">
+                <div class="set-actions bg-actions">
+                  <button class="btn primary small" id="setBgPick" type="button">上传背景图片</button>
+                  <button class="btn ghost small" id="setBgRecrop" type="button" style="display:none">重新裁剪</button>
+                  <button class="btn danger-soft small" id="setBgRemove" type="button" style="display:none">移除背景</button>
                 </div>
+                <input type="file" id="setBgFile" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" hidden>
+                <p class="set-hint" id="setBgHint">还没有自定义背景 · 显示软件默认的白色液态玻璃底色。</p>
               </div>
-              <div class="lseg bg-modes disabled" id="bgModes" role="group" aria-label="背景适配方式">
-                <i class="lseg-thumb" aria-hidden="true"></i>
-                <button type="button" class="lseg-btn bg-mode on" data-bmode="cover" aria-pressed="true">铺满窗口</button>
-                <button type="button" class="lseg-btn bg-mode" data-bmode="contain" aria-pressed="false">完整适应</button>
-              </div>
-              <p class="bg-mode-desc" id="bgModeDesc">铺满窗口：按窗口比例自动裁剪填满，不留空边（推荐）。</p>
-              <div class="bg-sliders disabled" id="bgSliders">
-                <label class="bg-slider"><span>白色柔化遮罩</span><input type="range" id="setBgVeil" min="0" max="85" step="1" value="0"><b id="setBgVeilVal">0%</b></label>
-                <label class="bg-slider"><span>背景模糊</span><input type="range" id="setBgBlur" min="0" max="24" step="1" value="0"><b id="setBgBlurVal">0px</b></label>
-              </div>
-              <p class="set-hint">背景图片只保存在本机数据目录（background.jpg），不会上传到任何服务器；随时可以一键恢复默认背景。</p>
-            </section>
-          </div>
+            </div>
+            <div class="lseg bg-modes disabled" id="bgModes" role="group" aria-label="背景适配方式">
+              <i class="lseg-thumb" aria-hidden="true"></i>
+              <button type="button" class="lseg-btn bg-mode on" data-bmode="cover" aria-pressed="true">铺满窗口</button>
+              <button type="button" class="lseg-btn bg-mode" data-bmode="contain" aria-pressed="false">完整适应</button>
+            </div>
+            <p class="bg-mode-desc" id="bgModeDesc">铺满窗口：按窗口比例自动裁剪填满，不留空边（推荐）。</p>
+            <div class="bg-sliders disabled" id="bgSliders">
+              <label class="bg-slider"><span>白色柔化遮罩</span><input type="range" id="setBgVeil" min="0" max="85" step="1" value="0"><b id="setBgVeilVal">0%</b></label>
+              <label class="bg-slider"><span>背景模糊</span><input type="range" id="setBgBlur" min="0" max="24" step="1" value="0"><b id="setBgBlurVal">0px</b></label>
+            </div>
+            <p class="set-hint">背景图片只保存在本机数据目录（background.jpg），不会上传到任何服务器；随时可以一键恢复默认背景。</p>
+          </section>
         </div>
       </div>
 
       <!-- 设备与网络 -->
       <div class="set-page" data-spane="device" role="tabpanel" aria-label="设备与网络">
         <div class="set-grid">
-          <div class="set-col">
-            <section class="set-sec">
-              <div class="set-title">设备名称</div>
-              <p class="set-desc">显示在手机 / 平板「华为分享」列表里的名字，改名后接收端会立即用新名字重新广播。</p>
-              <div class="set-line">
-                <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · Lumferry" autocomplete="off" spellcheck="false">
-                <button class="btn primary" id="setNameSave">保存</button>
-              </div>
-              <p class="set-hint">1–40 个字符；留空保存 = 恢复默认名称（主机名-PC）。</p>
-            </section>
+          <section class="set-sec">
+            <div class="set-title">设备名称</div>
+            <p class="set-desc">显示在手机 / 平板「华为分享」列表里的名字，改名后接收端会立即用新名字重新广播。</p>
+            <div class="set-line">
+              <input class="glass-input" id="setName" maxlength="40" placeholder="例如：小赵的电脑 · Lumferry" autocomplete="off" spellcheck="false">
+              <button class="btn primary" id="setNameSave">保存</button>
+            </div>
+            <p class="set-hint">1–40 个字符；留空保存 = 恢复默认名称（主机名-PC）。</p>
+          </section>
 
-            <section class="set-sec">
-              <div class="set-title">网络网卡</div>
-              <p class="set-desc">默认自动使用全部在线网卡，也可限定只用某一张。小米 / OPPO / vivo 自带「互传」为互传联盟私有协议，搜不到本机时请用「网页互传」或 LocalSend。</p>
-              <div class="set-line">
-                <select class="glass-input" id="setLan" title="选择局域网网卡"></select>
-                <button class="btn primary" id="setLanSave">保存</button>
-              </div>
-              <p class="set-hint" id="setLanHint">当前：—</p>
-            </section>
+          <section class="set-sec" id="setSaveSec">
+            <div class="set-title">收到的文件保存位置</div>
+            <p class="set-desc">华为分享、共享至电脑、LocalSend 与网页互传收到的文件都保存在这里；默认使用软件目录下的「光埠快传」文件夹（自动创建），也可手动填写或选择其他目录。</p>
+            <div class="set-line">
+              <input class="glass-input" id="setSaveDir" placeholder="例如 D:\Lumferry 收到的文件" autocomplete="off" spellcheck="false">
+              <button class="btn ghost" id="setSaveDirPick" type="button" title="打开系统的“选择文件夹”对话框">选择…</button>
+              <button class="btn primary" id="setSaveDirSave" type="button">保存</button>
+            </div>
+            <p class="set-hint" id="setSaveDirHint">当前：—</p>
+            <div class="set-actions">
+              <button class="link-btn" id="setSaveDirOpen" type="button">打开保存位置</button>
+              <button class="link-btn muted" id="setSaveDirReset" type="button">恢复默认位置</button>
+            </div>
+          </section>
 
-            <section class="set-sec">
-              <div class="set-row">
-                <div>
-                  <div class="set-title">开机自启动</div>
-                  <p class="set-desc">登录 Windows 后自动以托盘方式在后台启动，不创建窗口，占用很小。</p>
-                </div>
-                <button class="switch" id="setAutoStart" role="switch" aria-checked="false" title="开机自启动"><i></i></button>
-              </div>
-              <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run → 主程序 -tray）。</p>
-            </section>
-          </div>
+          <section class="set-sec">
+            <div class="set-title">网络网卡</div>
+            <p class="set-desc">默认自动使用全部在线网卡，也可限定只用某一张。小米 / OPPO / vivo 自带「互传」为互传联盟私有协议，搜不到本机时请用「网页互传」或 LocalSend。</p>
+            <div class="set-line">
+              <select class="glass-input" id="setLan" title="选择局域网网卡"></select>
+              <button class="btn primary" id="setLanSave">保存</button>
+            </div>
+            <p class="set-hint" id="setLanHint">当前：—</p>
+          </section>
 
-          <div class="set-col">
-            <section class="set-sec" id="setSaveSec">
-              <div class="set-title">收到的文件保存位置</div>
-              <p class="set-desc">华为分享、共享至电脑、LocalSend 与网页互传收到的文件都保存在这里；默认在软件所在目录的「光埠快传」文件夹（自动创建），可手动填写或选择目录，保存后下次启动继续沿用。</p>
-              <div class="set-line">
-                <input class="glass-input" id="setSaveDir" placeholder="例如 D:\Lumferry 收到的文件" autocomplete="off" spellcheck="false">
-                <button class="btn ghost" id="setSaveDirPick" type="button" title="打开系统的“选择文件夹”对话框">选择…</button>
-                <button class="btn primary" id="setSaveDirSave" type="button">保存</button>
-              </div>
-              <p class="set-hint" id="setSaveDirHint">当前：—</p>
-              <div class="set-actions">
-                <button class="link-btn" id="setSaveDirOpen" type="button">打开保存位置</button>
-                <button class="link-btn muted" id="setSaveDirReset" type="button">恢复默认位置</button>
-              </div>
-            </section>
+          <section class="set-sec" id="setCloseSec">
+            <div class="set-title">关闭按钮行为</div>
+            <p class="set-desc">点右上角 × 关闭窗口时怎么处理。首次点击会先询问并可勾选「下次不再提醒」；以后想改，随时在这里调整。</p>
+            <div class="lseg close-modes" id="closeModes" role="group" aria-label="关闭按钮行为">
+              <i class="lseg-thumb" aria-hidden="true"></i>
+              <button type="button" class="lseg-btn close-mode on" data-close-mode="ask" aria-pressed="true">每次询问</button>
+              <button type="button" class="lseg-btn close-mode" data-close-mode="tray" aria-pressed="false">最小化到托盘</button>
+              <button type="button" class="lseg-btn close-mode" data-close-mode="quit" aria-pressed="false">彻底退出</button>
+            </div>
+            <p class="set-hint" id="closeModeHint">当前：每次点 × 都先询问。</p>
+          </section>
 
-            <section class="set-sec" id="setCloseSec">
-              <div class="set-title">关闭按钮行为</div>
-              <p class="set-desc">点右上角 × 关闭窗口时怎么处理。首次点击会先询问并可勾选「下次不再提醒」；以后想改，随时在这里调整。</p>
-              <div class="lseg close-modes" id="closeModes" role="group" aria-label="关闭按钮行为">
-                <i class="lseg-thumb" aria-hidden="true"></i>
-                <button type="button" class="lseg-btn close-mode on" data-close-mode="ask" aria-pressed="true">每次询问</button>
-                <button type="button" class="lseg-btn close-mode" data-close-mode="tray" aria-pressed="false">最小化到托盘</button>
-                <button type="button" class="lseg-btn close-mode" data-close-mode="quit" aria-pressed="false">彻底退出</button>
+          <section class="set-sec">
+            <div class="set-row">
+              <div>
+                <div class="set-title">开机自启动</div>
+                <p class="set-desc">登录 Windows 后自动以托盘方式在后台启动，不创建窗口，占用很小。</p>
               </div>
-              <p class="set-hint" id="closeModeHint">当前：每次点 × 都先询问。</p>
-            </section>
+              <button class="switch" id="setAutoStart" role="switch" aria-checked="false" title="开机自启动"><i></i></button>
+            </div>
+            <p class="set-hint" id="setAutoHint">写入当前用户启动项（HKCU\...\Run），以 -tray 托盘模式启动。</p>
+          </section>
 
-            <section class="set-sec">
-              <div class="set-row">
-                <div>
-                  <div class="set-title">蓝牙发现（补充）</div>
-                  <p class="set-desc">Wi-Fi 雷达负责发现华为分享设备；蓝牙会做一次约 7 秒的补充扫描（经典蓝牙 + BLE 广播），仅用于发现与品牌识别，不参与分享协议。</p>
-                </div>
-                <button class="btn ghost small" id="btnBtScan">扫描蓝牙</button>
+          <section class="set-sec">
+            <div class="set-row">
+              <div>
+                <div class="set-title">蓝牙发现（补充）</div>
+                <p class="set-desc">Wi-Fi 雷达负责发现华为分享设备；蓝牙会补扫约 7 秒（经典蓝牙 + BLE 广播），仅用于发现与品牌识别，不参与分享协议。</p>
               </div>
-              <div class="bt-status" id="btStatus">尚未扫描</div>
-              <div class="bt-list" id="btList"></div>
-            </section>
-          </div>
+              <button class="btn ghost small" id="btnBtScan">扫描蓝牙</button>
+            </div>
+            <div class="bt-status" id="btStatus">尚未扫描</div>
+            <div class="bt-list" id="btList"></div>
+          </section>
         </div>
       </div>
 
       <!-- 关于与更新 -->
       <div class="set-page about-page" data-spane="about" role="tabpanel" aria-label="关于与更新">
-        <section class="set-sec about-sec" id="setAboutSec">
-          <div class="about-hero">
-            <div class="about-brand">
-              <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
-              <div>
-                <h3>光埠快传 <span>LUMFERRY</span></h3>
-                <p>版本 <b id="aboutVer">0.1.10</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+        <div class="about-stack" id="setAboutSec">
+          <section class="set-sec about-sec about-hero-card">
+            <div class="about-hero">
+              <div class="about-brand">
+                <img class="about-logo" src="/assets/icon.png?v=2" alt="光埠快传">
+                <div>
+                  <h3>光埠快传 <span>LUMFERRY</span></h3>
+                  <p>版本 <b id="aboutVer">0.1.11</b> · <span id="aboutLicense">GPL-3.0-only</span> · <span id="aboutPlatform">Windows 10 / 11（x64）</span><br><span id="aboutForm">免安装单文件（Lumferry.exe，旧版兼容文件名 LinkBeam.exe），下载后直接运行；配置与互传文件只保存在本机。</span></p>
+                </div>
+              </div>
+              <div class="about-actions">
+                <button class="btn ghost small" id="btnCheckUpdate" type="button">检查更新</button>
+                <button class="btn primary small" id="btnDownloadUpdate" type="button" hidden>下载并更新</button>
+                <button class="btn primary small" id="btnRestartUpdate" type="button" hidden>重启并安装</button>
               </div>
             </div>
-            <div class="about-actions">
-              <button class="btn ghost small" id="btnCheckUpdate" type="button">检查更新</button>
-              <button class="btn primary small" id="btnDownloadUpdate" type="button" hidden>下载并更新</button>
-              <button class="btn primary small" id="btnRestartUpdate" type="button" hidden>重启并安装</button>
+            <div class="upd-box" id="updBox">
+              <div class="upd-head">
+                <i class="upd-dot"></i>
+                <span class="upd-title" id="updTitle">检查更新</span>
+                <span class="upd-badge" id="updBadge" hidden></span>
+                <span class="upd-sub" id="updSub"></span>
+              </div>
+              <div class="upd-msg" id="updMsg">尚未检查。点击「检查更新」获取最新版本信息；优先使用增量补丁，仅下载变化部分。</div>
+              <div class="upd-progress"><i id="updBar"></i></div>
+              <ul class="upd-notes" id="updNotes" hidden></ul>
+              <div class="upd-meta" id="updMeta">更新仅覆盖主程序：原安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。</div>
             </div>
-          </div>
-          <div class="upd-box" id="updBox">
-            <div class="upd-head">
-              <i class="upd-dot"></i>
-              <span class="upd-title" id="updTitle">检查更新</span>
-              <span class="upd-badge" id="updBadge" hidden></span>
-              <span class="upd-sub" id="updSub"></span>
+          </section>
+          <section class="set-sec about-sec about-detail-card">
+            <div class="lseg about-tabs" id="aboutTabs" role="tablist" aria-label="关于内容">
+              <i class="lseg-thumb" aria-hidden="true"></i>
+              <button type="button" class="lseg-btn about-tab on" role="tab" aria-selected="true" data-atab="overview">概览与优势</button>
+              <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="langs">语言成分</button>
+              <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="credits">引用与许可</button>
+              <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="legal">声明与致谢</button>
             </div>
-            <div class="upd-msg" id="updMsg">尚未检查。点击「检查更新」获取最新版本信息；优先使用增量补丁，仅下载变化部分。</div>
-            <div class="upd-progress"><i id="updBar"></i></div>
-            <ul class="upd-notes" id="updNotes" hidden></ul>
-            <div class="upd-meta" id="updMeta">更新仅覆盖主程序：原安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。</div>
-          </div>
-          <div class="lseg about-tabs" id="aboutTabs" role="tablist" aria-label="关于内容">
-            <i class="lseg-thumb" aria-hidden="true"></i>
-            <button type="button" class="lseg-btn about-tab on" role="tab" aria-selected="true" data-atab="overview">概览与优势</button>
-            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="langs">语言成分</button>
-            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="credits">引用与许可</button>
-            <button type="button" class="lseg-btn about-tab" role="tab" aria-selected="false" data-atab="legal">声明与致谢</button>
-          </div>
-          <div class="about-pane on" data-apane="overview" id="aboutOverview"></div>
-          <div class="about-pane" data-apane="langs" id="aboutLangs"></div>
-          <div class="about-pane" data-apane="credits" id="aboutCredits"></div>
-          <div class="about-pane" data-apane="legal" id="aboutLegal"></div>
-        </section>
+            <div class="about-pane on" data-apane="overview" id="aboutOverview"></div>
+            <div class="about-pane" data-apane="langs" id="aboutLangs"></div>
+            <div class="about-pane" data-apane="credits" id="aboutCredits"></div>
+            <div class="about-pane" data-apane="legal" id="aboutLegal"></div>
+          </section>
+        </div>
       </div>
     </div>
   </div>
@@ -2203,6 +2237,41 @@ html{scroll-behavior:smooth}
         </div>
         <div class="ls-list" id="lsList"></div>
       </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="hotspotModal">
+  <div class="modal glass set-modal dual-modal hot-modal" role="dialog" aria-modal="true" aria-labelledby="hotspotTitle">
+    <div class="set-head">
+      <h2 id="hotspotTitle"><img class="h-ic" src="/assets/icon.png?v=2" alt="">临时专属通道 <em>电脑热点直连</em></h2>
+      <button class="icon-btn tiny" data-close="hotspotModal" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="dual-body">
+      <div class="qr-side">
+        <div class="qr-frame off" id="hotspotQrFrame">
+          <img id="hotspotQr" alt="临时专属通道 Wi-Fi 二维码">
+          <div class="qr-off" id="hotspotQrOff">开启后生成 Wi-Fi 二维码<br>手机扫码即可直连</div>
+        </div>
+        <p class="qr-tip" id="hotspotQrTip">用手机<b>相机 / 扫一扫</b>扫码加入电脑热点</p>
+      </div>
+      <div class="dual-info">
+        <div class="set-row">
+          <div>
+            <div class="set-title">临时 Wi-Fi 专属通道</div>
+            <p class="set-desc">电脑临时开一个 Wi-Fi 热点（系统自动选择频段），手机扫码直连电脑，省去路由器中转（单跳），大文件更快也更稳。10 分钟无传输后自动关闭；退出软件也会自动关闭并恢复系统原热点设置。</p>
+          </div>
+          <button class="switch" id="hotspotSwitch" role="switch" aria-checked="false" title="开启 / 关闭临时专属通道"><i></i></button>
+        </div>
+        <div class="kv-line"><span>状态</span><b id="hotspotState">未开启</b></div>
+        <div class="kv-line"><span>Wi-Fi 名称</span><b id="hotspotSsid">—</b></div>
+        <div class="kv-line"><span>连接密码</span><span class="kv-r"><b class="hot-pass" id="hotspotPass">—</b><button class="link-btn" id="hotspotCopy" type="button" title="复制 Wi-Fi 名称与密码">复制</button></span></div>
+        <div class="kv-line"><span>本机地址</span><b id="hotspotIp">—</b></div>
+        <p class="set-hint" id="hotspotHint">开启后：① 手机扫码加入电脑热点 → ② 在手机上打开「华为分享」→ ③ 选择本机发送文件。传输只走电脑与手机之间的直连热点，不经过路由器，也不会上传到互联网。</p>
+        <div class="dual-stats" id="hotspotStats">尚未开启 · 临时通道会在空闲后自动关闭</div>
+      </div>
     </div>
   </div>
 </div>
@@ -2405,10 +2474,13 @@ const S = {
   recvDir: '',
   creds: {},
   ask: null,
+  askPopupExpected: false, askPopupOnline: false,
   settings: { deviceName: '', closeAction: '', autoStart: false, autoStartSupported: true, autoStartActive: false, nativeWindow: false },
   bt: { supported: true, available: false, radio: '', scanning: false, devices: [], error: '', scannedAt: 0 },
   webshare: { enabled: true, running: false, url: '', port: 0, error: '', uploads: 0, downloads: 0, lastActivity: 0 },
   localsend: { enabled: true, running: false, port: 0, fingerprint: '', error: '', udpError: '', peers: 0 },
+  hotspot: { supported: true, on: false, starting: false, ssid: '', pass: '', ip: '', band: '', clients: 0, error: '', warn: '', expiresAt: 0 },
+  hotBusy: false, hotQrKey: '',
   webQrUrl: '',
   webBusy: false, lsBusy: false,
   about: null, update: null, aboutLoaded: false, updBusy: false,
@@ -2769,6 +2841,9 @@ function applyState(d){
   if (d.me){ S.me = d.me; }
   S.devices = d.devices || [];
   S.transfers = d.transfers || [];
+  S.ask = d.ask || null;
+  S.askPopupExpected = !!d.askPopupExpected;
+  S.askPopupOnline = !!d.askPopupOnline;
   S.scanning = !!d.scanning;
   S.scanError = d.scanError || '';
   S.scanEnabled = d.scanEnabled !== false;
@@ -2779,10 +2854,11 @@ function applyState(d){
   if (d.bt) S.bt = Object.assign({}, S.bt, d.bt);
   if (d.webshare) S.webshare = Object.assign({}, S.webshare, d.webshare);
   if (d.localsend) S.localsend = Object.assign({}, S.localsend, d.localsend);
+  if (d.hotspot) S.hotspot = Object.assign({}, S.hotspot, d.hotspot);
   if (d.mirror) mirrorApply(d.mirror);
   if (S.selected && !S.devices.some(x => x.host === S.selected && isDirectTarget(x))) S.selected = null;
   applyAppearance();
-  renderMe(); renderDevices(); renderScanChip(); renderReceive(); renderQueue(); updateSendUI(); renderDock(); renderOldDevices(); renderAsk(); renderSettings(); renderBt(); renderWebShare(); renderLocalSend();
+  renderMe(); renderDevices(); renderScanChip(); renderReceive(); renderQueue(); updateSendUI(); renderDock(); renderOldDevices(); renderAsk(); renderSettings(); renderBt(); renderWebShare(); renderLocalSend(); renderHotspot();
   prefillSmbFromCreds();
   // 侧栏内容变化（如接收状态/传输列表）会撑高/压缩雷达舞台，下一帧重新量一次布局尺寸，保证圆心始终重合
   requestAnimationFrame(() => { resizeRadar(); layoutOrbs(); wakeRadar(); });
@@ -2802,7 +2878,10 @@ function renderMe(){
   $('#selfName').textContent = me.name || '本机';
   const selfEl = $('#selfName'); if (selfEl) selfEl.title = me.ip ? `${me.name || '本机'} · ${me.ip}` : '';
   $('#hostChip').title = `本机：${me.name || ''}   ${me.ip || ''}   UDID ${me.udid || ''}\n点击修改本机名称`;
-  if (S.recvDir){ $('#rxDirBtn').title = '在资源管理器中打开：' + S.recvDir; }
+  if (S.recvDir){
+    const dn = $('#rxDirName'); if (dn) dn.title = '收到的文件保存位置：' + S.recvDir;
+    const dopen = $('#rxDirOpen'); if (dopen) dopen.title = '在资源管理器中打开：' + S.recvDir;
+  }
 }
 
 function renderScanChip(){
@@ -3075,9 +3154,10 @@ function renderReceive(){
   $('#rxState').textContent = rx.starting ? '正在启动…' : rx.running ? '运行中 · 对附近可见' : '未开启';
   $('#rxPort').textContent = rx.running && rx.port ? String(rx.port) : '—';
   const dir = rx.dir || S.recvDir || '光埠快传';
-  const btn = $('#rxDirBtn');
-  btn.textContent = dirLeaf(dir);
-  btn.title = '在资源管理器中打开：' + dir;
+  const dirName = $('#rxDirName');
+  if (dirName){ dirName.textContent = dirLeaf(dir); dirName.title = '收到的文件保存位置：' + dir; }
+  const dirOpen = $('#rxDirOpen');
+  if (dirOpen) dirOpen.title = '在资源管理器中打开：' + dir;
   const chg = $('#rxDirChange');
   if (chg) chg.title = '更改收到的文件保存位置（当前：' + dir + '）';
   $('#autoSwitch').setAttribute('aria-checked', rx.autoAccept ? 'true' : 'false');
@@ -3124,13 +3204,36 @@ async function toggleAuto(){
 }
 
 /* ---------- incoming request ---------- */
+// 桌面端由独立的全局置顶提醒窗口负责确认；主窗口只在提醒窗口未就绪或被意外关闭时
+// 延时回退显示内置弹窗，避免屏幕上同时出现两个“收到传输请求”。
+let askFallbackTimer = 0;
 function renderAsk(){
   const a = S.ask, modal = $('#askModal');
-  if (!a){ modal.classList.add('hidden'); renderIncoming(); return; }
+  if (!a){
+    if (askFallbackTimer){ clearTimeout(askFallbackTimer); askFallbackTimer = 0; }
+    modal.classList.add('hidden');
+    renderIncoming();
+    return;
+  }
   $('#askFrom').textContent = `来自 ${a.peerName || a.peer}`;
   $('#askMeta').textContent = `${a.count} 个文件 · 共 ${fmtBytes(a.total)}`;
-  modal.classList.remove('hidden');
   renderIncoming();
+  if (S.askPopupOnline){
+    if (askFallbackTimer){ clearTimeout(askFallbackTimer); askFallbackTimer = 0; }
+    modal.classList.add('hidden');
+    return;
+  }
+  if (S.askPopupExpected){
+    // 给全局提醒窗口留出拉起并连上事件流的时间；期间主窗口只显示接收台内的紧凑提示条
+    modal.classList.add('hidden');
+    if (!askFallbackTimer) askFallbackTimer = setTimeout(() => {
+      askFallbackTimer = 0;
+      if (S.ask && !S.askPopupOnline) $('#askModal').classList.remove('hidden');
+    }, 1600);
+    return;
+  }
+  if (askFallbackTimer){ clearTimeout(askFallbackTimer); askFallbackTimer = 0; }
+  modal.classList.remove('hidden');
 }
 async function answerAsk(accept){
   const a = S.ask; if (!a) return;
@@ -3144,11 +3247,19 @@ async function answerAskById(id, accept){
 }
 
 /* ---------- transfers dock ---------- */
-function tileHTML(t){
+function fmtEta(sec){
+  sec = Math.max(1, Math.round(Number(sec) || 0));
+  if (sec < 60) return `${sec} 秒`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 60) return s ? `${m} 分 ${s} 秒` : `${m} 分钟`;
+  const h = Math.floor(m / 60), mm = m % 60;
+  return mm ? `${h} 小时 ${mm} 分` : `${h} 小时`;
+}
+function tileView(t){
   const st = t.state;
   const active = activeState(st);
+  const running = st === 'sending' || st === 'receiving';
   const isSend = t.dir === 'send';
-  const dirIcon = isSend ? I.up : I.down;
   const grad = isSend
     ? (t.kind === 'localsend' ? 'linear-gradient(145deg,#8f8dff,#5e5ce6)' : 'linear-gradient(145deg,#5ac8fa,#0a84ff)')
     : (t.kind === 'smb' ? 'linear-gradient(145deg,#ffcf5c,#ff9f0a)'
@@ -3167,9 +3278,18 @@ function tileHTML(t){
 
   const title = `${isSend ? '发送给 ' : '来自 '}${t.peerName || t.peer}`;
   const bits = [];
-  if (t.count) bits.push(`${t.count} 项`);
-  if (st === 'done' || active) bits.push(fmtBytes(st === 'done' ? Math.max(t.total || 0, t.done || 0) : t.total || 0));
-  if (active && t.total && t.done > 0) bits.push(fmtBytes(t.done));
+  if (running && t.total){
+    const doneTxt = fmtBytes(Math.min(t.done || 0, t.total)), totalTxt = fmtBytes(t.total);
+    const i1 = doneTxt.lastIndexOf(' '), i2 = totalTxt.lastIndexOf(' ');
+    // 单位相同时合并成一个单位（如 552.0 / 6503.6 MB），给“剩余时间”留出足够宽度
+    if (i1 > 0 && i2 > 0 && doneTxt.slice(i1) === totalTxt.slice(i2)) bits.push(`${doneTxt.slice(0, i1)} / ${totalTxt}`);
+    else bits.push(`${doneTxt} / ${totalTxt}`);
+    if (t.etaSec > 0) bits.push(`剩余 ${fmtEta(t.etaSec)}`);
+  } else {
+    if (t.count) bits.push(`${t.count} 项`);
+    if (st === 'done' || active) bits.push(fmtBytes(st === 'done' ? Math.max(t.total || 0, t.done || 0) : t.total || 0));
+    if (active && t.total && t.done > 0) bits.push(fmtBytes(t.done));
+  }
   // 传输方式 / 加密类型 / 实时速度提示
   const PROTO_BY_KIND = { lan:'华为分享直传', smb:'共享至电脑 · SMB1', localsend:'闪传联盟 · LocalSend v2', web:'网页互传 · 端到端加密' };
   let protoText = t.proto || PROTO_BY_KIND[t.kind] || '';
@@ -3193,23 +3313,78 @@ function tileHTML(t){
   if (!active && t.saved && t.saved.length) acts.push(`<button class="tile-x" data-act="reveal" data-path="${escAttr(t.saved[0])}" title="在资源管理器中显示">${I.folder}</button>`);
   if (!active) acts.push(`<button class="tile-x" data-act="dismiss" data-id="${escAttr(t.id)}" title="清除已结束的记录">${I.x}</button>`);
 
-  return `<div class="tile ${cls}" data-id="${escAttr(t.id)}">
-    <div class="tile-ic" style="background:${grad}">${dirIcon}</div>
+  const subHtml = `<span>${esc(stateText)}</span>${bits.map(b => `<i>·</i><span>${esc(b)}</span>`).join('')}`;
+  const metaHtml = meta.join('');
+  const actsHtml = acts.join('');
+  const barPct = active ? Math.round(pct * 100) : (cls === 'done' ? 100 : 0);
+  return { active, cls, title, grad, subHtml, metaHtml, actsHtml, barPct };
+}
+
+function tileHTML(t){
+  const isSend = t.dir === 'send';
+  const dirIcon = isSend ? I.up : I.down;
+  const v = tileView(t);
+  return `<div class="tile ${v.cls}" data-id="${escAttr(t.id)}">
+    <div class="tile-ic" data-grad="${escAttr(v.grad)}" style="background:${v.grad}">${dirIcon}</div>
     <div class="tile-main">
-      <div class="tile-title" title="${escAttr(title)}">${esc(title)}</div>
-      <div class="tile-sub"><span>${esc(stateText)}</span>${bits.map(b => `<i>·</i><span>${esc(b)}</span>`).join('')}</div>
-      <div class="tile-meta">${meta.join('')}</div>
-      <div class="tile-bar"><i style="width:${active ? Math.round(pct * 100) : (cls === 'done' ? 100 : 0)}%"></i></div>
+      <div class="tile-title" title="${escAttr(v.title)}">${esc(v.title)}</div>
+      <div class="tile-sub">${v.subHtml}</div>
+      <div class="tile-meta">${v.metaHtml}</div>
+      <div class="tile-bar"><i style="width:${v.barPct}%"></i></div>
     </div>
-    <div class="tile-actions">${acts.join('')}</div>
+    <div class="tile-actions">${v.actsHtml}</div>
   </div>`;
+}
+
+function setTileHTML(el, html){
+  if (!el || el._lbHtml === html) return;
+  el.innerHTML = html; el._lbHtml = html;
+}
+
+// 原地更新一张传输卡：只改发生变化的文本/class/进度条宽度，
+// 保留同一个 DOM 节点，避免 5Hz 进度事件重复播放入场动画、重启 shimmer 抖动。
+function updateTile(el, t, v){
+  const wantCls = 'tile ' + v.cls;
+  if (el.className !== wantCls) el.className = wantCls;
+  const ic = el.querySelector('.tile-ic');
+  if (ic && ic.dataset.grad !== v.grad){ ic.dataset.grad = v.grad; ic.style.background = v.grad; }
+  const title = el.querySelector('.tile-title');
+  if (title && title.textContent !== v.title){ title.textContent = v.title; title.title = v.title; }
+  setTileHTML(el.querySelector('.tile-sub'), v.subHtml);
+  setTileHTML(el.querySelector('.tile-meta'), v.metaHtml);
+  setTileHTML(el.querySelector('.tile-actions'), v.actsHtml);
+  const bar = el.querySelector('.tile-bar > i');
+  if (bar){
+    const w = v.barPct + '%';
+    if (bar.style.width !== w) bar.style.width = w;
+  }
 }
 
 function renderDock(){
   const dock = $('#dock'), list = $('#dockList');
   const items = [...S.transfers].sort((a, b) => (activeState(a.state) ? 0 : 1) - (activeState(b.state) ? 0 : 1) || (b.created || 0) - (a.created || 0));
   dock.classList.toggle('has', items.length > 0);
-  list.innerHTML = items.map(tileHTML).join('');
+  const existing = new Map();
+  for (const el of [...list.children]) existing.set(el.dataset.id, el);
+  const keep = new Set();
+  items.forEach((t, idx) => {
+    keep.add(t.id);
+    let el = existing.get(t.id);
+    const v = tileView(t);
+    if (!el){
+      const holder = document.createElement('div');
+      holder.innerHTML = tileHTML(t).trim();
+      el = holder.firstElementChild;
+      el.querySelector('.tile-sub')._lbHtml = v.subHtml;
+      el.querySelector('.tile-meta')._lbHtml = v.metaHtml;
+      el.querySelector('.tile-actions')._lbHtml = v.actsHtml;
+    } else {
+      updateTile(el, t, v);
+    }
+    const cur = list.children[idx];
+    if (cur !== el) list.insertBefore(el, cur || null);
+  });
+  for (const el of [...list.children]) if (!keep.has(el.dataset.id)) el.remove();
   // self orb reacts to activity
   const active = S.transfers.some(t => activeState(t.state));
   $('#selfOrb').classList.toggle('busy', active);
@@ -4177,6 +4352,9 @@ function handleEvent(type, data){
     case 'transfers': S.transfers = data || []; renderDock(); break;
     case 'receive': applyReceive(data); break;
     case 'ask': S.ask = data || null; renderAsk(); renderDock(); break;
+    case 'askSurface':
+      if (data){ S.askPopupExpected = !!data.askPopupExpected; S.askPopupOnline = !!data.askPopupOnline; }
+      renderAsk(); break;
     case 'settings':
       if (data){
         S.settings = Object.assign({}, S.settings, data);
@@ -4704,7 +4882,7 @@ function renderSettings(){
   sw.setAttribute('aria-checked', st.autoStartActive ? 'true' : 'false');
   sw.classList.toggle('waiting', !st.autoStartSupported);
   $('#setAutoHint').textContent = st.autoStartSupported
-    ? (st.autoStartActive ? '已启用：登录 Windows 后自动在托盘驻留（主程序 -tray）。' : '写入当前用户启动项（HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run → 主程序 -tray）。')
+    ? (st.autoStartActive ? '已启用：登录 Windows 后自动在托盘驻留（主程序 -tray）。' : '写入当前用户启动项（HKCU\\...\\Run），以 -tray 托盘模式启动。')
     : '开机自启动目前只支持 Windows。';
   const lanSel = $('#setLan'), lanHint = $('#setLanHint');
   if (lanSel){
@@ -5376,6 +5554,117 @@ function renderLocalSend(){
   }
 }
 
+/* ---------- 临时专属通道（电脑热点直连 + Wi-Fi 二维码） ---------- */
+function fmtHotRemain(ms){
+  if (!ms) return '';
+  const left = ms - Date.now();
+  if (left <= 0) return '即将自动关闭';
+  const mins = Math.ceil(left / 60000);
+  return mins <= 1 ? '不到 1 分钟后自动关闭' : `约 ${mins} 分钟后自动关闭`;
+}
+function renderHotspot(){
+  const h = S.hotspot || {};
+  const on = !!h.on, busy = !!h.starting;
+  const sw = $('#hotspotSwitch');
+  if (sw){
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    sw.classList.toggle('waiting', busy);
+    sw.disabled = busy || !h.supported;
+  }
+  const hb = $('#hotspotBtn');
+  if (hb){
+    hb.textContent = busy ? '正在开启…' : on ? '专属通道已开' : '开启专线';
+    hb.classList.toggle('on', on);
+    hb.disabled = busy;
+    hb.title = on ? '临时专属通道已开启：点击查看二维码 / 关闭' : '临时开一个电脑热点，让手机扫码直连电脑（不经过路由器中转），大文件更快更稳';
+  }
+  const state = $('#hotspotState');
+  if (state){
+    state.textContent = !h.supported ? '当前系统不支持' : busy ? '正在开启热点…' : on ? '专属通道已开启' : (h.error ? '开启失败' : '未开启');
+    state.style.color = on ? '#0f8a3d' : (h.error ? '#c62828' : '');
+  }
+  const frame = $('#hotspotQrFrame'), img = $('#hotspotQr'), qrOff = $('#hotspotQrOff');
+  if (frame && img){
+    frame.classList.toggle('off', !on);
+    if (on && h.ssid){
+      const key = h.ssid + '|' + h.pass;
+      if (S.hotQrKey !== key){ S.hotQrKey = key; img.src = '/api/hotspot/qr?t=' + Date.now(); }
+    } else if (!on){
+      S.hotQrKey = '';
+      img.removeAttribute('src');
+    }
+    if (qrOff) qrOff.innerHTML = busy ? '正在开启热点…<br>稍等 2–5 秒' : (h.error ? ('开启失败：' + esc(h.error)) : '未开启<br>打开右侧开关生成 Wi-Fi 二维码');
+  }
+  const ssidEl = $('#hotspotSsid'), passEl = $('#hotspotPass'), ipEl = $('#hotspotIp'), copyBtn = $('#hotspotCopy');
+  if (ssidEl) ssidEl.textContent = on && h.ssid ? h.ssid : '—';
+  if (passEl) passEl.textContent = on && h.pass ? h.pass : '—';
+  if (ipEl) ipEl.textContent = on && h.ip ? (h.ip + (h.band ? ' · ' + h.band : '')) : '—';
+  if (copyBtn) copyBtn.disabled = !(on && h.ssid && h.pass);
+  const tip = $('#hotspotQrTip');
+  if (tip) tip.innerHTML = on
+    ? '用手机<b>相机 / 扫一扫</b>扫码加入热点<span>连上后打开手机「华为分享」发给本机，即走这条直连专线</span>'
+    : '开启后可用手机<b>相机 / 扫一扫</b>扫码加入<span>电脑热点直连 · 不经过路由器 · 临时自动关闭</span>';
+  const hint = $('#hotspotHint');
+  if (hint){
+    hint.innerHTML = h.error ? ('开启失败：' + esc(h.error))
+      : (h.warn ? esc(h.warn)
+      : on ? '① 手机扫码加入电脑热点 → ② 打开手机「华为分享」→ ③ 选择本机发送文件。这个热点只在本次传输期间临时使用，传输中/刚结束会保持，空闲 10 分钟后自动关闭。'
+      : '开启后：① 手机扫码加入电脑热点 → ② 在手机上打开「华为分享」→ ③ 选择本机发送文件。传输只走电脑与手机之间的直连热点，不经过路由器，也不会上传到互联网。');
+  }
+  const stats = $('#hotspotStats');
+  if (stats){
+    stats.className = 'dual-stats' + (h.error ? ' err' : '');
+    if (on){
+      const bits = [];
+      const remain = fmtHotRemain(h.expiresAt);
+      if (remain) bits.push(remain);
+      if (h.band) bits.push(h.band);
+      if (h.ip) bits.push('本机 ' + h.ip);
+      if (h.clients) bits.push(`已连 ${h.clients} 台设备`);
+      stats.textContent = bits.join(' · ') || '专属通道已开启';
+    } else if (busy){
+      stats.textContent = '正在通过 Windows 移动热点开启临时通道，通常需要 2–5 秒…';
+    } else {
+      stats.textContent = h.supported ? '尚未开启 · 临时通道会在空闲后自动关闭' : '当前系统不支持临时专属通道（仅 Windows 10/11 可用）';
+    }
+  }
+}
+function openHotspotModal(){
+  $('#hotspotModal').classList.remove('hidden');
+  renderHotspot();
+}
+async function toggleHotspot(){
+  if (S.hotBusy) return;
+  S.hotBusy = true;
+  const want = !(S.hotspot && S.hotspot.on);
+  if (want){
+    S.hotspot = Object.assign({}, S.hotspot, { starting: true, error: '', warn: '' });
+    renderHotspot();
+  }
+  try {
+    const j = await post(want ? '/api/hotspot/start' : '/api/hotspot/stop', {});
+    if (j && j.hotspot) S.hotspot = Object.assign({}, S.hotspot, j.hotspot);
+    renderHotspot(); renderReceive();
+    if (want) toast('临时专属通道已开启：用手机扫码加入热点，再打开「华为分享」发给本机', 'ok');
+    else toast('临时专属通道已关闭，已恢复系统原热点设置', 'info');
+  } catch (e){
+    toast((want ? '开启临时专属通道失败：' : '关闭临时专属通道失败：') + e.message, 'err');
+    try {
+      const r = await fetch('/api/state');
+      const st = await r.json();
+      if (st && st.hotspot) S.hotspot = Object.assign({}, S.hotspot, st.hotspot);
+    } catch (e2){}
+    renderHotspot(); renderReceive();
+  } finally {
+    S.hotBusy = false;
+  }
+}
+function copyHotspotCred(){
+  const h = S.hotspot || {};
+  if (!(h.on && h.ssid && h.pass)){ toast('临时专属通道尚未开启', 'info'); return; }
+  copyPlain(`Wi-Fi：${h.ssid}\n密码：${h.pass}`, '已复制 Wi-Fi 名称与密码');
+}
+
 /* ---------- 品牌设备操作弹层（雷达上不可直连的品牌设备：小米澎湃互联等） ---------- */
 let brandSheetHost = '';
 function openBrandSheet(host){
@@ -5511,16 +5800,23 @@ function initDualModals(){
   $('#brandWeb').addEventListener('click', brandSendViaWeb);
   $('#brandLs').addEventListener('click', brandSendViaLs);
   $('#brandCopy').addEventListener('click', brandCopyIP);
-  ['webModal', 'lsModal', 'brandModal'].forEach(id => {
+  ['webModal', 'lsModal', 'brandModal', 'hotspotModal'].forEach(id => {
     const m = document.getElementById(id);
     if (m) m.addEventListener('click', e => { if (e.target === e.currentTarget) m.classList.add('hidden'); });
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['webModal', 'lsModal', 'brandModal'].forEach(id => { const m = document.getElementById(id); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
+    ['webModal', 'lsModal', 'brandModal', 'hotspotModal'].forEach(id => { const m = document.getElementById(id); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
   });
   $('#webSwitch').addEventListener('click', toggleWebShare);
   $('#webCopy').addEventListener('click', copyWebUrl);
+  $('#hotspotBtn').addEventListener('click', openHotspotModal);
+  $('#hotspotSwitch').addEventListener('click', toggleHotspot);
+  $('#hotspotCopy').addEventListener('click', copyHotspotCred);
+  setInterval(() => {
+    const hm = $('#hotspotModal');
+    if (hm && !hm.classList.contains('hidden')) renderHotspot();
+  }, 1000);
   $('#webNets').addEventListener('click', e => {
     const b = e.target.closest('[data-webaddr]'); if (!b) return;
     S.webAddr = b.dataset.webaddr || '';
@@ -5765,7 +6061,8 @@ function init(){
 
   $('#rxSwitch').addEventListener('click', toggleReceive);
   $('#autoSwitch').addEventListener('click', toggleAuto);
-  $('#rxDirBtn').addEventListener('click', () => { post('/api/open', { which: 'recv' }).catch(() => {}); });
+  const rxOpen = $('#rxDirOpen');
+  if (rxOpen) rxOpen.addEventListener('click', () => { post('/api/open', { which: 'recv' }).catch(e => toast('打开文件夹失败：' + (e.message || '未知错误'), 'err')); });
   $$('[data-answer]').forEach(b => b.addEventListener('click', () => answerAsk(b.dataset.answer === 'yes')));
   $('#askAccept').addEventListener('click', () => answerAsk(true));
   $('#askDecline').addEventListener('click', () => answerAsk(false));

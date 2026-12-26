@@ -12,6 +12,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/ecdsa"
@@ -285,7 +286,11 @@ func (a *uiApp) startLocalSend() error {
 	}
 	ls.mu.Unlock()
 
-	cert, fp, err := loadOrCreateLSIdentity(a.lan.Address)
+	lsHost := ""
+	if p := a.primaryLAN(); p != nil {
+		lsHost = p.Address
+	}
+	cert, fp, err := loadOrCreateLSIdentity(lsHost)
 	if err != nil {
 		ls.mu.Lock()
 		ls.errText = err.Error()
@@ -1280,7 +1285,11 @@ func (ls *localSendService) handleUpload(w http.ResponseWriter, r *http.Request)
 	if wantHash != "" {
 		hasher = h
 	}
-	n, copyErr := io.Copy(io.MultiWriter(f, hasher), r.Body)
+	bw := bufio.NewWriterSize(f, 1<<20)
+	n, copyErr := io.Copy(io.MultiWriter(bw, hasher), r.Body)
+	if copyErr == nil {
+		copyErr = bw.Flush()
+	}
 	closeErr := f.Close()
 	if copyErr != nil || closeErr != nil {
 		_ = os.Remove(tmp)
@@ -1373,7 +1382,7 @@ func copyFileSimple(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := io.Copy(out, in); err != nil {
+	if _, err := copyBuffered(out, in); err != nil {
 		_ = out.Close()
 		_ = os.Remove(dst)
 		return err

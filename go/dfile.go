@@ -7,11 +7,14 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/cipher"
+	"crypto/rand"
 	"encoding/binary"
 	"io"
 	"net"
 	"os"
 	"sort"
+	"sync"
 	"time"
 )
 
@@ -110,6 +113,50 @@ func readDFileFrame(r io.Reader) (*dfileFrame, error) {
 	}, nil
 }
 
+// dfileFramePool reuses frame payload buffers on the hot DFile receive path
+// (one frame every 1422 bytes otherwise floods the GC).
+var dfileFramePool = sync.Pool{
+	New: func() any { return &dfileFrame{payload: make([]byte, 0, 2048)} },
+}
+
+func readDFileFramePooled(r io.Reader) (*dfileFrame, error) {
+	frame := dfileFramePool.Get().(*dfileFrame)
+	var head [8]byte
+	if _, err := io.ReadFull(r, head[:]); err != nil {
+		dfileFramePool.Put(frame)
+		return nil, err
+	}
+	kind := head[0]
+	size := int(binary.BigEndian.Uint16(head[6:]))
+	if kind < 1 || kind > 14 || size > dfileHeadLimit {
+		dfileFramePool.Put(frame)
+		return nil, bad("invalid DFile frame")
+	}
+	if cap(frame.payload) < size {
+		frame.payload = make([]byte, size)
+	} else {
+		frame.payload = frame.payload[:size]
+	}
+	if _, err := io.ReadFull(r, frame.payload); err != nil {
+		dfileFramePool.Put(frame)
+		return nil, err
+	}
+	frame.kind = kind
+	frame.flags = head[1]
+	frame.session = binary.BigEndian.Uint16(head[2:])
+	frame.transaction = binary.BigEndian.Uint16(head[4:])
+	return frame, nil
+}
+
+func putDFileFrame(frame *dfileFrame) {
+	if frame == nil {
+		return
+	}
+	frame.kind, frame.flags, frame.session, frame.transaction = 0, 0, 0, 0
+	frame.payload = frame.payload[:0]
+	dfileFramePool.Put(frame)
+}
+
 // dfileSettingsBytes describes WLAN, AES-GCM, encrypted headers.
 func dfileSettingsBytes() []byte {
 	payload := make([]byte, 0, 100)
@@ -177,25 +224,39 @@ func sealChunk(key *[32]byte, file uint16, sequence uint32, transaction uint16, 
 }
 
 func openChunk(key *[32]byte, frame *dfileFrame, sequence uint32) ([]byte, error) {
+	gcm, err := dfileGCM(key)
+	if err != nil {
+		return nil, err
+	}
+	return openChunkAEAD(gcm, frame, sequence, nil)
+}
+
+// openChunkAEAD decrypts a data chunk using a cached AEAD and an optional
+// reusable plaintext buffer (dst may be nil to allocate).
+func openChunkAEAD(gcm cipher.AEAD, frame *dfileFrame, sequence uint32, dst []byte) ([]byte, error) {
 	if len(frame.payload) < 6 {
 		return nil, bad("unexpected DFile chunk")
 	}
-	plain, err := openDFile(key, frame.payload[6:])
+	sealed := frame.payload[6:]
+	if len(sealed) < 12+16 {
+		return nil, bad("truncated DFile frame")
+	}
+	ct, nonce := sealed[:len(sealed)-12], sealed[len(sealed)-12:]
+	plain, err := gcm.Open(dst[:0], nonce, ct, dfileAAD)
 	if err != nil {
-		return nil, err
+		return nil, bad("integrity check failed")
 	}
 	if len(plain) < 8 {
 		return nil, bad("unexpected DFile chunk")
 	}
-	data := plain[8:]
-	expected := make([]byte, 0, 8)
-	expected = append(expected, frame.payload[0], frame.payload[1])
-	expected = binary.BigEndian.AppendUint32(expected, sequence)
-	expected = binary.BigEndian.AppendUint16(expected, frame.transaction)
-	if !bytes.Equal(plain[:8], expected) || !bytes.Equal(frame.payload[:6], expected[:6]) {
+	var expected [8]byte
+	expected[0], expected[1] = frame.payload[0], frame.payload[1]
+	binary.BigEndian.PutUint32(expected[2:], sequence)
+	binary.BigEndian.PutUint16(expected[6:], frame.transaction)
+	if !bytes.Equal(plain[:8], expected[:]) || !bytes.Equal(frame.payload[:6], expected[:6]) {
 		return nil, bad("unexpected DFile chunk")
 	}
-	return data, nil
+	return plain[8:], nil
 }
 
 // chunkFlags: 3 is the last chunk of a file, 0 the first, 1 any other.
@@ -223,11 +284,17 @@ type dfileSender struct {
 	controls chan dfileResult
 	done     chan struct{}
 	key      [32]byte
+	aead     cipher.AEAD
 }
 
 func openDFileSender(conn net.Conn, key [32]byte) (*dfileSender, error) {
 	if tc, ok := conn.(*net.TCPConn); ok {
 		_ = tc.SetNoDelay(true)
+		_ = tc.SetWriteBuffer(4 << 20)
+	}
+	aead, err := dfileGCM(&key)
+	if err != nil {
+		return nil, err
 	}
 	s := &dfileSender{
 		conn:     conn,
@@ -235,6 +302,7 @@ func openDFileSender(conn net.Conn, key [32]byte) (*dfileSender, error) {
 		controls: make(chan dfileResult, 1024),
 		done:     make(chan struct{}),
 		key:      key,
+		aead:     aead,
 	}
 	if err := s.rawWrite(dfileSettingsBytes()); err != nil {
 		return nil, err
@@ -384,23 +452,66 @@ func (s *dfileSender) file(id uint16, file *Outgoing, bytesSent *uint64, progres
 	}
 	defer source.Close()
 	reader := bufio.NewReaderSize(source, 256<<10)
-	body := make([]byte, chunkSize)
+	// Reusable plaintext buffer: 8-byte chunk header followed by payload.
+	plain := make([]byte, 8+chunkSize)
+	// Batch many 1472-byte packets per write syscall, building each frame
+	// (header + ciphertext + nonce) in place.
+	const batchCap = 256<<10 + 2048
+	batch := make([]byte, 0, batchCap)
+	flush := func() error {
+		if len(batch) == 0 {
+			return nil
+		}
+		_ = s.conn.SetWriteDeadline(time.Now().Add(idleDFileWait))
+		if _, err := s.conn.Write(batch); err != nil {
+			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+				return bad("timeout")
+			}
+			return err
+		}
+		batch = batch[:0]
+		return nil
+	}
 	left := file.Size
 	for sequence := uint32(0); left > 0; sequence++ {
 		size := int(min(left, uint64(chunkSize)))
-		if _, err := io.ReadFull(reader, body[:size]); err != nil {
+		if _, err := io.ReadFull(reader, plain[8:8+size]); err != nil {
 			return err
 		}
 		left -= uint64(size)
 		flags := chunkFlags(sequence == 0, left == 0)
-		packet := sealChunk(&s.key, id, sequence, 1, flags, body[:size])
-		if err := s.rawWrite(packet); err != nil {
+		binary.BigEndian.PutUint16(plain[0:2], id)
+		binary.BigEndian.PutUint32(plain[2:6], sequence)
+		binary.BigEndian.PutUint16(plain[6:8], 1)
+
+		frameLen := 50 + size
+		if cap(batch)-len(batch) < frameLen {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+		start := len(batch)
+		batch = batch[:start+frameLen]
+		packet := batch[start:]
+		packet[0] = dfileData
+		packet[1] = flags
+		binary.BigEndian.PutUint16(packet[2:4], 0)
+		binary.BigEndian.PutUint16(packet[4:6], 1)
+		binary.BigEndian.PutUint16(packet[6:8], uint16(42+size))
+		copy(packet[8:14], plain[0:6])
+		nonceAt := 38 + size
+		if _, err := rand.Read(packet[nonceAt : nonceAt+12]); err != nil {
 			return err
 		}
+		s.aead.Seal(packet[14:14], packet[nonceAt:nonceAt+12], plain[:8+size], dfileAAD)
+
 		*bytesSent += uint64(size)
 		if progress != nil {
 			progress(*bytesSent)
 		}
+	}
+	if err := flush(); err != nil {
+		return err
 	}
 	// The file must not have grown while it was being sent.
 	if _, err := reader.ReadByte(); err == nil {
@@ -408,7 +519,7 @@ func (s *dfileSender) file(id uint16, file *Outgoing, bytesSent *uint64, progres
 	} else if err != io.EOF {
 		return err
 	}
-	return s.flush()
+	return nil
 }
 
 func headersPackets(files []Outgoing) [][]byte {
@@ -441,6 +552,8 @@ type dfileIncoming struct {
 // dfileReceiver is fed with one frame at a time.
 type dfileReceiver struct {
 	key            [32]byte
+	aead           cipher.AEAD
+	plainBuf       []byte
 	count          int
 	total          uint64
 	agreed         bool
@@ -454,7 +567,12 @@ type dfileReceiver struct {
 }
 
 func newDFileReceiver(key [32]byte, count int, total uint64) *dfileReceiver {
-	return &dfileReceiver{key: key, count: count, total: total, files: map[uint16]*dfileIncoming{}}
+	aead, _ := dfileGCM(&key) // key is always 128-bit; NewCipher cannot fail
+	return &dfileReceiver{
+		key: key, aead: aead,
+		plainBuf: make([]byte, 0, 8+chunkSize+16),
+		count:    count, total: total, files: map[uint16]*dfileIncoming{},
+	}
 }
 
 // discard drops all staged files (after a failed or cancelled transfer).
@@ -615,10 +733,11 @@ func (r *dfileReceiver) data(frame *dfileFrame) error {
 	if !ok || file.have >= file.size {
 		return bad("data for an unknown or complete file")
 	}
-	chunk, err := openChunk(&r.key, frame, file.sequence)
+	chunk, err := openChunkAEAD(r.aead, frame, file.sequence, r.plainBuf)
 	if err != nil {
 		return err
 	}
+	r.plainBuf = chunk[:0] // keep the backing array for the next chunk
 	size := uint64(len(chunk))
 	last := file.have+size == file.size
 	if size == 0 || size > file.size-file.have || frame.flags != chunkFlags(file.sequence == 0, last) {

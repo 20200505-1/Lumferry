@@ -482,13 +482,21 @@ func desktopMain(mode string) int {
 		quitOnce.Do(func() { close(quitCh) })
 	}
 	sv.app.onQuit = requestQuit
+	// 收到需要确认的传输请求时，拉起独立于主窗口的全局置顶提醒。
+	sv.app.onAskChange = func(q *rxAsk) {
+		if q != nil {
+			spawnAskPopup(sv.url)
+		}
+	}
+	sv.app.setAskPopupExpected(true)
 
-	// 退出流程：先停服务与接收端，关掉界面窗口，再让托盘主循环退出。
+	// 退出流程：先停服务与接收端，关掉界面窗口与全局提醒，再让托盘主循环退出。
 	go func() {
 		<-quitCh
 		sv.app.shutdown()
 		_ = sv.srv.Close()
 		closeUIWindow()
+		closeAskPopup()
 		postTrayQuit()
 	}()
 
