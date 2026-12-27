@@ -155,6 +155,9 @@ func main() {
 			url = args[1]
 		}
 		os.Exit(runAskWindow(url))
+	case "--send", "-send":
+		// 资源管理器右键菜单：把选中文件/文件夹加入待发送列表并唤起窗口。
+		os.Exit(shellSendMain(args[1:]))
 	}
 	// CLI paths: a -H=windowsgui build has no console of its own, so attach to the
 	// parent terminal and route stdout/stderr there before printing anything.

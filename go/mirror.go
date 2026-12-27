@@ -52,45 +52,57 @@ const (
 
 	// scrcpy 视频流里的 codec id："h264" 的大端 32 位值
 	scrcpyCodecH264 = 0x68323634
+	// scrcpy 音频流里的 raw（PCM s16le 48kHz 双声道）codec id："raw" 的大端 32 位值
+	scrcpyCodecRaw = 0x00726177
+
+	mirrorAudioRate     = 48000
+	mirrorAudioChannels = 2
 )
 
 // ---------------------------------------------------------------------------
 // 数据模型
 
 type mirrorOptions struct {
-	MaxSize int `json:"maxSize"`
-	FPS     int `json:"fps"`
-	BitRate int `json:"bitRate"`
+	MaxSize    int  `json:"maxSize"`
+	NativeSize bool `json:"nativeSize"`
+	FPS        int  `json:"fps"`
+	BitRate    int  `json:"bitRate"`
+	Audio      bool `json:"audio"`
 }
 
 func normalizeMirrorOptions(o mirrorOptions) mirrorOptions {
-	if o.MaxSize <= 0 {
-		o.MaxSize = 1024
+	if o.NativeSize {
+		// 原生分辨率：scrcpy 里 max_size=0 表示不限制
+		o.MaxSize = 0
+	} else {
+		if o.MaxSize <= 0 {
+			o.MaxSize = 1080
+		}
+		if o.MaxSize < 480 {
+			o.MaxSize = 480
+		}
+		if o.MaxSize > 2560 {
+			o.MaxSize = 2560
+		}
+		o.MaxSize = o.MaxSize / 8 * 8
 	}
-	if o.MaxSize < 480 {
-		o.MaxSize = 480
-	}
-	if o.MaxSize > 1920 {
-		o.MaxSize = 1920
-	}
-	o.MaxSize = o.MaxSize / 8 * 8
 	if o.FPS <= 0 {
-		o.FPS = 30
+		o.FPS = 60
 	}
 	if o.FPS < 10 {
 		o.FPS = 10
 	}
-	if o.FPS > 60 {
-		o.FPS = 60
+	if o.FPS > 144 {
+		o.FPS = 144
 	}
 	if o.BitRate <= 0 {
-		o.BitRate = 6_000_000
+		o.BitRate = 8_000_000
 	}
 	if o.BitRate < 1_000_000 {
 		o.BitRate = 1_000_000
 	}
-	if o.BitRate > 20_000_000 {
-		o.BitRate = 20_000_000
+	if o.BitRate > 80_000_000 {
+		o.BitRate = 80_000_000
 	}
 	return o
 }
@@ -703,19 +715,21 @@ type mirrorSession struct {
 	port   int
 	opts   mirrorOptions
 
-	mu      sync.Mutex
-	state   string // connecting / streaming / stopped
-	name    string
-	w, h    int
-	codec   string
-	err     string
-	frames  int64
-	bytesIn int64
-	since   time.Time
+	mu         sync.Mutex
+	state      string // connecting / streaming / stopped
+	name       string
+	w, h       int
+	codec      string
+	err        string
+	frames     int64
+	bytesIn    int64
+	since      time.Time
+	audioState string // off / pending / on / unsupported
 
 	cmd    *exec.Cmd
 	logs   ringLog
 	video  net.Conn
+	audio  net.Conn
 	ctrl   net.Conn
 	ctrlMu sync.Mutex
 	seq    atomic.Int64
@@ -732,13 +746,18 @@ func newMirrorSession(m *mirrorManager, serial string, opts mirrorOptions) *mirr
 	if scid == 0 {
 		scid = 0x1A2B3C4D
 	}
+	audioState := "off"
+	if opts.Audio {
+		audioState = "pending"
+	}
 	return &mirrorSession{
 		m: m, serial: serial, opts: opts,
-		scid:    fmt.Sprintf("%08x", scid),
-		state:   "connecting",
-		since:   time.Now(),
-		cmdDone: make(chan struct{}),
-		done:    make(chan struct{}),
+		scid:       fmt.Sprintf("%08x", scid),
+		state:      "connecting",
+		audioState: audioState,
+		since:      time.Now(),
+		cmdDone:    make(chan struct{}),
+		done:       make(chan struct{}),
 	}
 }
 
@@ -746,17 +765,22 @@ func (s *mirrorSession) info() map[string]any {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return map[string]any{
-		"state":    s.state,
-		"serial":   s.serial,
-		"name":     s.name,
-		"w":        s.w,
-		"h":        s.h,
-		"codec":    s.codec,
-		"err":      s.err,
-		"frames":   s.frames,
-		"bytes":    s.bytesIn,
-		"since":    s.since.UnixMilli(),
-		"wireless": strings.Contains(s.serial, ":"),
+		"state":      s.state,
+		"serial":     s.serial,
+		"name":       s.name,
+		"w":          s.w,
+		"h":          s.h,
+		"codec":      s.codec,
+		"audio":      s.audioState,
+		"maxSize":    s.opts.MaxSize,
+		"nativeSize": s.opts.NativeSize,
+		"fps":        s.opts.FPS,
+		"bitRate":    s.opts.BitRate,
+		"err":        s.err,
+		"frames":     s.frames,
+		"bytes":      s.bytesIn,
+		"since":      s.since.UnixMilli(),
+		"wireless":   strings.Contains(s.serial, ":"),
 	}
 }
 
@@ -801,11 +825,14 @@ func (s *mirrorSession) finish(reason string) {
 		if s.err == "" {
 			s.err = reason
 		}
-		video, ctrl, cmd := s.video, s.ctrl, s.cmd
+		video, audio, ctrl, cmd := s.video, s.audio, s.ctrl, s.cmd
 		port := s.port
 		s.mu.Unlock()
 		if video != nil {
 			_ = video.Close()
+		}
+		if audio != nil {
+			_ = audio.Close()
 		}
 		if ctrl != nil {
 			_ = ctrl.Close()
@@ -841,7 +868,7 @@ func mirrorBenignStop(reason string) bool {
 	if reason == "" || reason == "程序退出" || reason == "已取消" {
 		return true
 	}
-	return strings.HasPrefix(reason, "已断开") || strings.HasPrefix(reason, "界面已离开") || strings.HasPrefix(reason, "已切换")
+	return strings.HasPrefix(reason, "已断开") || strings.HasPrefix(reason, "界面已离开") || strings.HasPrefix(reason, "已切换") || strings.HasPrefix(reason, "已重新开始")
 }
 
 // setCmd / setVideo / setCtrl / setPort 在持有锁时登记资源；若会话已被停止，
@@ -866,6 +893,24 @@ func (s *mirrorSession) setVideo(c net.Conn) bool {
 		_ = c.Close()
 	}
 	return !stopped
+}
+
+func (s *mirrorSession) setAudio(c net.Conn) bool {
+	s.mu.Lock()
+	s.audio = c
+	stopped := s.state == "stopped"
+	s.mu.Unlock()
+	if stopped && c != nil {
+		_ = c.Close()
+	}
+	return !stopped
+}
+
+func (s *mirrorSession) setAudioState(st string) {
+	s.mu.Lock()
+	s.audioState = st
+	s.mu.Unlock()
+	s.m.publish()
 }
 
 func (s *mirrorSession) setCtrl(c net.Conn) bool {
@@ -996,7 +1041,6 @@ func (s *mirrorSession) run() {
 		"scid=" + s.scid,
 		"log_level=info",
 		"video=true",
-		"audio=false",
 		"video_codec=h264",
 		"max_size=" + strconv.Itoa(s.opts.MaxSize),
 		"video_bit_rate=" + strconv.Itoa(s.opts.BitRate),
@@ -1007,6 +1051,12 @@ func (s *mirrorSession) run() {
 		"cleanup=true",
 		"power_on=true",
 		"send_dummy_byte=true",
+	}
+	if s.opts.Audio {
+		// raw = 未压缩 PCM（s16le, 48kHz, 双声道），浏览器 Web Audio 可直接播放，不需要 Opus 解码器
+		args = append(args, "audio=true", "audio_codec=raw", "audio_source=output")
+	} else {
+		args = append(args, "audio=false")
 	}
 	s.m.noteAdbStart()
 	cmd := exec.Command(adb, args...)
@@ -1062,7 +1112,33 @@ func (s *mirrorSession) run() {
 	s.w, s.h = mw, mh
 	s.mu.Unlock()
 
-	// 6) 连控制 socket（后到，不带 dummy）
+	// 6) 连音频 socket（仅开启声音时）：排在视频之后、控制之前，只带 4 字节 codec 头。
+	// 老系统（Android 10 及以下）不支持内录会回 0，此时继续只投画面。
+	var audioConn net.Conn
+	if s.opts.Audio {
+		ac, aerr := s.dialServer(port, 6*time.Second, false)
+		if aerr != nil {
+			s.setAudioState("unsupported")
+		} else if !s.setAudio(ac) {
+			return
+		} else {
+			_ = ac.SetReadDeadline(time.Now().Add(5 * time.Second))
+			var ah [4]byte
+			_, rerr := io.ReadFull(ac, ah[:])
+			aid := binary.BigEndian.Uint32(ah[:])
+			if rerr == nil && aid == scrcpyCodecRaw {
+				_ = ac.SetReadDeadline(time.Time{})
+				audioConn = ac
+				s.setAudioState("on")
+			} else {
+				_ = ac.Close()
+				s.setAudio(nil)
+				s.setAudioState("unsupported")
+			}
+		}
+	}
+
+	// 7) 连控制 socket（后到，不带 dummy）
 	ctrl, err := s.dialServer(port, 5*time.Second, false)
 	if err != nil {
 		s.finish("连接控制通道失败：" + err.Error())
@@ -1078,10 +1154,13 @@ func (s *mirrorSession) run() {
 	s.setState("streaming", "")
 	// 先给一次开始事件（codec 串要等 SPS 到达后再发）
 	s.mu.Lock()
-	readyName, readyW, readyH := s.name, s.w, s.h
+	readyName, readyW, readyH, readyAudio := s.name, s.w, s.h, s.audioState
 	s.mu.Unlock()
-	s.m.broadcastText(mustJSON(map[string]any{"t": "start", "serial": s.serial, "name": readyName, "w": readyW, "h": readyH}))
+	s.m.broadcastText(mustJSON(map[string]any{"t": "start", "serial": s.serial, "name": readyName, "w": readyW, "h": readyH, "audio": readyAudio}))
 
+	if audioConn != nil {
+		go s.audioLoop(audioConn)
+	}
 	go s.videoLoop()
 	go s.ctrlLoop()
 }
@@ -1152,6 +1231,8 @@ func (s *mirrorSession) waitCmd(cmd *exec.Cmd) {
 func (s *mirrorSession) videoLoop() {
 	br := bufio.NewReaderSize(s.video, 1<<16)
 	hdr := make([]byte, 12)
+	statT := time.Now()
+	var statBytes int64
 	for {
 		if _, err := io.ReadFull(br, hdr); err != nil {
 			if !s.isStopped() {
@@ -1197,6 +1278,49 @@ func (s *mirrorSession) videoLoop() {
 		s.bytesIn += int64(len(payload))
 		s.mu.Unlock()
 		s.m.broadcastFrame(flags, uint32(pts/1000), payload)
+
+		// 每秒给界面报一次码率，用于舞台上的实时状态条
+		statBytes += int64(len(payload))
+		if elapsed := time.Since(statT); elapsed >= time.Second {
+			s.m.broadcastText(mustJSON(map[string]any{"t": "stats", "bps": float64(statBytes) * 8 / elapsed.Seconds()}))
+			statT = time.Now()
+			statBytes = 0
+		}
+	}
+}
+
+// audioLoop 读设备端 raw PCM 音频（12 字节包头 + PCM s16le 48kHz 双声道），
+// 以 flags=0x80 标记的二进制帧推给界面，由 Web Audio 直接播放。
+func (s *mirrorSession) audioLoop(conn net.Conn) {
+	br := bufio.NewReaderSize(conn, 1<<14)
+	hdr := make([]byte, 12)
+	for {
+		if _, err := io.ReadFull(br, hdr); err != nil {
+			if !s.isStopped() {
+				s.setAudioState("unsupported")
+			}
+			return
+		}
+		ptsFlags := binary.BigEndian.Uint64(hdr[0:8])
+		size := binary.BigEndian.Uint32(hdr[8:12])
+		if size == 0 {
+			continue
+		}
+		if size > 1<<20 {
+			if !s.isStopped() {
+				s.setAudioState("unsupported")
+			}
+			return
+		}
+		payload := make([]byte, size)
+		if _, err := io.ReadFull(br, payload); err != nil {
+			if !s.isStopped() {
+				s.setAudioState("unsupported")
+			}
+			return
+		}
+		pts := (ptsFlags & ((uint64(1) << 62) - 1)) / 1000
+		s.m.broadcastFrame(0x80, uint32(pts), payload)
 	}
 }
 
@@ -1396,12 +1520,24 @@ var mirrorKeycodes = map[string]int{
 	"menu":       82,
 	"wakeup":     224,
 	"screenshot": 120, // KEYCODE_SYSRQ
+	"tab":        61,
+	"space":      62,
+	"escape":     111,
+	"fdel":       112,
+	"arrowup":    19,
+	"arrowdown":  20,
+	"arrowleft":  21,
+	"arrowright": 22,
+	"movehome":   122,
+	"moveend":    123,
+	"pageup":     92,
+	"pagedown":   93,
 }
 
 // ---------------------------------------------------------------------------
 // 连接到设备（HTTP 入口调用）
 
-func (m *mirrorManager) connect(serial string, opts mirrorOptions) error {
+func (m *mirrorManager) connect(serial string, opts mirrorOptions, force bool) error {
 	serial = strings.TrimSpace(serial)
 	if serial == "" {
 		return errors.New("请先在设备列表里选择一台手机")
@@ -1419,10 +1555,14 @@ func (m *mirrorManager) connect(serial string, opts mirrorOptions) error {
 	m.mu.Unlock()
 	if old != nil {
 		oldState := old.info()["state"]
-		if old.serial == serial && (oldState == "streaming" || oldState == "connecting") {
-			return nil // 已经在投这块屏
+		if old.serial == serial && (oldState == "streaming" || oldState == "connecting") && old.opts == opts && !force {
+			return nil // 同一台设备、同样的参数，已经在投了
 		}
-		old.finish("已切换到另一台设备")
+		reason := "已切换到另一台设备"
+		if old.serial == serial {
+			reason = "已重新开始投屏"
+		}
+		old.finish(reason)
 	}
 	s := newMirrorSession(m, serial, opts)
 	m.mu.Lock()
@@ -1709,6 +1849,53 @@ func (m *mirrorManager) connectWifi(addr string) (string, error) {
 		return "", fmt.Errorf("连接 %s 失败：%s", addr, adbErrText(out, err))
 	}
 	return addr, nil
+}
+
+// normalizePairAddr 校验无线调试「配对地址」（它是手机配对弹窗里单独显示的 IP:端口，
+// 与后面真正用来连接的无线调试端口不是同一个，所以必须带端口）。
+func normalizePairAddr(s string) (string, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return "", errors.New("请输入手机「使用配对码配对设备」弹窗里的 IP:端口")
+	}
+	host, portStr, err := net.SplitHostPort(s)
+	if err != nil || net.ParseIP(host) == nil || net.ParseIP(host).To4() == nil {
+		return "", errors.New("配对地址格式不对，应为手机弹窗里的「IP:端口」，例如 192.168.3.50:37123")
+	}
+	if p, err := strconv.Atoi(portStr); err != nil || p < 1 || p > 65535 || !validSerial(s) {
+		return "", errors.New("配对端口不合法，请照抄手机弹窗里的完整「IP:端口」")
+	}
+	return s, nil
+}
+
+var pairCodeRe = regexp.MustCompile(`^[0-9]{6}$`)
+
+// pair 用手机「无线调试 › 使用配对码配对设备」里的 IP:端口 + 6 位配对码完成配对。
+func (m *mirrorManager) pair(addr, code string) error {
+	addr, err := normalizePairAddr(addr)
+	if err != nil {
+		return err
+	}
+	code = strings.TrimSpace(code)
+	if !pairCodeRe.MatchString(code) {
+		return errors.New("请输入手机上显示的 6 位数字配对码")
+	}
+	out, err := m.adbCombined(45*time.Second, "pair", addr, code)
+	low := strings.ToLower(out)
+	if err == nil && strings.Contains(low, "successfully paired") {
+		m.refreshDevices()
+		return nil
+	}
+	detail := adbErrText(out, err)
+	if strings.Contains(low, "wrong") || strings.Contains(low, "password") || strings.Contains(low, "protocol fault") {
+		detail = "配对码不正确或已过期，请在手机上重新点开配对码再试"
+	} else if strings.Contains(low, "failed") && strings.Contains(low, "connect") {
+		detail = "连不上手机配对端口：请确认手机和电脑在同一 Wi-Fi，并照抄手机弹窗里的地址"
+	}
+	if detail == "" {
+		detail = "请确认手机和电脑在同一 Wi-Fi，且配对地址/配对码与手机弹窗一致"
+	}
+	return fmt.Errorf("配对失败：%s", detail)
 }
 
 // scanWifi 扫当前网段里开着 :5555 无线调试（或之前开过 tcpip）的设备，逐个 connect。
@@ -2022,6 +2209,7 @@ func (a *uiApp) mirrorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mirror/push", m.handlePush)
 	mux.HandleFunc("/api/mirror/wireless", m.handleWireless)
 	mux.HandleFunc("/api/mirror/connect-wifi", m.handleConnectWifi)
+	mux.HandleFunc("/api/mirror/pair", m.handlePair)
 	mux.HandleFunc("/api/mirror/scan-wifi", m.handleScanWifi)
 	mux.HandleFunc("/ws/mirror", m.handleWS)
 }
@@ -2063,16 +2251,25 @@ func (m *mirrorManager) handleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Serial  string `json:"serial"`
-		MaxSize int    `json:"maxSize"`
-		FPS     int    `json:"fps"`
-		BitRate int    `json:"bitRate"`
+		Serial     string `json:"serial"`
+		MaxSize    int    `json:"maxSize"`
+		NativeSize bool   `json:"nativeSize"`
+		FPS        int    `json:"fps"`
+		BitRate    int    `json:"bitRate"`
+		Audio      bool   `json:"audio"`
+		Restart    bool   `json:"restart"`
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeAPIError(w, err)
 		return
 	}
-	err := m.connect(req.Serial, mirrorOptions{MaxSize: req.MaxSize, FPS: req.FPS, BitRate: req.BitRate})
+	err := m.connect(req.Serial, mirrorOptions{
+		MaxSize:    req.MaxSize,
+		NativeSize: req.NativeSize,
+		FPS:        req.FPS,
+		BitRate:    req.BitRate,
+		Audio:      req.Audio,
+	}, req.Restart)
 	if err != nil {
 		m.setLastError(err.Error())
 		writeAPIError(w, err)
@@ -2126,17 +2323,45 @@ func (m *mirrorManager) handlePush(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, fmt.Errorf("保存上传文件失败：%v", err))
 		return
 	}
-	dest := "/sdcard/Download/" + name
 	serial := s.serial
+
+	// APK 直接安装；安装失败则退回到保存到手机下载目录，免得文件白传
+	if strings.HasSuffix(strings.ToLower(name), ".apk") {
+		out, ierr := m.adbSerial(10*time.Minute, serial, "install", "-r", tmpPath)
+		low := strings.ToLower(out)
+		if ierr == nil && strings.Contains(low, "success") {
+			m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "kind": "apk", "installed": true, "name": name, "size": n}))
+			writeAPIOK(w, map[string]any{"name": name, "kind": "apk", "installed": true, "size": n})
+			return
+		}
+		detail := adbErrText(out, ierr)
+		if detail == "" {
+			detail = "手机拒绝了安装"
+		}
+		dest := "/sdcard/Download/" + name
+		if _, perr := m.adbSerial(10*time.Minute, serial, "push", tmpPath, dest); perr == nil {
+			note := "自动安装失败（" + detail + "），已保存到手机「下载」目录"
+			go m.adbSerial(15*time.Second, serial, "shell", "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "+shellSingleQuote("file://"+dest))
+			m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "kind": "file", "installed": false, "name": name, "dest": dest, "size": n, "note": note}))
+			writeAPIOK(w, map[string]any{"name": name, "kind": "file", "installed": false, "dest": dest, "size": n, "note": note})
+			return
+		}
+		msg := fmt.Sprintf("安装 APK 失败：%s", detail)
+		m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": false, "kind": "apk", "name": name, "error": msg}))
+		writeAPIError(w, errors.New(msg))
+		return
+	}
+
+	dest := "/sdcard/Download/" + name
 	if _, err := m.adbSerial(30*time.Minute, serial, "push", tmpPath, dest); err != nil {
 		msg := fmt.Sprintf("发送到手机失败：%s", err.Error())
-		m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": false, "name": name, "error": msg}))
+		m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": false, "kind": "file", "name": name, "error": msg}))
 		writeAPIError(w, errors.New(msg))
 		return
 	}
 	go m.adbSerial(15*time.Second, serial, "shell", "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "+shellSingleQuote("file://"+dest))
-	m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "name": name, "dest": dest, "size": n}))
-	writeAPIOK(w, map[string]any{"name": name, "dest": dest, "size": n})
+	m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "kind": "file", "name": name, "dest": dest, "size": n}))
+	writeAPIOK(w, map[string]any{"name": name, "kind": "file", "dest": dest, "size": n})
 }
 
 func (m *mirrorManager) handleWireless(w http.ResponseWriter, r *http.Request) {
@@ -2177,6 +2402,26 @@ func (m *mirrorManager) handleConnectWifi(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeAPIOK(w, map[string]any{"addr": addr})
+}
+
+func (m *mirrorManager) handlePair(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Addr string `json:"addr"`
+		Code string `json:"code"`
+	}
+	if err := readJSON(r, &req); err != nil {
+		writeAPIError(w, err)
+		return
+	}
+	if err := m.pair(req.Addr, req.Code); err != nil {
+		writeAPIError(w, err)
+		return
+	}
+	writeAPIOK(w, map[string]any{"paired": true})
 }
 
 func (m *mirrorManager) handleScanWifi(w http.ResponseWriter, r *http.Request) {

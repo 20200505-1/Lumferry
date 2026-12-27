@@ -27,6 +27,9 @@ func (a *uiApp) setDeviceName(name string) {
 	if ann := a.runningAnnouncer(); ann != nil {
 		ann.setName(name)
 	}
+	if a.dlna != nil {
+		a.dlna.identityChanged()
+	}
 }
 
 func (a *uiApp) settingsPayload() map[string]any {
@@ -94,6 +97,11 @@ func (a *uiApp) settingsPayload() map[string]any {
 		"saveDir":            a.recvDirPath(),  // 当前“收到的文件”保存位置
 		"defaultSaveDir":     a.defaultRecvDir, // 默认保存位置（恢复默认用）
 		"closeAction":        cfg.CloseAction,  // 关闭按钮行为："" 每次询问 / tray 托盘运行 / quit 彻底退出
+		"shellMenu":          !cfg.ShellMenuOff,
+		"shellMenuActive":    isShellMenuEnabled(),
+		"shellMenuSupported": runtime.GOOS == "windows",
+		"pair":               a.pair.snapshot(),
+		"clip":               a.clip.snapshot(),
 	}
 }
 
@@ -169,6 +177,7 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 		BgVeil      *int    `json:"bgVeil"`
 		BgBlur      *int    `json:"bgBlur"`
 		CloseAction *string `json:"closeAction"`
+		ShellMenu   *bool   `json:"shellMenu"`
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeAPIError(w, err)
@@ -243,6 +252,17 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		cfg.AutoStart = *req.AutoStart
+	}
+	if req.ShellMenu != nil {
+		if *req.ShellMenu && runtime.GOOS != "windows" {
+			writeAPIError(w, errors.New("右键菜单发送目前只支持 Windows"))
+			return
+		}
+		if err := setShellMenu(*req.ShellMenu, ""); err != nil {
+			writeAPIError(w, err)
+			return
+		}
+		cfg.ShellMenuOff = !*req.ShellMenu
 	}
 	restartNeeded := false
 	if req.LANAddress != nil {

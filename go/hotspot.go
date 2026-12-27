@@ -284,6 +284,10 @@ func (h *hotspotManager) stopForQuit() {
 }
 
 func (h *hotspotManager) hasActiveTransfer() bool {
+	// 配对码直连有设备在线时，热点保持开启（持久低功耗剪贴板通道）。
+	if h.a != nil && h.a.pair != nil && h.a.pair.hasConnected() {
+		return true
+	}
 	h.a.mu.Lock()
 	defer h.a.mu.Unlock()
 	for _, t := range h.a.xfers {

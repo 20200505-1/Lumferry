@@ -466,6 +466,7 @@ func desktopMain(mode string) int {
 	// 清理上一次异常退出的残留（如果 PID 已不在）
 	_ = os.Remove(serviceStatePath())
 	ensureAppIcon()
+	syncShellMenu()
 
 	var c commonFlags
 	sv, err := startUIServing(c, uiServeOptions{port: 0, dir: "", linger: 0, desktop: true})
@@ -475,6 +476,11 @@ func desktopMain(mode string) int {
 	}
 	writeServiceState(sv.url)
 	defer os.Remove(serviceStatePath())
+	// 右键菜单在服务尚未运行时传入的文件：服务起来后立刻放进待发送队列。
+	if len(pendingShellSend) > 0 {
+		sv.app.pendingSend.add(pendingShellSend)
+		pendingShellSend = nil
+	}
 
 	quitCh := make(chan struct{})
 	var quitOnce sync.Once

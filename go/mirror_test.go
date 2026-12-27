@@ -364,20 +364,81 @@ func TestNormalizeWifiAddr(t *testing.T) {
 
 func TestNormalizeMirrorOptions(t *testing.T) {
 	o := normalizeMirrorOptions(mirrorOptions{})
-	if o.MaxSize != 1024 || o.FPS != 30 || o.BitRate != 6_000_000 {
+	if o.MaxSize != 1080 || o.NativeSize || o.FPS != 60 || o.BitRate != 8_000_000 {
 		t.Fatalf("defaults = %+v", o)
 	}
 	o = normalizeMirrorOptions(mirrorOptions{MaxSize: 481, FPS: 500, BitRate: 1})
-	if o.MaxSize != 480 || o.FPS != 60 || o.BitRate != 1_000_000 {
+	if o.MaxSize != 480 || o.FPS != 144 || o.BitRate != 1_000_000 {
 		t.Fatalf("clamped = %+v", o)
 	}
 	o = normalizeMirrorOptions(mirrorOptions{MaxSize: 5000, FPS: 5, BitRate: 1 << 30})
-	if o.MaxSize != 1920 || o.FPS != 10 || o.BitRate != 20_000_000 {
+	if o.MaxSize != 2560 || o.FPS != 10 || o.BitRate != 80_000_000 {
 		t.Fatalf("clamped2 = %+v", o)
 	}
 	if o.MaxSize%8 != 0 {
 		t.Fatalf("maxSize not multiple of 8: %d", o.MaxSize)
 	}
+	o = normalizeMirrorOptions(mirrorOptions{NativeSize: true, MaxSize: 1440, FPS: 60, Audio: true})
+	if o.MaxSize != 0 || !o.NativeSize || !o.Audio {
+		t.Fatalf("native = %+v", o)
+	}
+}
+
+func TestNormalizePairAddr(t *testing.T) {
+	if a, err := normalizePairAddr("192.168.3.50:37123"); err != nil || a != "192.168.3.50:37123" {
+		t.Fatalf("valid pair addr got %q %v", a, err)
+	}
+	for _, bad := range []string{"", "192.168.3.50", "192.168.3.50:0", "192.168.3.50:70000", "host:1234", "192.168.3.50:abc"} {
+		if _, err := normalizePairAddr(bad); err == nil {
+			t.Fatalf("pair addr %q should fail", bad)
+		}
+	}
+	if !pairCodeRe.MatchString("123456") || pairCodeRe.MatchString("12345") || pairCodeRe.MatchString("12345a") {
+		t.Fatal("pair code regexp wrong")
+	}
+}
+
+func TestAudioLoopBroadcast(t *testing.T) {
+	m := newMirrorManager(nil)
+	s := newMirrorSession(m, "USB1", normalizeMirrorOptions(mirrorOptions{Audio: true}))
+	p := &wsPeer{out: make(chan wsOut, 4), done: make(chan struct{})}
+	m.peers[p] = struct{}{}
+	c1, c2 := net.Pipe()
+	defer c1.Close()
+	go s.audioLoop(c1)
+
+	hdr := make([]byte, 12)
+	binary.BigEndian.PutUint64(hdr[0:8], 500_000) // 500ms -> 500000us -> 500ms
+	binary.BigEndian.PutUint32(hdr[8:12], 4)
+	if _, err := c2.Write(append(hdr, 0x10, 0x20, 0x30, 0x40)); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case o := <-p.out:
+		if o.op != 2 || len(o.data) != 9 || o.data[0] != 0x80 {
+			t.Fatalf("audio frame = %+v", o)
+		}
+		if got := binary.BigEndian.Uint32(o.data[1:5]); got != 500 {
+			t.Fatalf("audio pts = %d, want 500", got)
+		}
+		if o.data[5] != 0x10 || o.data[8] != 0x40 {
+			t.Fatalf("audio payload = % x", o.data[5:])
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no audio frame broadcast")
+	}
+	_ = c2.Close()
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		s.mu.Lock()
+		st := s.audioState
+		s.mu.Unlock()
+		if st == "unsupported" {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("audio loop exit did not mark unsupported")
 }
 
 func TestRingLogAndLastLine(t *testing.T) {

@@ -1,40 +1,48 @@
 {
-  "version": "0.1.11",
-  "version_code": 1011,
-  "released": "2026-12-26",
+  "version": "0.1.12",
+  "version_code": 1012,
+  "released": "2026-12-27",
   "notes": [
-    "收到需要确认的传输请求时，弹出独立的全局置顶提醒窗：主窗口收进托盘或被其他窗口遮挡也能看到，可直接选择接收或拒绝；主窗口不再重复弹确认框。",
-    "接收台新增「临时专属通道 · 热点直连」：一键开启电脑热点并显示 Wi-Fi 二维码，手机扫码直连电脑，不经过路由器中转；空闲 10 分钟自动关闭，退出软件自动恢复系统原热点设置。",
-    "传输更稳更快：接收热路径减少无效分配与逐帧刷新，进度回传改为异步节流；传输卡片速度显示不再跳动，并新增剩余时间（ETA）；手机端与华为设备端的状态、进度回传更及时。",
-    "接收台新增「打开文件夹」按钮，可直接打开本次收到文件的保存目录；优化网络变化后的设备发现，减少误识别并提升手机与电脑互相发现的稳定性。",
-    "顶栏导航居中并加入图标，本机名称胶囊整合头像、在线徽标与编辑入口，设置和窗口控制收进统一的玻璃胶囊；关于页与更新检查新增 Gitee 镜像入口/兜底源。",
-    "提供 0.1.10 → 0.1.11 与 0.1.9 → 0.1.11 增量补丁，仅覆盖原主程序并自动重启，安装位置、保存位置、配置与已收文件保持不变。",
+    "投屏页全面重做：新增系统级投屏（自研 Miracast 无线显示接收端与 DLNA 媒体投屏）和调试投屏（低延迟 / 均衡 / 高清 / 直播 / 自定义画质档位，分辨率、帧率与码率可调，支持设备声音同步、无线调试配对、全屏沉浸、键鼠直输与文件上传）。",
+    "投屏页新增「华为终端 · 超级终端」拖拽协同与 HDC 协同控制：把设备圆圈拖近电脑即可一键协同，连接后可用鼠标点击、长按、滑动、右键返回、滚轮翻页与文字输入；未开启调试授权时仍可正常投屏。",
+    "界面与体验优化：传输请求改为独立全局置顶提醒窗；接收台整合「自动接收」与「临时专属通道 · 热点直连」，重做最近接收空状态；发送台与接收台统一玻璃视觉，窄窗口布局更协调。",
+    "设置 → 关于与更新新增「感谢捐赠」专区：内嵌支付宝与微信收款码、感谢说明、自愿捐赠与防诈骗提示，并补充 GitHub Issues 问题反馈指引。",
+    "提供 0.1.11 / 0.1.10 / 0.1.9 → 0.1.12 增量补丁，仅覆盖原主程序（Lumferry.exe，旧版 LinkBeam.exe 同样兼容）；安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。",
     "更新日志不含任何设备名、IP、文件路径或运行环境隐私信息。"
   ],
   "full": {
-    "file": "Lumferry-0.1.11.exe",
-    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.11/Lumferry-0.1.11.exe",
-    "size": 16504832,
-    "sha256": "b172cbf0c29e83f4c867e6bb73eab9cca88a45ed928dd207d1f3c1dc8189ea16"
+    "file": "Lumferry-0.1.12.exe",
+    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.12.exe",
+    "size": 17435136,
+    "sha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6"
   },
   "patches": [
     {
+      "from": "0.1.11",
+      "file": "Lumferry-0.1.11-to-0.1.12.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.11-to-0.1.12.patch",
+      "size": 3736910,
+      "sha256": "683dd02d685a8ef9aeba0a175c94a7ce86337ab31baefab5883fae6eade75efc",
+      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
+      "targetSize": 17435136
+    },
+    {
       "from": "0.1.10",
-      "file": "Lumferry-0.1.10-to-0.1.11.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.11/Lumferry-0.1.10-to-0.1.11.patch",
-      "size": 3252713,
-      "sha256": "9992bef8b793473bf389e76c8ce7712a35d8be6b640dcd96ca2af1f830a4b057",
-      "targetSha256": "b172cbf0c29e83f4c867e6bb73eab9cca88a45ed928dd207d1f3c1dc8189ea16",
-      "targetSize": 16504832
+      "file": "Lumferry-0.1.10-to-0.1.12.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.10-to-0.1.12.patch",
+      "size": 3798280,
+      "sha256": "ac1e8a4ceb1693d78a3cca2041ecf5f2e1a73f6544a2711d91a8729593f9d2f7",
+      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
+      "targetSize": 17435136
     },
     {
       "from": "0.1.9",
-      "file": "Lumferry-0.1.9-to-0.1.11.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.11/Lumferry-0.1.9-to-0.1.11.patch",
-      "size": 3261144,
-      "sha256": "f5fb10d2aad897b65315bf23ec2ef073e8832c2646c9da51f5d4d68c5e045dda",
-      "targetSha256": "b172cbf0c29e83f4c867e6bb73eab9cca88a45ed928dd207d1f3c1dc8189ea16",
-      "targetSize": 16504832
+      "file": "Lumferry-0.1.9-to-0.1.12.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.9-to-0.1.12.patch",
+      "size": 3801875,
+      "sha256": "e2a9d0a640208f547cacef18f36bef60800b7dc1fbfc5b46316ef8d06e1047b0",
+      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
+      "targetSize": 17435136
     }
   ]
 }

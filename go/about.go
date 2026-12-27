@@ -6,6 +6,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"net/http"
 	"net/url"
@@ -13,6 +14,15 @@ import (
 	"runtime"
 	"strings"
 )
+
+// 感谢捐赠：收款二维码由用户提供，内嵌在 exe 中离线展示，不依赖网络图床。
+// 仅用于关于页的捐赠板块，不参与任何业务逻辑。
+//
+//go:embed assets/donate-alipay.jpg
+var donateAlipayJPG []byte
+
+//go:embed assets/donate-wechat.png
+var donateWechatPNG []byte
 
 // 语言成分按项目随软件交付的源码字节数估算，保留整数百分比（合计 100%）。
 // 统计口径：Go（go/*.go，含内嵌网页互传模板，不含 _test.go）、HTML/CSS/JS
@@ -196,7 +206,26 @@ func (a *uiApp) aboutPayload() map[string]any {
 			"感谢“小幕 Xiaomu”官网在页面结构与产品呈现上的启发；本软件官网为独立设计与实现，未复制其代码或素材。",
 			"感谢每一位在真实手机上测试互传、投屏和反馈问题的使用者。",
 		},
+		"donate": map[string]any{
+			"title":         "感谢捐赠",
+			"kicker":        "THANK YOU",
+			"intro":         "光埠快传由个人开发者利用业余时间维护，坚持免费、开源、无广告，也不收集任何个人数据。如果它确实帮到了你，欢迎自愿打赏，支持后续开发与维护。",
+			"thanks":        "感谢每一份鼓励与支持，也感谢每一位愿意试用、反馈问题、帮忙传播光埠快传的朋友。",
+			"note":          "捐赠完全自愿，不影响任何功能使用，也不代表购买服务或获得额外承诺。请务必核对收款人信息，谨防任何冒充作者的诈骗；未成年人请在监护人同意后再捐赠。",
+			"alipayLabel":   "支付宝",
+			"wechatLabel":   "微信支付",
+			"alipayURL":     "/assets/donate-alipay.jpg",
+			"wechatURL":     "/assets/donate-wechat.png",
+			"scanHint":      "打开对应 App 扫码，金额随意",
+			"feedbackTitle": "问题反馈",
+			"feedback":      "使用中遇到问题或有功能建议，欢迎通过 GitHub Issues 反馈，并附上 Windows 版本、光埠快传版本号与复现步骤；涉及文件传输的问题请说明手机型号与系统版本。每一条反馈都会认真查看并尽快跟进处理。",
+			"feedbackLabel": "前往 GitHub 反馈问题",
+			"feedbackURL":   appIssuesURL,
+			"feedbackNote":  "也可以在项目官网或 Gitee 镜像查看更新日志与已知问题；涉及隐私的内容请先打码再上传。",
+		},
 		"changelog": []string{
+			"0.1.12：设置 → 关于与更新新增「感谢捐赠」专区：内嵌支付宝与微信收款码，附上感谢说明、自愿捐赠与防诈骗提示，并补充 GitHub Issues 问题反馈指引；检查更新支持 0.1.11 / 0.1.10 / 0.1.9 → 0.1.12 增量补丁。",
+			"0.1.12：投屏页全面重做：支持系统级投屏（自研 Miracast 接收端与 DLNA 媒体投屏）和调试投屏（画质档位、无线调试配对码、设备声音同步、全屏沉浸与键盘直输），新增华为终端超级终端拖拽协同与 HDC 协同控制；接收台优化自动接收、临时专属通道与最近接收空状态，发送台 / 接收台视觉统一。",
 			"0.1.11：收到需要确认的传输请求时改为独立全局置顶提醒窗：无论主窗口最小化到托盘还是被其它窗口遮挡，都会显示在最前方，可直接点「接收 / 拒绝」；连续请求复用同一弹窗，主窗口不再重复弹确认框。",
 			"0.1.11：接收台新增「临时专属通道 · 热点直连」：一键开启电脑临时热点并生成 Wi-Fi 二维码，手机扫码加入后直连电脑，不经过路由器中转；空闲 10 分钟自动关闭，传输中自动延长，退出软件自动关闭并恢复系统原热点设置。",
 			"0.1.11：传输接收热路径减负：复用帧缓冲、缓存加密上下文、增大收发缓冲并合并小包写盘，DFile 小包接收不再逐帧同步写进度；传输速度显示更平滑，新增剩余时间（ETA），手机端与华为设备端的接收进度、状态回传更及时。",
@@ -239,6 +268,25 @@ func (a *uiApp) aboutRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/update/apply", a.handleUpdateApply)
 	mux.HandleFunc("/api/update/state", a.handleUpdateState)
 	mux.HandleFunc("/api/update/restart", a.handleUpdateRestart)
+	mux.HandleFunc("/assets/donate-alipay.jpg", serveEmbeddedImage(donateAlipayJPG, "image/jpeg"))
+	mux.HandleFunc("/assets/donate-wechat.png", serveEmbeddedImage(donateWechatPNG, "image/png"))
+}
+
+// serveEmbeddedImage 返回内嵌的捐赠收款码图片；仅允许 GET/HEAD。
+func serveEmbeddedImage(data []byte, contentType string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "GET only", http.StatusMethodNotAllowed)
+			return
+		}
+		if len(data) == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		_, _ = w.Write(data)
+	}
 }
 
 // handleOpenURL 用系统默认浏览器打开 https 链接（关于页里的仓库、许可证等外链）。

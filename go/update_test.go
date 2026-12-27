@@ -43,9 +43,9 @@ func TestUpdateCheckAndApplyDelta(t *testing.T) {
 					Size: int64(len(newExe)), SHA256: shaHex(newExe),
 				},
 				Patches: []updatePatch{{
-					From: "0.1.11",
+					From: appVersion,
 					updateAsset: updateAsset{
-						File: "Lumferry-0.1.11-to-0.2.0.patch", URL: "/delta.patch",
+						File: "Lumferry-0.1.12-to-0.2.0.patch", URL: "/delta.patch",
 						Size: int64(len(patch)), SHA256: shaHex(patch),
 						TargetSHA256: shaHex(newExe), TargetSize: int64(len(newExe)),
 					},
@@ -171,7 +171,32 @@ func TestAboutEndpoint(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["version"] != "0.1.11" {
+	if payload["version"] != "0.1.12" {
 		t.Fatalf("version=%v", payload["version"])
+	}
+	donate, ok := payload["donate"].(map[string]any)
+	if !ok || donate["title"] == "" || donate["alipayURL"] == "" || donate["wechatURL"] == "" || donate["feedbackURL"] == "" {
+		t.Fatalf("donate payload missing fields: %+v", payload["donate"])
+	}
+}
+
+func TestAboutDonateAssets(t *testing.T) {
+	a := &uiApp{hub: newEventHub()}
+	h := a.routes()
+	for _, tc := range []struct {
+		path, ctype string
+	}{
+		{"/assets/donate-alipay.jpg", "image/jpeg"},
+		{"/assets/donate-wechat.png", "image/png"},
+	} {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != 200 || rec.Body.Len() < 10000 {
+			t.Fatalf("%s status=%d len=%d", tc.path, rec.Code, rec.Body.Len())
+		}
+		if ct := rec.Header().Get("Content-Type"); ct != tc.ctype {
+			t.Fatalf("%s content-type=%q", tc.path, ct)
+		}
 	}
 }

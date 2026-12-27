@@ -249,14 +249,23 @@ type uiApp struct {
 	ws *webShare
 	ls *localSendService
 
-	// 投屏（ADB + scrcpy 协议，自研客户端）
-	mirror *mirrorManager
+	// 投屏（ADB + scrcpy 协议，自研客户端）、DLNA 媒体投屏与系统无线投屏（Miracast）
+	mirror     *mirrorManager
+	dlna       *dlnaService
+	systemCast *systemCastManager
 
 	// 局域网 mDNS 嗅探（识别小米澎湃互联 / 小米互联广播，见 mdns.go）
 	mdns *mdnsWatcher
 
 	// 临时专属通道（Windows 移动热点直连）
 	hot *hotspotManager
+
+	// 资源管理器右键「用光埠快传发送」的待发送队列
+	pendingSend *pendingSendStore
+
+	// 4 位一次性配对码 + 持久低功耗剪贴板同步
+	pair *pairManager
+	clip *clipSyncManager
 }
 
 func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir string, linger time.Duration) *uiApp {
@@ -293,8 +302,13 @@ func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir str
 	a.ws = newWebShare(a)
 	a.ls = newLocalSendService(a)
 	a.mirror = newMirrorManager(a)
+	a.dlna = newDLNAService(a)
+	a.systemCast = newSystemCastManager(a)
 	a.mdns = newMDNSWatcher(a)
 	a.hot = newHotspotManager(a)
+	a.pendingSend = &pendingSendStore{}
+	a.clip = newClipSyncManager(a)
+	a.pair = newPairManager(a)
 	return a
 }
 
@@ -382,6 +396,12 @@ func (a *uiApp) run() {
 			fmt.Fprintln(os.Stderr, "[ui] 启动 LocalSend 兼容服务失败:", err)
 		}
 	}
+	// DLNA 媒体投屏接收（华为视频 / 图库 / 音乐等 App 的投屏按钮）：默认随软件开启。
+	if a.dlna != nil && !a.dlna.isOff() {
+		if err := a.dlna.start(); err != nil && a.c.debug {
+			fmt.Fprintln(os.Stderr, "[ui] 启动 DLNA 投屏接收失败:", err)
+		}
+	}
 	// mDNS 嗅探：只听不发文件，用于识别附近的小米（澎湃互联）等品牌设备。
 	if a.mdns != nil {
 		a.mdns.start()
@@ -390,6 +410,12 @@ func (a *uiApp) run() {
 	go a.smbDiscoveryLoop()
 	go a.lanWatchLoop()
 	go a.idleJanitor()
+	if a.clip != nil {
+		a.clip.start()
+	}
+	if a.pair != nil {
+		go a.pair.startJanitor()
+	}
 	// 上次异常退出留下的“光埠快传”临时热点：启动后异步清理，不动用户自己的热点。
 	if hotspotPlatformSupported() {
 		go func() { _ = hotspotPlatformCleanup() }()
@@ -554,11 +580,23 @@ func (a *uiApp) kickSMB() {
 }
 
 func (a *uiApp) shutdown() {
+	if a.pair != nil {
+		a.pair.stopForQuit()
+	}
+	if a.clip != nil {
+		a.clip.stop()
+	}
 	if a.hot != nil {
 		a.hot.stopForQuit()
 	}
 	if a.mirror != nil {
 		a.mirror.shutdown()
+	}
+	if a.dlna != nil {
+		a.dlna.stopForQuit()
+	}
+	if a.systemCast != nil {
+		a.systemCast.stopForQuit()
 	}
 	if a.mdns != nil {
 		a.mdns.close()
@@ -1668,6 +1706,10 @@ func (a *uiApp) statePayload() map[string]any {
 		"localsend":        a.localSendInfo(),
 		"mirror":           a.mirror.info(),
 		"hotspot":          a.hot.snapshot(),
+		"dlna":             a.dlna.info(),
+		"systemcast":       a.systemCast.info(),
+		"pair":             a.pair.snapshot(),
+		"clip":             a.clip.snapshot(),
 	}
 }
 
@@ -1689,6 +1731,11 @@ func (a *uiApp) routes() http.Handler {
 	mux.HandleFunc("/api/hotspot/start", a.handleHotspotStart)
 	mux.HandleFunc("/api/hotspot/stop", a.handleHotspotStop)
 	mux.HandleFunc("/api/hotspot/qr", a.handleHotspotQR)
+	mux.HandleFunc("/api/send/enqueue", a.handleSendEnqueue)
+	mux.HandleFunc("/api/send/pending", a.handlePendingSend)
+	mux.HandleFunc("/api/send/pending/ack", a.handlePendingAck)
+	a.pair.routes(mux)
+	a.clip.routes(mux)
 	mux.HandleFunc("/api/receive/start", a.handleRxStart)
 	mux.HandleFunc("/api/receive/stop", a.handleRxStop)
 	mux.HandleFunc("/api/receive/answer", a.handleRxAnswer)
@@ -1711,6 +1758,8 @@ func (a *uiApp) routes() http.Handler {
 	mux.HandleFunc("/api/quit", a.handleQuit)
 	a.aboutRoutes(mux)
 	a.mirrorRoutes(mux)
+	a.dlnaRoutes(mux)
+	a.systemCast.routes(mux)
 	return mux
 }
 

@@ -221,6 +221,10 @@ func (a *uiApp) startWebShare() error {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/w/"+token+"/", a.handleWebShare)
+	if a.pair != nil {
+		// 配对码直连：/pair 手机配对页、/pair/ws 低功耗常连、/pair/api/claim 领令牌。
+		a.pair.registerOnWebShare(mux)
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "光埠快传 网页互传：请使用二维码或链接中的完整地址访问", http.StatusNotFound)
 	})

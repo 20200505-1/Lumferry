@@ -20,9 +20,10 @@ type appConfig struct {
 	AutoStart  bool   `json:"autoStart,omitempty"`
 	// ScanOff 为 true 表示用户把雷达“扫描附近设备”的开关关掉了（默认开启）。
 	ScanOff bool `json:"scanOff,omitempty"`
-	// WebShareOff / LocalSendOff：网页互传、LocalSend 兼容服务的开关（默认开启）。
+	// WebShareOff / LocalSendOff / DLNAOff：网页互传、LocalSend 兼容服务、DLNA 投屏接收的开关（默认开启）。
 	WebShareOff  bool `json:"webShareOff,omitempty"`
 	LocalSendOff bool `json:"localSendOff,omitempty"`
+	DLNAOff      bool `json:"dlnaOff,omitempty"`
 	// LANAddress：用户在设置里指定的局域网网卡地址（空 = 自动）。改后重启生效。
 	LANAddress string `json:"lanAddress,omitempty"`
 	// SaveDir：用户自定义的“收到的文件保存位置”（绝对路径；空 = 默认的 received 文件夹）。
@@ -35,6 +36,8 @@ type appConfig struct {
 	BgBlur int    `json:"bgBlur,omitempty"`
 	// CloseAction：点窗口右上角关闭时的行为（空 = 每次询问；tray = 最小化到托盘后台运行；quit = 彻底退出）。
 	CloseAction string `json:"closeAction,omitempty"`
+	// ShellMenuOff：关闭资源管理器右键「用光埠快传发送」（默认开启，启动时自动登记）。
+	ShellMenuOff bool `json:"shellMenuOff,omitempty"`
 }
 
 var configMu sync.Mutex
