@@ -580,8 +580,11 @@ func (ls *localSendService) handleAnnounce(dev *lsDevice, ip string) {
 	}
 	announce := d.Announce
 	d.Announce = false
-	// 不能按 IP 过滤“本机地址”：同机上装的其它 LocalSend 兼容程序（如极光妙传）
-	// 源地址就是本机 LAN IP；自己的回环公告只按 fingerprint 排除（见上方）。
+	// 本机任意网卡地址发来的公告都属于“同一台电脑”（包括本软件自己、热点网卡
+	// 上的回环公告，以及同机安装的其它 LocalSend 兼容程序），不应出现在附近设备里。
+	if isLocalHostIP(net.ParseIP(ip)) {
+		return
+	}
 	if changed := ls.addPeer(ip, &d); changed {
 		go ls.app.publishDevices()
 	}
@@ -599,7 +602,7 @@ func (ls *localSendService) ownFingerprint() string {
 
 // addPeer 记录/刷新一个 LocalSend 设备；返回设备信息是否有变化（用于推送雷达）。
 func (ls *localSendService) addPeer(ip string, dev *lsDevice) bool {
-	if ip == "" {
+	if ip == "" || isLocalHostIP(net.ParseIP(ip)) {
 		return false
 	}
 	d := *dev
@@ -644,6 +647,70 @@ func (ls *localSendService) addPeer(ip string, dev *lsDevice) bool {
 	}
 	ls.peers[key] = &lsPeer{Info: d, IP: ip, LastSeen: now}
 	return changed
+}
+
+// localHostIPSet 返回本机所有非回环 IPv4 网卡地址的集合（WLAN、以太网、
+// 移动热点、虚拟网卡都算本机）。每次实时枚举，热点开关后无需重启。
+func localHostIPSet() map[string]bool {
+	out := map[string]bool{}
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return out
+	}
+	for _, a := range addrs {
+		var aip net.IP
+		switch v := a.(type) {
+		case *net.IPNet:
+			aip = v.IP
+		case *net.IPAddr:
+			aip = v.IP
+		}
+		if a4 := aip.To4(); a4 != nil && !a4.IsLoopback() {
+			out[a4.String()] = true
+		}
+	}
+	return out
+}
+
+// uiDeviceIP 从 uiDevice 的 IP 字段或 Host（裸 IP / IP:端口 / ls:IP:端口）
+// 中提取地址，用于剔除本机自身的设备条目。
+func uiDeviceIP(d uiDevice) net.IP {
+	if ip := net.ParseIP(strings.TrimSpace(d.IP)); ip != nil {
+		return ip
+	}
+	h := strings.TrimSpace(d.Host)
+	h = strings.TrimPrefix(h, "ls:")
+	h = strings.TrimPrefix(h, "smb:")
+	if host, _, err := net.SplitHostPort(h); err == nil {
+		h = host
+	}
+	return net.ParseIP(strings.Trim(h, "[]"))
+}
+
+// isLocalHostIP 报告 ip 是否属于本机任意一张网卡（热点/虚拟网卡也算本机）。
+// 回环地址不参与过滤：单元测试与同机自测会用 127.0.0.1 模拟远端设备。
+func isLocalHostIP(ip net.IP) bool {
+	ip4 := ip.To4()
+	if ip4 == nil || ip4.IsLoopback() {
+		return false
+	}
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return false
+	}
+	for _, a := range addrs {
+		var aip net.IP
+		switch v := a.(type) {
+		case *net.IPNet:
+			aip = v.IP
+		case *net.IPAddr:
+			aip = v.IP
+		}
+		if a4 := aip.To4(); a4 != nil && a4.Equal(ip4) {
+			return true
+		}
+	}
+	return false
 }
 
 func portOr(p, def int) int {
@@ -954,8 +1021,8 @@ func (ls *localSendService) registerPeer(ip string, port int, protocol, fingerpr
 func lsKind(deviceType, model string) string {
 	switch strings.ToLower(deviceType) {
 	case "mobile":
-		lm := strings.ToLower(model)
-		if strings.Contains(lm, "pad") || strings.Contains(lm, "tablet") {
+		// 手机端的 deviceModel 常填厂商/型号（如 GOT-W09、MatePad Pro），统一按同一套形态证据识别平板。
+		if ev := nearbyKindEvidence("", model); ev == "tablet" {
 			return "tablet"
 		}
 		return "phone"
@@ -979,6 +1046,9 @@ func (ls *localSendService) deviceSnapshots() []uiDevice {
 		if now-p.LastSeen > int64(lsPeerTTL/time.Millisecond) {
 			continue
 		}
+		if isLocalHostIP(net.ParseIP(p.IP)) {
+			continue // 网卡热切换后再次兜底过滤本机来源
+		}
 		port := portOr(p.Info.Port, lsDefaultPort)
 		proto := p.Info.Protocol
 		if proto == "" {
@@ -990,7 +1060,7 @@ func (ls *localSendService) deviceSnapshots() []uiDevice {
 			Port:        port,
 			Name:        p.Info.Alias,
 			Brand:       "LocalSend",
-			Kind:        lsKind(p.Info.DeviceType, p.Info.DeviceModel),
+			Kind:        lsKind(p.Info.DeviceType, p.Info.DeviceModel+" "+p.Info.Alias),
 			Version:     p.Info.Version,
 			Source:      "localsend",
 			Fingerprint: p.Info.Fingerprint,

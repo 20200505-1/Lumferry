@@ -183,48 +183,83 @@ func outboundIPv4() net.IP {
 	return ua.IP.To4()
 }
 
-// detectLAN picks the primary private IPv4 interface: a Wi-Fi adapter that holds
-// the default route (家里 Wi-Fi) first, then any Wi-Fi adapter, then the adapter
-// holding the default route (有线), then the first candidate. 手机一般连的是
-// Wi-Fi / 电脑热点，所以主网卡（界面显示的地址、网页互传默认二维码、LocalSend
-// 身份）优先落在 Wi-Fi 类网卡上；其余在线网卡由 resolveLANs 一并启用，主网卡只
-// 决定默认显示。
-func detectLAN() (*lanInfo, error) {
-	candidates := collectLANs()
-	if len(candidates) == 0 {
-		return nil, errors.New("找不到可用的私有 IPv4 网卡，请用 -address 指定")
-	}
-	out := outboundIPv4()
-	if out != nil {
-		for _, c := range candidates {
-			if isWLANIfaceName(c.Name) && c.Address == out.String() {
-				return c, nil
-			}
+// isHotspotGatewayIP 判断是否为 Windows 移动热点（ICS）固定网关网段地址。
+func isHotspotGatewayIP(addr string) bool {
+	return strings.HasPrefix(addr, "192.168.137.")
+}
+
+// autoLANs 返回自动模式下参与启用的网卡：默认排除 Windows 移动热点关闭后
+// 可能残留在虚拟网卡上的 192.168.137.* 地址；若机器只剩这一张网卡则保留兜底。
+func autoLANs() []*lanInfo {
+	all := collectLANs()
+	kept := make([]*lanInfo, 0, len(all))
+	for _, l := range all {
+		if l != nil && !isHotspotGatewayIP(l.Address) {
+			kept = append(kept, l)
 		}
 	}
-	// 2) 任意 WLAN 类网卡；其中优先不是 Windows 移动热点的那张（热点网关固定 192.168.137.1）。
+	if len(kept) == 0 {
+		return all
+	}
+	return kept
+}
+
+// detectLAN picks the primary private IPv4 interface: a Wi-Fi adapter that holds
+// the default route (家里 Wi-Fi) first, then any non-hotspot Wi-Fi adapter, then
+// the adapter holding the default route (有线), then any non-hotspot adapter,
+// then the first candidate. 手机一般连的是 Wi-Fi / 电脑热点，所以主网卡（界面显示
+// 的地址、网页互传默认二维码、LocalSend 身份）优先落在 Wi-Fi 类网卡上；但
+// Windows 移动热点关闭后常会把 192.168.137.1 残留在虚拟网卡上，不能被它抢占
+// 主网卡，否则界面与二维码会显示一个手机连不上的地址。
+func detectLAN() (*lanInfo, error) {
+	if l := detectLANFrom(collectLANs(), outboundIPv4()); l != nil {
+		return l, nil
+	}
+	return nil, errors.New("找不到可用的私有 IPv4 网卡，请用 -address 指定")
+}
+
+// detectLANFrom 从给定候选网卡中按优先级选出主网卡；out 为默认路由出口 IPv4（可为 nil）。
+func detectLANFrom(candidates []*lanInfo, out net.IP) *lanInfo {
+	if len(candidates) == 0 {
+		return nil
+	}
 	var wlans []*lanInfo
 	for _, c := range candidates {
-		if isWLANIfaceName(c.Name) {
+		if c != nil && isWLANIfaceName(c.Name) {
 			wlans = append(wlans, c)
 		}
 	}
-	for _, c := range wlans {
-		if !strings.HasPrefix(c.Address, "192.168.137.") {
-			return c, nil
-		}
-	}
-	if len(wlans) > 0 {
-		return wlans[0], nil
-	}
 	if out != nil {
-		for _, c := range candidates {
+		for _, c := range wlans {
 			if c.Address == out.String() {
-				return c, nil
+				return c
 			}
 		}
 	}
-	return candidates[0], nil
+	// 2) 任意不是 Windows 移动热点残留地址的 WLAN 类网卡。
+	for _, c := range wlans {
+		if !isHotspotGatewayIP(c.Address) {
+			return c
+		}
+	}
+	// 3) 默认路由所在的网卡（典型为有线/以太网）。
+	if out != nil {
+		for _, c := range candidates {
+			if c != nil && c.Address == out.String() {
+				return c
+			}
+		}
+	}
+	// 4) 任意不是热点残留地址的网卡，避免只有 192.168.137.* 时仍优先选它。
+	for _, c := range candidates {
+		if c != nil && !isHotspotGatewayIP(c.Address) {
+			return c
+		}
+	}
+	if len(wlans) > 0 {
+		return wlans[0]
+	}
+	return candidates[0]
 }
 
 func lanFromAddress(addr string, prefix int) (*lanInfo, error) {

@@ -171,7 +171,7 @@ func TestAboutEndpoint(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["version"] != "0.1.12" {
+	if payload["version"] != appVersion {
 		t.Fatalf("version=%v", payload["version"])
 	}
 	donate, ok := payload["donate"].(map[string]any)

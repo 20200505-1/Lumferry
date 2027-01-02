@@ -695,13 +695,13 @@ func (a *uiApp) handleUpdateRestart(w http.ResponseWriter, r *http.Request) {
 	}()
 }
 
-// writeUpdateScript 生成覆盖式更新脚本：只替换 exe 本体，不改动同目录其他文件，
+// writeUpdateScript 生成「先清旧版再覆盖」更新脚本：按当前 exe 文件名动态等待退出并强制结束残留进程，
+// 删除原安装的 exe 后再写入新版，并清理历史备份/旧程序名残留；不改动同目录其他工具与用户文件，
 // 也不触碰 %LOCALAPPDATA%\Lumferry 下的配置、身份、保存目录设置和已收到文件。
 func writeUpdateScript(dir, exe, staged string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	backup := filepath.Join(dir, "LinkBeam.exe.bak")
 	logPath := filepath.Join(dir, "apply.log")
 	scriptPath := filepath.Join(dir, "apply_update.ps1")
 	q := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
@@ -709,29 +709,54 @@ func writeUpdateScript(dir, exe, staged string) (string, error) {
 	script := `$ErrorActionPreference = 'Stop'
 $exe = ` + q(exe) + `
 $staged = ` + q(staged) + `
-$backup = ` + q(backup) + `
 $log = ` + q(logPath) + `
 $wd = ` + q(workdir) + `
+$name = [IO.Path]::GetFileName($exe)
 function Write-UpdateLog([string]$m) {
   try { Add-Content -LiteralPath $log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding UTF8 } catch {}
 }
-Write-UpdateLog "update helper started"
+function Get-Running {
+  $safe = $name.Replace("'", "''")
+  return @(Get-CimInstance Win32_Process -Filter ("Name='" + $safe + "'") -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and ($_.ExecutablePath -ieq $exe) })
+}
+Write-UpdateLog ("update helper started: " + $name)
 $deadline = (Get-Date).AddSeconds(25)
 while ((Get-Date) -lt $deadline) {
-  $procs = @(Get-CimInstance Win32_Process -Filter "Name='LinkBeam.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and ($_.ExecutablePath -ieq $exe) })
-  if ($procs.Count -eq 0) { break }
+  if ((Get-Running).Count -eq 0) { break }
   Start-Sleep -Milliseconds 250
 }
-$procs = @(Get-CimInstance Win32_Process -Filter "Name='LinkBeam.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and ($_.ExecutablePath -ieq $exe) })
-foreach ($p in $procs) {
+foreach ($p in (Get-Running)) {
   try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue; Write-UpdateLog ("stopped pid " + $p.ProcessId) } catch {}
 }
 Start-Sleep -Milliseconds 500
-try { Copy-Item -LiteralPath $exe -Destination $backup -Force } catch { Write-UpdateLog ("backup skipped: " + $_.Exception.Message) }
+
+# 1) 先删除原安装的旧版本 exe；被占用时退化为改名到 .old 后继续覆盖。
+$removed = $false
+for ($i = 0; $i -lt 20; $i++) {
+  try {
+    if (Test-Path -LiteralPath $exe) { Remove-Item -LiteralPath $exe -Force -ErrorAction Stop }
+    $removed = $true
+    Write-UpdateLog ("removed old " + $name)
+    break
+  } catch {
+    Write-UpdateLog ("remove retry " + $i + ": " + $_.Exception.Message)
+    Start-Sleep -Milliseconds 300
+  }
+}
+if (-not $removed) {
+  try {
+    Move-Item -LiteralPath $exe -Destination ($exe + '.old') -Force -ErrorAction Stop
+    Write-UpdateLog ("old " + $name + " moved aside")
+  } catch {
+    Write-UpdateLog ("move aside skipped: " + $_.Exception.Message)
+  }
+}
+
+# 2) 写入新版 exe 并校验大小。
 $ok = $false
 for ($i = 0; $i -lt 20; $i++) {
   try {
-    Copy-Item -LiteralPath $staged -Destination $exe -Force
+    Copy-Item -LiteralPath $staged -Destination $exe -Force -ErrorAction Stop
     $ok = $true
     break
   } catch {
@@ -741,10 +766,28 @@ for ($i = 0; $i -lt 20; $i++) {
 }
 if (-not $ok) {
   Write-UpdateLog "update FAILED: could not replace exe"
+  if (-not (Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath ($exe + '.old'))) {
+    try { Move-Item -LiteralPath ($exe + '.old') -Destination $exe -Force -ErrorAction Stop; Write-UpdateLog "restored previous exe" } catch {}
+  }
   exit 1
 }
 Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
-Write-UpdateLog "replaced LinkBeam.exe; launching"
+
+# 3) 清理旧备份、被挪开的旧版以及迁移前的旧程序名残留（不删除当前 exe 与其他工具）。
+$stale = @(($name + '.bak'), ($name + '.old'), 'LinkBeam.exe.bak', 'LinkBeam.exe.old', 'Lumferry.exe.bak')
+if ($name -ine 'LinkBeam.exe') { $stale += 'LinkBeam.exe' }
+foreach ($f in $stale) {
+  $p = Join-Path $wd $f
+  if (($p -ine $exe) -and (Test-Path -LiteralPath $p)) {
+    try {
+      Remove-Item -LiteralPath $p -Force -ErrorAction Stop
+      Write-UpdateLog ("removed stale: " + $f)
+    } catch {
+      Write-UpdateLog ("stale cleanup skipped (" + $f + "): " + $_.Exception.Message)
+    }
+  }
+}
+Write-UpdateLog ("replaced " + $name + "; launching")
 Start-Process -FilePath $exe -WorkingDirectory $wd
 exit 0
 `

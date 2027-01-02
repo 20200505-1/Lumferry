@@ -1,0 +1,10 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "光埠快传 HarmonyOS NEXT 协同入口模块",
+  "main": "",
+  "author": "Lumferry",
+  "license": "GPL-3.0-only",
+  "dependencies": {},
+  "types": "types/liblumferry_capture/index.d.ts"
+}

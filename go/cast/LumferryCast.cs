@@ -892,7 +892,7 @@ internal sealed class HdcBridge : IDisposable
                 lock (_sync) { last = _lastScreenTick; }
                 if (unchecked(Environment.TickCount - last) > 15000) RefreshScreen(cur);
             }
-            _wake.WaitOne(cur == "" ? 2500 : 6000);
+            _wake.WaitOne(cur == "" ? 8000 : 6000);
         }
     }
 
@@ -1521,7 +1521,7 @@ internal sealed class CastForm : Form
         _previewPath = previewPath ?? "";
         _demoHdc = demoHdc;
         using (Graphics g = CreateGraphics()) { _ui = Math.Max(1f, g.DpiX / 96f); }
-        _preset = _presets[2];
+        _preset = _presets[0]; // 默认标准 720P / 8 Mbps：无线投屏优先低延迟、少卡顿
         LoadPrefs();
 
         Text = WindowTitle;
@@ -2015,12 +2015,23 @@ internal sealed class CastForm : Form
     private void ApplyQuality(MiracastReceiverConnection c)
     {
         if (c == null) return;
+        MiracastReceiverStreamControl sc = null;
+        MiracastReceiverVideoStreamSettings vs = null;
         try
         {
-            MiracastReceiverStreamControl sc = c.StreamControl;
+            sc = c.StreamControl;
             if (sc == null) { _suggested = false; _suggestedText = "系统未提供码率控制接口"; return; }
-            MiracastReceiverVideoStreamSettings vs = sc.GetVideoStreamSettings();
+            vs = sc.GetVideoStreamSettings();
             if (vs == null) { _suggested = false; _suggestedText = "系统未返回当前视频流设置"; return; }
+        }
+        catch (Exception ex)
+        {
+            _suggested = false;
+            _suggestedText = "读取视频流设置失败：0x" + ex.HResult.ToString("X8");
+            return;
+        }
+        try
+        {
             SizeInt32 size = new SizeInt32();
             size.Width = _preset.Width;
             size.Height = _preset.Height;
@@ -2036,8 +2047,27 @@ internal sealed class CastForm : Form
         catch (Exception ex)
         {
             _suggested = false;
-            _suggestedText = "画质建议未发送：" + ex.Message;
+            _suggestedText = "画质建议未发送：0x" + ex.HResult.ToString("X8");
         }
+    }
+
+    // 画质建议要在关联的 MediaPlayerElement 开始播放后再发送，且首帧后稍等重试一次，
+    // 否则系统接口会返回 0x8000FFFF（调用时机过早），码率/分辨率建议不会生效。
+    private void ScheduleQualityApply(int delayMs)
+    {
+        System.Threading.Timer t = null;
+        t = new System.Threading.Timer(delegate(object state)
+        {
+            try { if (t != null) t.Dispose(); } catch { }
+            RunOnUi(delegate
+            {
+                if (_connection != null && _state == "streaming")
+                {
+                    ApplyQuality(_connection);
+                    WriteState();
+                }
+            });
+        }, null, dueTime: Math.Max(50, delayMs), period: System.Threading.Timeout.Infinite);
     }
 
     private void PlaySource(MediaSource source, bool fromMiracast)
@@ -2050,8 +2080,16 @@ internal sealed class CastForm : Form
         {
             if (_player.MediaPlayer != null)
             {
+                // 实时播放模式：关闭多余缓冲，降低投屏端到端延迟并减少卡顿。
+                try { _player.MediaPlayer.RealTimePlayback = true; } catch { }
                 _player.MediaPlayer.AutoPlay = true;
-                if (fromMiracast) _player.MediaPlayer.Play();
+                if (fromMiracast)
+                {
+                    _player.MediaPlayer.Play();
+                    ScheduleQualityApply(450);
+                    ScheduleQualityApply(1800);
+                    ScheduleQualityApply(3800);
+                }
             }
         }
         catch { }
@@ -2186,8 +2224,40 @@ internal sealed class CastForm : Form
             try { action = File.ReadAllText(CastPaths.ActionFile, Encoding.UTF8).Trim(); } catch { return; }
             try { File.Delete(CastPaths.ActionFile); } catch { }
             if (action == "quick-connect") BeginQuickConnect();
+            else if (action == "open-control") BeginOpenControl();
         }
         catch { }
+    }
+
+    private void BeginOpenControl()
+    {
+        if (_quickDialogOpen) return;
+        try
+        {
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Show();
+            Activate();
+            BringToFront();
+        }
+        catch { }
+        if (_hdc != null && _hdc.IsConnected)
+        {
+            _quickPendingSince = 0;
+            ShowNotice("协同控制已连接：可用鼠标点按/滑动控制手机，并把文件拖进画面", 6);
+            RefreshControlUi(true);
+            WriteState();
+            return;
+        }
+        _quickPendingSince = 0;
+        _quickDialogOpen = true;
+        try { OpenConnectDialog(false); }
+        finally { _quickDialogOpen = false; }
+        if (_hdc != null && _hdc.IsConnected)
+        {
+            ShowNotice("协同控制已连接：可用鼠标点按/滑动控制手机，并把文件拖进画面", 6);
+            RefreshControlUi(true);
+            WriteState();
+        }
     }
 
     private void BeginQuickConnect()
@@ -2584,7 +2654,7 @@ internal sealed class CastForm : Form
             else if (_state == "error") { text = "接收器异常"; fill = Color.FromArgb(255, 232, 235); fore = Color.FromArgb(164, 43, 55); dot = Color.FromArgb(229, 72, 88); }
             else { text = "已停止"; fill = Color.FromArgb(235, 240, 246); fore = Color.FromArgb(80, 98, 120); dot = Color.FromArgb(140, 156, 176); }
             _pill.SetState(text, fill, fore, dot);
-            LayoutChrome();
+            if (layout) LayoutChrome();
 
             _idle.TitleText = _state == "error" ? "接收器未能启动" : (_state == "connected" ? "手机正在连接…" : "等待手机投屏");
             _idle.SubText = _state == "connected"

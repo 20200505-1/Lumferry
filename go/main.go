@@ -54,7 +54,7 @@ func (c *commonFlags) resolveLANs() ([]*lanInfo, error) {
 		}
 		return []*lanInfo{l}, nil
 	}
-	all := collectLANs()
+	all := autoLANs()
 	if len(all) == 0 {
 		return nil, errors.New("找不到可用的私有 IPv4 网卡，请用 -address 指定")
 	}
@@ -68,9 +68,9 @@ func (c *commonFlags) resolveLANs() ([]*lanInfo, error) {
 			return []*lanInfo{l}, nil
 		}
 	}
-	primary, err := detectLAN()
-	if err != nil {
-		return nil, err
+	primary := detectLANFrom(all, outboundIPv4())
+	if primary == nil {
+		primary = all[0]
 	}
 	out := []*lanInfo{primary}
 	for _, l := range all {
@@ -155,6 +155,12 @@ func main() {
 			url = args[1]
 		}
 		os.Exit(runAskWindow(url))
+	case "-share-child":
+		url := ""
+		if len(args) > 1 {
+			url = args[1]
+		}
+		os.Exit(runShareWindow(url))
 	case "--send", "-send":
 		// 资源管理器右键菜单：把选中文件/文件夹加入待发送列表并唤起窗口。
 		os.Exit(shellSendMain(args[1:]))

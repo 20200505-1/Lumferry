@@ -31,10 +31,10 @@ func TestEmbeddedBrandIconNew(t *testing.T) {
 	if c := rgba.RGBAAt(512, 2); c.A != 255 {
 		t.Fatalf("图标顶部中心应不透明，alpha=%d", c.A)
 	}
-	// 新版是更亮的浅蓝底（旧版中心偏深蓝紫）：B 高、R 不低
+	// 加深后的天青蓝品牌底（旧版浅蓝 R≈158）：保持天青蓝相，但蓝通道高、红通道适中、不过亮
 	c := rgba.RGBAAt(512, 512)
-	if c.A != 255 || c.R < 120 || c.B < 220 {
-		t.Fatalf("图标中心颜色不像新版浅蓝渐变: %+v", c)
+	if c.A != 255 || c.R > 125 || c.G < 120 || c.G > 190 || c.B < 200 {
+		t.Fatalf("图标中心颜色不像加深后的天青蓝渐变: %+v", c)
 	}
 }
 

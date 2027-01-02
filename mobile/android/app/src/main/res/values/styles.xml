@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#EAF3FF</item>
+        <item name="android:navigationBarColor">#F3F8FF</item>
+        <item name="android:windowBackground">@drawable/bg_page</item>
+        <item name="android:colorAccent">#2F7BFF</item>
+    </style>
+
+    <!-- 系统分享详情页：透明底 + 系统调暗，页面自绘底部蓝白玻璃卡片 -->
+    <style name="ShareTargetTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#2F7BFF</item>
+    </style>
+</resources>

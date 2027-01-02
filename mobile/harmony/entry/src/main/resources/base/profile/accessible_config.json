@@ -1,0 +1,20 @@
+{
+  "accessibilityCapabilities": [
+    "retrieve",
+    "gesture"
+  ],
+  "accessibilityAbilityTypes": [
+    "generic"
+  ],
+  "accessibilityEventTypes": [
+    "click",
+    "longClick",
+    "select",
+    "focus",
+    "textUpdate",
+    "scroll"
+  ],
+  "notificationTimeout": 100,
+  "accessibilityDescription": "$string:accessibility_desc",
+  "accessibilityLabel": "$string:accessibility_label"
+}

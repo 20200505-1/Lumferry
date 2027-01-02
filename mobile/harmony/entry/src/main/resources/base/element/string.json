@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "光埠快传多屏协同"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "光埠快传 · 多屏协同"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "光埠快传"
+    },
+    {
+      "name": "accessibility_label",
+      "value": "光埠快传 · 电脑远程控制"
+    },
+    {
+      "name": "accessibility_desc",
+      "value": "允许已连接的电脑远程点击、滑动和按键操作这台手机"
+    },
+    {
+      "name": "share_ability_desc",
+      "value": "分享文件、链接或文字到已配对的电脑"
+    }
+  ]
+}

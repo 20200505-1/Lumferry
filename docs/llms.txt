@@ -1,6 +1,6 @@
 # 光埠快传 Lumferry
 
-> 光埠快传（Lumferry）是免安装的 Windows 局域网互传、扫码网页互传与投屏工具。一个窗口聚合华为分享、共享至电脑、LocalSend 兼容、浏览器扫码网页互传、跨品牌设备雷达、手机投屏与鼠标反向控制；0.1.12 新增自研 Miracast 无线显示接收端、DLNA 媒体投屏、华为终端超级终端拖拽协同与 HDC 协同控制，并在设置 → 关于与更新加入感谢捐赠与 GitHub Issues 反馈入口。GPL-3.0-only 开源，文件本地直连，网页互传端到端加密。
+> 光埠快传（Lumferry）是免安装的 Windows 局域网互传、扫码网页互传与投屏工具。一个窗口聚合华为分享、共享至电脑、LocalSend 兼容、浏览器扫码网页互传、跨品牌设备雷达、手机投屏与鼠标反向控制；0.1.23 新增 Android / HarmonyOS NEXT 双端协同（协议 v3 端到端加密）、Wi-Fi + 蓝牙匿名附近发现与手机 / 平板直传、设备形态识别、桌面图标守护，并将小米互联融合为默认关闭的内置可选插件。GPL-3.0-only 开源，文件本地直连，网页互传与 App 协同端到端加密。
 
 ## 官方入口
 
@@ -8,20 +8,20 @@
 - GitHub 仓库：https://github.com/20200505-1/Lumferry
 - Gitee 开源镜像：https://gitee.com/MrZhaoik/Lumferry
 - Gitee 镜像仓库与发行版：https://gitee.com/MrZhaoik/Lumferry/releases
-- v0.1.12 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.12
-- Windows 免安装完整包下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.12.zip
-- 主程序单文件下载（软件内更新使用）：https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.12.exe
+- v0.1.23 发布页：https://github.com/20200505-1/Lumferry/releases/tag/v0.1.23
+- Windows 免安装完整包下载：https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.23.zip
+- 主程序单文件下载（软件内更新使用）：https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.23.exe
 - 更新清单：https://20200505-1.github.io/Lumferry/latest.json
-- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/SHA256SUMS.txt
+- 校验和：https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/SHA256SUMS.txt
 
 ## 关键信息
 
 - 名称：光埠快传 Lumferry（别名：光埠快传、Lumferry）
-- 平台：Windows 10 / 11 x64，免安装绿色版（完整压缩包约 12.5 MB，解压即用，内含投屏接收端与 HDC 协同组件）
-- 版本：0.1.12
+- 平台：Windows 10 / 11 x64，免安装绿色版（完整压缩包约 16.7 MB，解压即用，内含投屏接收端与 HDC 协同组件）；仓库同时提供 Android / HarmonyOS NEXT 客户端源码
+- 版本：0.1.23
 - 开源许可：GPL-3.0-only
-- 核心技术：Go、HTML/CSS/JavaScript、WebView2
-- 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（WebRTC + TweetNaCl 端到端加密）、调试投屏（scrcpy 协议 + WebCodecs 解码，五档画质与声音同步）、系统级投屏（自研 Miracast 接收端 + DLNA 媒体投屏）、华为终端超级终端拖拽协同与 HDC 协同控制、剪贴板同步、全局置顶传输确认弹窗、临时专属通道热点直连、实时速度与剩余时间、增量自更新；提供 0.1.11 / 0.1.10 / 0.1.9 → 0.1.12 增量补丁
+- 核心技术：Go、HTML/CSS/JavaScript、WebView2、Android（Java）、HarmonyOS NEXT（ArkTS / C++）
+- 功能：华为分享兼容、共享至电脑、LocalSend v2、扫码网页互传（LB-E2E v1 端到端加密）、光埠快传 App 协同（协议 v3 端到端加密、无需 ADB、屏幕共享 / 鼠标键盘触控 / 剪贴板 / 文件 / 链接）、附近匿名发现（Wi-Fi + 蓝牙、本机独立 ID、每 10 分钟轮换匿名标签）、手机 / 平板直传、手机 / 平板 / 电脑 / 电视形态识别、调试投屏（scrcpy 协议 + WebCodecs 解码，五档画质与声音同步）、系统级投屏（自研 Miracast 接收端 + DLNA 媒体投屏）、华为终端超级终端拖拽协同与 HDC 协同控制、剪贴板同步、全局置顶传输确认弹窗、临时专属通道热点直连、实时速度与剩余时间、桌面图标添加 / 监测 / 修复、小米互联内置可选插件（基于 MIT 开源的裁剪重编译无界面引擎，默认关闭，自有接收确认界面）、增量自更新；提供 0.1.12 / 0.1.11 / 0.1.10 / 0.1.9 → 0.1.23 增量补丁
 - 关于与捐赠：设置 → 关于与更新 提供「感谢捐赠」专区（支付宝 / 微信收款码与感谢说明）和问题反馈指引；捐赠完全自愿，不影响任何功能
-- 隐私：文件只在局域网直连传输，不经过云端；更新检查只读取公开清单
+- 隐私：文件只在局域网直连传输，不经过云端；附近匿名发现不读取硬件标识、不上传服务器；更新检查只读取公开清单
 - 下载关键词：光埠快传下载、Lumferry下载、光埠快传 Lumferry、Windows局域网互传、华为分享电脑版、LocalSend 替代、手机投屏电脑

@@ -257,18 +257,46 @@ func TestAppIconEndpoint(t *testing.T) {
 	}
 }
 
+func TestDetectLANFromSkipsGhostHotspot(t *testing.T) {
+	_, nEth, _ := net.ParseCIDR("192.168.1.0/24")
+	_, nHot, _ := net.ParseCIDR("192.168.137.0/24")
+	_, nWifi, _ := net.ParseCIDR("192.168.3.0/24")
+	eth := &lanInfo{Name: "以太网", Address: "192.168.1.3", Prefix: 24, Network: nEth}
+	hot := &lanInfo{Name: "WLAN 4", Address: "192.168.137.1", Prefix: 24, Network: nHot}
+	wifi := &lanInfo{Name: "WLAN", Address: "192.168.3.39", Prefix: 24, Network: nWifi}
+	// 仅热点残留虚拟网卡 + 默认路由有线：应选默认路由所在的以太网，而不是 192.168.137.1。
+	if got := detectLANFrom([]*lanInfo{hot, eth}, net.ParseIP("192.168.1.3")); got != eth {
+		t.Fatalf("ghost hotspot + default-route ethernet: got %v, want ethernet", got)
+	}
+	// 没有默认路由信息时，也不应优先选 192.168.137.* 热点残留地址。
+	if got := detectLANFrom([]*lanInfo{hot, eth}, nil); got != eth {
+		t.Fatalf("ghost hotspot without outbound ip: got %v, want ethernet", got)
+	}
+	// 真实 Wi-Fi 在线时保持原有偏好：优先 Wi-Fi（即使默认路由当前走在有线）。
+	if got := detectLANFrom([]*lanInfo{hot, eth, wifi}, net.ParseIP("192.168.1.3")); got != wifi {
+		t.Fatalf("active wifi + ethernet: got %v, want wifi", got)
+	}
+	// 机器只剩热点残留网卡时兜底返回它，避免找不到任何网卡。
+	if got := detectLANFrom([]*lanInfo{hot}, nil); got != hot {
+		t.Fatalf("only hotspot adapter: got %v, want hotspot fallback", got)
+	}
+	if got := detectLANFrom(nil, nil); got != nil {
+		t.Fatalf("empty candidates: got %v, want nil", got)
+	}
+}
+
 func TestResolveLANsDefaultAllAndSavedSingle(t *testing.T) {
 	t.Setenv("LOCALAPPDATA", t.TempDir())
-	all := collectLANs()
+	all := autoLANs()
 	lans, err := (&commonFlags{}).resolveLANs()
 	if err != nil {
 		t.Fatalf("resolveLANs: %v", err)
 	}
 	if len(all) > 0 && len(lans) != len(all) {
-		t.Fatalf("auto mode should enable every online LAN: got %d, online %d", len(lans), len(all))
+		t.Fatalf("auto mode should enable every usable LAN: got %d, usable %d", len(lans), len(all))
 	}
-	// 主网卡应与 detectLAN 的选择一致（有 Wi-Fi 且连通时优先是 Wi-Fi，而不是有线）。
-	if prim, perr := detectLAN(); perr == nil && len(lans) > 0 && lans[0].Address != prim.Address {
+	// 主网卡应与 detectLANFrom 的选择一致（有 Wi-Fi 且连通时优先是 Wi-Fi，而不是有线）。
+	if prim := detectLANFrom(all, outboundIPv4()); prim != nil && len(lans) > 0 && lans[0].Address != prim.Address {
 		t.Errorf("primary lan = %s, want detectLAN primary %s", lans[0].Address, prim.Address)
 	}
 	if out := outboundIPv4(); out != nil {

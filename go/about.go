@@ -156,6 +156,12 @@ func (a *uiApp) aboutPayload() map[string]any {
 			Bundled: true, Modified: "使用官方压缩版，未修改算法",
 		},
 		{
+			Name: "mi-hyperconnect-lite 2.7.0（小米互联可选内置插件）", Role: "可选内置插件 · 小米澎湃互联发现与文件/剪贴板互传协议引擎",
+			License: "MIT", Author: "Copyright (c) 2026 Aurum807",
+			URL:  "https://github.com/Aurum807/mi-hyperconnect-lite",
+			Note: "基于上游 v2.7.0（MIT）源码裁剪重编译的无界面后台引擎，内嵌于 go/assets/mi-hyperconnect-win64.zip；插件默认关闭，仅在用户于「设置 → 设备与网络 → 小米互联」启用后按需释放并运行（--daemon），不提供也不打开独立窗口，接收确认弹窗由光埠快传自己的界面完成；账号与配置由该组件保存在自己的数据目录，光埠快传会强制关闭其独立开机自启/托盘/弹窗/右键菜单并同步设备名与接收目录。", Bundled: true,
+		},
+		{
 			Name: "Microsoft Edge WebView2 Runtime", Role: "桌面界面渲染运行时（系统组件）",
 			License: "Microsoft 专有许可（不随本软件分发）",
 			Author:  "Microsoft Corporation",
@@ -186,7 +192,7 @@ func (a *uiApp) aboutPayload() map[string]any {
 			"醒目提醒：收到需要确认的传输请求时，弹出独立置顶提醒窗，即使主窗口收进托盘或被其它窗口遮挡也始终显示在最上方，可直接接收或拒绝；主窗口不再重复弹框。",
 			"多协议同屏：鸿蒙 6/7 华为分享直传、鸿蒙 4.0 共享至电脑（SMB1）、LocalSend v2 局域网闪传、浏览器扫码网页互传，四路入口统一在一个界面。",
 			"本地直连、隐私优先：文件与剪贴板只在本机与局域网设备之间流转，不经过云端、不上传任何服务器；网页互传使用 LB-E2E v1 端到端加密。",
-			"跨品牌识别：通过 mDNS / BLE 广播识别小米、OPPO、vivo、荣耀等品牌设备并给出可用操作提示，不伪装官方协议。",
+			"跨品牌识别：通过 mDNS / BLE 广播识别小米、OPPO、vivo、荣耀等品牌设备并给出可用操作提示，不伪装官方协议；另提供默认关闭的可选内置插件「小米互联」（基于 MIT 上游源码裁剪重编译的无界面协议引擎）：启用后由光埠快传在后台管理，不打开独立软件窗口，扫码登录后可同附近小米设备互传、确认接收与投屏。",
 			"投屏与反向控制：自研 Go scrcpy 协议客户端 + WebCodecs 解码，支持鼠标操作、拖拽传文件、手机剪贴板同步到电脑。",
 			"白色液态玻璃界面：主题色、自定义背景裁剪、全局一致动效，可随系统窗口自适应。",
 			"增量自更新：检查更新优先下发 LBPATCH1 二进制补丁，只传输变化部分；覆盖主程序（新版 Lumferry.exe / 旧版 LinkBeam.exe），原有配置、保存目录和互传文件保持不变。更新清单同时提供 Gitee 镜像兜底地址。",

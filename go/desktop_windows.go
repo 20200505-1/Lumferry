@@ -477,9 +477,11 @@ func desktopMain(mode string) int {
 	writeServiceState(sv.url)
 	defer os.Remove(serviceStatePath())
 	// 右键菜单在服务尚未运行时传入的文件：服务起来后立刻放进待发送队列。
+	openedForShare := false
 	if len(pendingShellSend) > 0 {
-		sv.app.pendingSend.add(pendingShellSend)
+		popupShareSend.add(pendingShellSend)
 		pendingShellSend = nil
+		openedForShare = true
 	}
 
 	quitCh := make(chan struct{})
@@ -488,6 +490,8 @@ func desktopMain(mode string) int {
 		quitOnce.Do(func() { close(quitCh) })
 	}
 	sv.app.onQuit = requestQuit
+	// 桌面图标守护：后台每 3 秒检查桌面快捷方式，被删除 / 改坏 / 指向旧版本 exe 时自动重建。
+	startDesktopIconWatcher(sv.app, quitCh)
 	// 收到需要确认的传输请求时，拉起独立于主窗口的全局置顶提醒。
 	sv.app.onAskChange = func(q *rxAsk) {
 		if q != nil {
@@ -503,6 +507,7 @@ func desktopMain(mode string) int {
 		_ = sv.srv.Close()
 		closeUIWindow()
 		closeAskPopup()
+		closeSharePopup()
 		postTrayQuit()
 	}()
 
@@ -522,7 +527,11 @@ func desktopMain(mode string) int {
 	}()
 
 	if mode != "tray" {
-		spawnUIWindow(sv.url)
+		if openedForShare {
+			spawnSharePopup(sv.url)
+		} else {
+			spawnUIWindow(sv.url)
+		}
 	}
 	if !runTray(sv.url, requestQuit) {
 		// 托盘窗口创建失败（极少见）：退化为阻塞等待退出请求

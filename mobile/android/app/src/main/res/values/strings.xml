@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">光埠快传</string>
+    <string name="accessibility_label">光埠快传 · 电脑远程控制</string>
+</resources>

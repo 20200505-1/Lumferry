@@ -22,6 +22,7 @@ import (
 	"io"
 	"net"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -51,6 +52,44 @@ type mdnsVendorService struct {
 var mdnsVendorServices = []mdnsVendorService{
 	{"_lyra-mdns._udp.local", "xiaomi", "小米", "小米澎湃互联 · Lyra mDNS", 1},
 	{"_mi-connect._udp.local", "xiaomi", "小米", "小米互联 · Mi Connect", 2},
+}
+
+// Android 11+「无线调试」通过 mDNS 广播配对/连接端口（与 ZenLink / adb 官方工具同一机制）。
+// 这两个服务不是厂商互传，而是调试投屏的入口：连接服务可直接 adb connect，配对服务配合 6 位码 adb pair。
+const (
+	adbMDNSServiceConnect = "_adb-tls-connect._tcp.local"
+	adbMDNSServicePairing = "_adb-tls-pairing._tcp.local"
+)
+
+type adbMDNSDevice struct {
+	Key      string // 完整实例名
+	Name     string // 实例第一段（通常形如 adb-R5CT...-xxxx）
+	Kind     string // connect / pairing
+	Host     string
+	IP       string
+	Port     int
+	LastSeen time.Time
+}
+
+// adbMDNSEndpoint 是给前端/接口用的无线调试发现快照（只含地址信息，不含内部时间）。
+type adbMDNSEndpoint struct {
+	Name    string `json:"name"`
+	Kind    string `json:"kind"` // connect / pairing
+	IP      string `json:"ip"`
+	Port    int    `json:"port"`
+	Addr    string `json:"addr"`
+	Service string `json:"service"`
+}
+
+func adbMDNSServiceKind(name string) string {
+	s := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(name)), ".")
+	switch {
+	case strings.HasSuffix(s, adbMDNSServiceConnect) || strings.HasSuffix(s, strings.TrimSuffix(adbMDNSServiceConnect, ".local")):
+		return "connect"
+	case strings.HasSuffix(s, adbMDNSServicePairing) || strings.HasSuffix(s, strings.TrimSuffix(adbMDNSServicePairing, ".local")):
+		return "pairing"
+	}
+	return ""
 }
 
 // mdnGenericVendors 是兜底：某些厂商固件会把自家名字写进服务类型
@@ -403,6 +442,7 @@ type mdnsWatcher struct {
 
 	mu   sync.Mutex
 	devs map[string]*mdnsDevice
+	adb  map[string]*adbMDNSDevice
 
 	conns []*net.UDPConn
 	stop  chan struct{}
@@ -411,7 +451,7 @@ type mdnsWatcher struct {
 }
 
 func newMDNSWatcher(app *uiApp) *mdnsWatcher {
-	return &mdnsWatcher{app: app, devs: map[string]*mdnsDevice{}, stop: make(chan struct{})}
+	return &mdnsWatcher{app: app, devs: map[string]*mdnsDevice{}, adb: map[string]*adbMDNSDevice{}, stop: make(chan struct{})}
 }
 
 // start 开始监听 224.0.0.251:5353 组播（每个已启用的局域网网卡都加入组）。
@@ -502,8 +542,13 @@ func (w *mdnsWatcher) close() {
 // sendQueries 对每个厂商服务发一条 PTR 查询（发到 224.0.0.251:5353）。
 func (w *mdnsWatcher) sendQueries() {
 	group := &net.UDPAddr{IP: net.ParseIP(mdnsGroupAddr), Port: mdnsGroupPort}
+	services := make([]string, 0, len(mdnsVendorServices)+2)
 	for _, v := range mdnsVendorServices {
-		q := buildMDNSPTRQuery(v.Suffix)
+		services = append(services, v.Suffix)
+	}
+	services = append(services, adbMDNSServiceConnect, adbMDNSServicePairing)
+	for _, svc := range services {
+		q := buildMDNSPTRQuery(svc)
 		// 优先从每个网卡自己的地址发出（多网卡时保证每个网段都能问到）
 		sent := false
 		for _, l := range w.app.activeLANs() {
@@ -559,6 +604,11 @@ func (w *mdnsWatcher) expire() {
 			changed = true
 		}
 	}
+	for id, d := range w.adb {
+		if now.Sub(d.LastSeen) > mdnsTTL {
+			delete(w.adb, id)
+		}
+	}
 	w.mu.Unlock()
 	if changed && w.app != nil {
 		w.app.publishDevices()
@@ -575,6 +625,91 @@ func (w *mdnsWatcher) handlePacket(src *net.UDPAddr, pkt []byte) {
 	for _, rr := range rrs {
 		if rr.Type == dnsTypeA && rr.IP != nil && strings.HasSuffix(rr.Name, ".local") {
 			ipByHost[rr.Name] = rr.IP.String()
+		}
+	}
+	// Android 11+ 无线调试：单独记录 _adb-tls-connect / _adb-tls-pairing 服务，
+	// 不与厂商互传混在一起（前者用来 ADB 投屏/反控，后者只用来发起配对）。
+	{
+		type adbInst struct {
+			kind string
+			host string
+			port int
+			name string
+		}
+		insts := map[string]*adbInst{}
+		get := func(full, kind string) *adbInst {
+			key := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(full)), ".")
+			if key == "" {
+				return nil
+			}
+			if kind == "" {
+				kind = adbMDNSServiceKind(key)
+			}
+			if kind == "" {
+				return nil
+			}
+			it := insts[key]
+			if it == nil {
+				it = &adbInst{kind: kind, name: mdnsFirstLabel(key)}
+				insts[key] = it
+			}
+			if it.kind == "" {
+				it.kind = kind
+			}
+			return it
+		}
+		for i := range rrs {
+			rr := &rrs[i]
+			switch rr.Type {
+			case dnsTypePTR:
+				if kind := adbMDNSServiceKind(rr.Name); kind != "" && rr.Target != "" {
+					get(rr.Target, kind)
+				}
+			case dnsTypeSRV:
+				if it := get(rr.Name, ""); it != nil {
+					if rr.Target != "" {
+						it.host = strings.TrimSuffix(strings.ToLower(rr.Target), ".")
+					}
+					if rr.Port > 0 {
+						it.port = int(rr.Port)
+					}
+				}
+			case dnsTypeTXT:
+				get(rr.Name, "")
+			}
+		}
+		if len(insts) > 0 {
+			now := time.Now()
+			w.mu.Lock()
+			for key, it := range insts {
+				ip := ""
+				if it.host != "" {
+					ip = ipByHost[it.host]
+				}
+				if ip == "" && it.name != "" {
+					ip = ipByHost[it.name+".local"]
+				}
+				if ip == "" && src != nil && src.IP != nil {
+					if v4 := src.IP.To4(); v4 != nil && !v4.IsLoopback() && !v4.IsUnspecified() {
+						ip = v4.String()
+					}
+				}
+				v4 := net.ParseIP(ip).To4()
+				if v4 == nil || v4.IsLoopback() || v4.IsUnspecified() || it.port <= 0 {
+					continue
+				}
+				d := w.adb[key]
+				if d == nil {
+					d = &adbMDNSDevice{Key: key, Name: it.name, Kind: it.kind}
+					w.adb[key] = d
+				}
+				d.Kind, d.Host, d.Port, d.IP = it.kind, it.host, it.port, v4.String()
+				if d.Name == "" {
+					d.Name = it.name
+				}
+				d.LastSeen = now
+			}
+			w.mu.Unlock()
 		}
 	}
 	type instInfo struct {
@@ -770,5 +905,33 @@ func (w *mdnsWatcher) snapshot() []uiDevice {
 		})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// adbEndpoints 返回 TTL 内由 mDNS 发现的 Android 无线调试端口（connect 可直接连，pairing 用于 6 位码配对）。
+func (w *mdnsWatcher) adbEndpoints() []adbMDNSEndpoint {
+	now := time.Now()
+	w.mu.Lock()
+	out := make([]adbMDNSEndpoint, 0, len(w.adb))
+	for _, d := range w.adb {
+		if d.IP == "" || d.Port <= 0 || now.Sub(d.LastSeen) > mdnsTTL {
+			continue
+		}
+		svc := adbMDNSServiceConnect
+		if d.Kind == "pairing" {
+			svc = adbMDNSServicePairing
+		}
+		out = append(out, adbMDNSEndpoint{
+			Name: d.Name, Kind: d.Kind, IP: d.IP, Port: d.Port,
+			Addr: net.JoinHostPort(d.IP, strconv.Itoa(d.Port)), Service: svc,
+		})
+	}
+	w.mu.Unlock()
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Kind != out[j].Kind {
+			return out[i].Kind < out[j].Kind
+		}
+		return out[i].Addr < out[j].Addr
+	})
 	return out
 }

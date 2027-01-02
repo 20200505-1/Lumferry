@@ -266,6 +266,9 @@ type uiApp struct {
 	// 4 位一次性配对码 + 持久低功耗剪贴板同步
 	pair *pairManager
 	clip *clipSyncManager
+
+	// 首页「拖设备到本机」统一协同编排（调试通道 / 自研无线显示 / 旧式共享）
+	collab *collabManager
 }
 
 func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir string, linger time.Duration) *uiApp {
@@ -299,6 +302,12 @@ func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir str
 			a.recvDir = abs
 		}
 	}
+	// 小米互联是可选内置插件：先清掉旧版本可能留下的独立开机自启项；
+	// 插件未启用时不保留旧版释放出来的独立组件文件，也不启动任何后台进程。
+	mihcCleanupLegacyAutostart()
+	if !cfg.MiHCPluginOn {
+		mihcRemoveExtracted()
+	}
 	a.ws = newWebShare(a)
 	a.ls = newLocalSendService(a)
 	a.mirror = newMirrorManager(a)
@@ -309,6 +318,7 @@ func newUIApp(c commonFlags, lan *lanInfo, me *Identity, recvDir, stagingDir str
 	a.pendingSend = &pendingSendStore{}
 	a.clip = newClipSyncManager(a)
 	a.pair = newPairManager(a)
+	a.collab = newCollabManager(a)
 	return a
 }
 
@@ -451,20 +461,13 @@ func (a *uiApp) refreshLANs() bool {
 	// 热点关闭后 Windows 可能把 192.168.137.1 留在虚拟网卡上一小段时间甚至直到重启；
 	// 专属通道没开时不要把它当成可用局域网，避免设置页/雷达/网页入口出现幽灵网卡。
 	if a.hot == nil || !a.hot.active() {
-		kept := all[:0]
-		for _, l := range all {
-			if l != nil && strings.HasPrefix(l.Address, "192.168.137.") {
-				continue
-			}
-			kept = append(kept, l)
-		}
-		all = kept
+		all = autoLANs()
 	}
 	if len(all) == 0 {
 		return false
 	}
-	primary, err := detectLAN()
-	if err != nil || primary == nil {
+	primary := detectLANFrom(all, outboundIPv4())
+	if primary == nil {
 		primary = all[0]
 	}
 	out := []*lanInfo{primary}
@@ -580,6 +583,9 @@ func (a *uiApp) kickSMB() {
 }
 
 func (a *uiApp) shutdown() {
+	if a.collab != nil {
+		a.collab.shutdown()
+	}
 	if a.pair != nil {
 		a.pair.stopForQuit()
 	}
@@ -731,6 +737,19 @@ func (a *uiApp) snapshotDevices() []uiDevice {
 			}
 			out = append(out, d)
 		}
+	}
+	// 过滤本机自身：多网卡/热点/虚拟网卡上的本机地址发来的设备条目（含本软件
+	// 自己的回环公告、同机其它 LocalSend 兼容程序、本机 SMB/mDNS 回环）都不是
+	// “附近设备”。回环地址保留给单元测试模拟远端。
+	if local := localHostIPSet(); len(local) > 0 {
+		kept := out[:0]
+		for _, d := range out {
+			if ip := uiDeviceIP(d); ip != nil && local[ip.String()] {
+				continue
+			}
+			kept = append(kept, d)
+		}
+		out = kept
 	}
 	// 统一补全品牌识别（华为分享 peer / LocalSend / mDNS 都走这里）。
 	for i := range out {
@@ -1708,6 +1727,7 @@ func (a *uiApp) statePayload() map[string]any {
 		"hotspot":          a.hot.snapshot(),
 		"dlna":             a.dlna.info(),
 		"systemcast":       a.systemCast.info(),
+		"collab":           a.collab.snapshot(),
 		"pair":             a.pair.snapshot(),
 		"clip":             a.clip.snapshot(),
 	}
@@ -1719,6 +1739,7 @@ func (a *uiApp) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", a.handleIndex)
 	mux.HandleFunc("/ask-popup", a.handleAskPopup)
+	mux.HandleFunc("/share-popup", a.handleSharePopup)
 	mux.HandleFunc("/assets/icon.png", a.handleAppIcon)
 	mux.HandleFunc("/api/state", a.handleState)
 	mux.HandleFunc("/api/events", a.handleEvents)
@@ -1726,12 +1747,23 @@ func (a *uiApp) routes() http.Handler {
 	mux.HandleFunc("/api/scan", a.handleScanSwitch)
 	mux.HandleFunc("/api/webshare", a.handleWebShareSwitch)
 	mux.HandleFunc("/api/web/qr", a.handleWebQR)
+	mux.HandleFunc("/api/webshare/outbox/file", a.handleWebOutboxUpload)
+	mux.HandleFunc("/api/webshare/outbox/link", a.handleWebOutboxLink)
+	mux.HandleFunc("/api/webshare/outbox/delete", a.handleWebOutboxDelete)
+	mux.HandleFunc("/api/webshare/outbox/clear", a.handleWebOutboxClear)
 	mux.HandleFunc("/api/localsend", a.handleLocalSendSwitch)
 	mux.HandleFunc("/api/localsend/scan", a.handleLocalSendScan)
+	mux.HandleFunc("/api/mihc/status", a.handleMiHCStatus)
+	mux.HandleFunc("/api/mihc/send", a.handleMiHCSend)
 	mux.HandleFunc("/api/hotspot/start", a.handleHotspotStart)
 	mux.HandleFunc("/api/hotspot/stop", a.handleHotspotStop)
 	mux.HandleFunc("/api/hotspot/qr", a.handleHotspotQR)
+	mux.HandleFunc("/api/hotspot/prepare-web", a.handleHotspotPrepareWeb)
+	mux.HandleFunc("/api/hotspot/webqr", a.handleHotspotWebQR)
 	mux.HandleFunc("/api/send/enqueue", a.handleSendEnqueue)
+	mux.HandleFunc("/api/send/share-enqueue", a.handleShareEnqueue)
+	mux.HandleFunc("/api/send/share-pending", a.handleSharePending)
+	mux.HandleFunc("/api/send/share-ack", a.handleShareAck)
 	mux.HandleFunc("/api/send/pending", a.handlePendingSend)
 	mux.HandleFunc("/api/send/pending/ack", a.handlePendingAck)
 	a.pair.routes(mux)
@@ -1748,6 +1780,7 @@ func (a *uiApp) routes() http.Handler {
 	mux.HandleFunc("/api/open", a.handleOpenDir)
 	mux.HandleFunc("/api/settings", a.handleSettings)
 	mux.HandleFunc("/api/settings/pick-dir", a.handlePickSaveDir)
+	mux.HandleFunc("/api/desktop-icon", a.handleDesktopIcon)
 	mux.HandleFunc("/api/background", a.handleBackground)
 	mux.HandleFunc("/api/bt", a.handleBT)
 	mux.HandleFunc("/api/bt/scan", a.handleBTScan)
@@ -1760,6 +1793,7 @@ func (a *uiApp) routes() http.Handler {
 	a.mirrorRoutes(mux)
 	a.dlnaRoutes(mux)
 	a.systemCast.routes(mux)
+	a.collab.routes(mux)
 	return mux
 }
 
@@ -2419,6 +2453,8 @@ func (a *uiApp) handleQuit(w http.ResponseWriter, r *http.Request) {
 	}
 	go func() {
 		time.Sleep(120 * time.Millisecond)
+		// 退出光埠快传时，一并停掉由本进程拉起的小米互联后台服务（不触碰用户自己启动的实例）。
+		mihcShutdownIfOwned(700 * time.Millisecond)
 		if a.onQuit != nil {
 			a.onQuit()
 			return
@@ -2492,6 +2528,7 @@ func startUIServing(c commonFlags, o uiServeOptions) (*uiServing, error) {
 
 	app := newUIApp(c, lan[0], me, absFolder, staging, o.linger)
 	app.lans = lan
+	app.mirror.startAppCollab()
 	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", o.port))
 	if err != nil {
 		return nil, fmt.Errorf("无法监听本地端口: %v", err)

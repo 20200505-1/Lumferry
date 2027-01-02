@@ -139,7 +139,7 @@ func (c *wsConn) readMessage() (opcode byte, data []byte, err error) {
 			}
 			n = binary.BigEndian.Uint64(e[:])
 		}
-		if n > 4<<20 {
+		if n > 5<<20 {
 			return 0, nil, errors.New("ws frame too large")
 		}
 		var mask [4]byte

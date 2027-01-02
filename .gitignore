@@ -1,12 +1,29 @@
 # 构建产物（Release 资产单独上传，不提交进仓库）
 /go/LinkBeam.exe
 /go/Lumferry.exe
+/go/Lumferry-*.exe
+/go/Lumferry-test.exe
 /go/LumferryCast.exe
 /go/hdc/
 /go/hwshare.exe
 /go/received/
 /received/
 /update/
+/mobile/dist/
+
+# 移动端本地构建缓存与输出
+/mobile/android/.gradle/
+/mobile/android/.hvigor/
+/mobile/android/build/
+/mobile/android/app/build/
+/mobile/android/local.properties
+/mobile/harmony/.hvigor/
+/mobile/harmony/build/
+/mobile/harmony/entry/build/
+/mobile/harmony/entry/.cxx/
+/mobile/harmony/entry/.preview/
+/mobile/harmony/oh_modules/
+/mobile/harmony/local.properties
 *.test
 *.out
 *.log

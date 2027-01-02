@@ -88,6 +88,25 @@ body{
 .fitem .go:active{transform:scale(.96);background:rgba(var(--acc-rgb),.22)}
 .fitem .go.plain{color:#3d557a;background:rgba(20,50,100,.07);box-shadow:inset 0 0 0 1px rgba(120,160,220,.26)}
 .fitem .go:disabled{opacity:.5}
+.card.sent{border-color:rgba(var(--acc-rgb),.34);background:linear-gradient(135deg,rgba(255,255,255,.96) 0%,rgba(236,246,255,.84) 46%,rgba(255,255,255,.92) 100%)}
+.card.sent h2 em{color:#0b6b3a;background:rgba(34,197,94,.13);box-shadow:inset 0 0 0 1px rgba(34,197,94,.32)}
+.sitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.9);
+  box-shadow:inset 0 0 0 1px rgba(120,160,220,.26),inset 0 1px 0 #fff}
+.sitem .ic{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;
+  background:linear-gradient(145deg,var(--acc-hi),var(--acc));letter-spacing:.02em;box-shadow:0 6px 12px -6px rgba(var(--acc-deep-rgb),.5)}
+.sitem .ic.doc{background:linear-gradient(145deg,#ffb340,#ea7c00)}
+.sitem .ic.media{background:linear-gradient(145deg,#a86bff,#5148e0)}
+.sitem .ic.zip{background:linear-gradient(145deg,#3fd67c,#129a4a)}
+.sitem .ic.link{background:linear-gradient(145deg,#4db8ff,#1478e6);font-size:8.5px;letter-spacing:.04em}
+.sitem .meta{min-width:0;flex:1}
+.sitem .meta b{display:block;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0b1b33}
+.sitem .meta span{display:block;font-size:11px;color:rgba(18,38,68,.6);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem .acts{display:flex;align-items:center;gap:6px;flex:none}
+.sitem .go{flex:none;border:0;border-radius:11px;padding:8px 11px;font-size:12.5px;font-weight:750;color:var(--acc-deep);background:rgba(var(--acc-rgb),.13);
+  box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.22);cursor:pointer;font-family:inherit;text-decoration:none;transition:.15s;line-height:1.2}
+.sitem .go:active{transform:scale(.96);background:rgba(var(--acc-rgb),.22)}
+.sitem .go.plain{color:#3d557a;background:rgba(20,50,100,.07);box-shadow:inset 0 0 0 1px rgba(120,160,220,.26)}
+.sitem .go:disabled{opacity:.5}
 .btn{width:100%;margin-top:12px;border:0;border-radius:15px;height:48px;font-size:15px;font-weight:800;letter-spacing:.03em;font-family:inherit;color:#fff;cursor:pointer;
   background:linear-gradient(140deg,var(--acc-hi) 0%,var(--acc) 40%,var(--acc-2) 100%);
   box-shadow:0 14px 28px -10px rgba(var(--acc-deep-rgb),.7),inset 0 1px 0 rgba(255,255,255,.52),inset 0 -8px 14px rgba(0,20,110,.32);transition:.16s}
@@ -123,6 +142,13 @@ body{
     <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.5a3 3 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg>同一 Wi-Fi 直连</span>
     <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg>不经过任何服务器</span>
   </div>
+
+  <section class="card sent" id="sentCard">
+    <h2>电脑发来的内容 <em>来自电脑</em></h2>
+    <p class="desc">电脑在「网页互传 / 临时专属通道」里发来的<b>文件与链接</b>会出现在这里：文件点“下载”后加密传到手机并自动解密，链接可直接打开或复制。</p>
+    <div class="files" id="sentList"><div class="empty">正在等待电脑发送…</div></div>
+    <p class="status" id="sentStatus"></p>
+  </section>
 
   <section class="card">
     <div class="seal">
@@ -168,6 +194,7 @@ body{
   var $ = function(s){ return document.querySelector(s); };
   var picked = [];
   var curFiles = [];
+  var curOutbox = [];
   var SID = '', KEY = null, dlBusy = false;
   var canEnc = (typeof nacl !== 'undefined') && nacl.box && nacl.secretbox && nacl.hash && nacl.box.keyPair && (typeof BigInt !== 'undefined') && window.TextEncoder && window.TextDecoder;
 
@@ -183,6 +210,9 @@ body{
     if (!(bps > 0)) return '';
     return fmtBytes(bps) + '/s';
   }
+  /* ---- 电脑发来的内容（发件箱）与保存目录文件 ---- */
+  var listEl = $('#list'), dlStatus = $('#dlStatus');
+  var sentListEl = $('#sentList'), sentStatus = $('#sentStatus');
   function icClass(name){
     var e = (String(name).split('.').pop() || '').toLowerCase();
     if (['jpg','jpeg','png','gif','webp','heic','heif','bmp','svg','mp4','mov','mkv','avi','mp3','wav','flac','m4a'].indexOf(e) >= 0) return 'media';
@@ -438,7 +468,24 @@ body{
   });
 
   /* ---- 列表 & 加密下载 ---- */
-  var listEl = $('#list'), dlStatus = $('#dlStatus');
+  function renderOutbox(items){
+    curOutbox = items || [];
+    if (!curOutbox.length){
+      sentListEl.innerHTML = '<div class="empty">电脑还没发来内容：在电脑的「网页互传 / 临时专属通道」里点“选择文件”或粘贴链接发送，这里会自动出现</div>';
+      return;
+    }
+    sentListEl.innerHTML = curOutbox.map(function(f, i){
+      if (f.kind === 'link'){
+        return '<div class="sitem"><span class="ic link">LINK</span>' +
+          '<div class="meta"><b>' + esc(f.name || f.url) + '</b><span>' + esc(f.url) + '</span></div>' +
+          '<span class="acts"><a class="go" href="' + esc(f.url) + '" target="_blank" rel="noopener">打开</a>' +
+          '<button class="go plain" type="button" data-copy-link="' + i + '">复制</button></span></div>';
+      }
+      return '<div class="sitem"><span class="ic ' + icClass(f.name) + '">' + esc(icText(f.name)) + '</span>' +
+        '<div class="meta"><b>' + esc(f.name) + '</b><span>' + fmtBytes(f.size) + ' · 电脑发来</span></div>' +
+        '<button class="go" type="button" data-dl-out="' + i + '">下载</button></div>';
+    }).join('');
+  }
   function renderList(files){
     curFiles = files;
     if (!files.length){
@@ -455,31 +502,66 @@ body{
     if (!KEY) return;
     apiEnc('api/e2e/list', {}).then(function(j){
       renderList((j && j.files) || []);
+      renderOutbox((j && j.outbox) || []);
     }).catch(function(e){
       if (String(e.message || '').indexOf('会话') >= 0 || String(e.message || '').indexOf('失效') >= 0){
         KEY = null; SID = ''; setEnc('', '加密会话已失效，正在重新连接…'); boot();
         return;
       }
       listEl.innerHTML = '<div class="empty">读取失败：请确认电脑上的光埠快传仍在运行</div>';
+      sentListEl.innerHTML = '<div class="empty">读取失败：请确认电脑上的光埠快传仍在运行</div>';
     });
   }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      } catch(e){ reject(e); }
+    });
+  }
+  sentListEl.addEventListener('click', function(e){
+    var cb = e.target.closest('[data-copy-link]');
+    if (cb){
+      var lk = curOutbox[parseInt(cb.dataset.copyLink, 10)]; if (!lk || !lk.url) return;
+      copyText(lk.url).then(function(){
+        setStatus(sentStatus, '已复制链接：' + lk.url, 'ok');
+      }).catch(function(){
+        setStatus(sentStatus, '复制失败，请长按链接手动复制', 'err');
+      });
+      return;
+    }
+    var b = e.target.closest('[data-dl-out]'); if (!b || dlBusy) return;
+    var f = curOutbox[parseInt(b.dataset.dlOut, 10)]; if (!f || f.kind !== 'file') return;
+    downloadFile(f, b, true);
+  });
   listEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-dl]'); if (!b || dlBusy) return;
     var f = curFiles[parseInt(b.dataset.dl, 10)]; if (!f) return;
-    downloadFile(f, b);
+    downloadFile(f, b, false);
   });
 
-  function downloadFile(f, btnEl){
+  function downloadFile(f, btnEl, fromPC){
     if (!KEY) return;
     dlBusy = true; btnEl.disabled = true;
     var parts = [], off = 0, size = f.size || 0;
     var t0 = performance.now(), lastT = t0, lastB = 0, speed = 0;
-    setStatus(dlStatus, '正在加密下载并解密 ' + f.name + ' …');
+    var statusEl = fromPC ? sentStatus : dlStatus;
+    var endpoint = fromPC ? 'api/e2e/outbox/dl' : 'api/e2e/dl';
+    setStatus(statusEl, '正在加密下载并解密 ' + f.name + ' …');
     function step(){
       if (off >= size && !(size === 0 && off === 0)) return Promise.resolve();
       var len = Math.min(CHUNK, Math.max(0, size - off));
-      var env = encJSON({ name: f.name, off: off, len: len });
-      return fetch(BASE + 'api/e2e/dl', {
+      var payload = fromPC ? { id: f.id, off: off, len: len } : { name: f.name, off: off, len: len };
+      var env = encJSON(payload);
+      return fetch(BASE + endpoint, {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'X-LB-Sid': SID },
         body: JSON.stringify(env)
@@ -499,7 +581,7 @@ body{
         var now = performance.now(), dt = (now - lastT) / 1000;
         if (dt > 0.25){ var inst = (off - lastB) / dt; speed = speed ? speed * 0.55 + inst * 0.45 : inst; lastT = now; lastB = off; }
         var p = size ? Math.min(100, Math.round(off / size * 100)) : 100;
-        setStatus(dlStatus, '正在加密下载并解密 ' + f.name + ' ' + p + '%' + (speed > 0 ? ' · ' + fmtSpeed(speed) : '') + '（' + fmtBytes(off) + ' / ' + fmtBytes(size) + '）');
+        setStatus(statusEl, '正在加密下载并解密 ' + f.name + ' ' + p + '%' + (speed > 0 ? ' · ' + fmtSpeed(speed) : '') + '（' + fmtBytes(off) + ' / ' + fmtBytes(size) + '）');
         if (size === 0) off = 1; // 空文件：一片就够
         return step();
       });
@@ -512,9 +594,9 @@ body{
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
       var el = (performance.now() - t0) / 1000;
-      setStatus(dlStatus, '已下载并解密：' + f.name + ((el > 0.2 && size > 0) ? (' · 均速 ' + fmtSpeed(size / el)) : '') + ' · 已保存到手机“下载”', 'ok');
+      setStatus(statusEl, '已下载并解密：' + f.name + ((el > 0.2 && size > 0) ? (' · 均速 ' + fmtSpeed(size / el)) : '') + ' · 已保存到手机“下载”', 'ok');
     }).catch(function(e){
-      setStatus(dlStatus, '下载失败：' + (e && e.message ? e.message : '网络中断'), 'err');
+      setStatus(statusEl, '下载失败：' + (e && e.message ? e.message : '网络中断'), 'err');
     }).then(function(){
       dlBusy = false; btnEl.disabled = false;
     });
@@ -531,12 +613,13 @@ body{
     }).catch(function(e){
       setEnc('err', '加密连接失败');
       listEl.innerHTML = '<div class="empty">' + esc((e && e.message) || '无法连接电脑，请刷新重试') + '</div>';
+      sentListEl.innerHTML = '<div class="empty">' + esc((e && e.message) || '无法连接电脑，请刷新重试') + '</div>';
       setStatus(upStatus, (e && e.message) || '无法连接电脑', 'err');
       renderPicked();
     });
   }
   boot();
-  setInterval(function(){ if (!dlBusy) refreshList(); }, 8000);
+  setInterval(function(){ if (!dlBusy) refreshList(); }, 4000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && !dlBusy) refreshList(); });
 })();
 </script>

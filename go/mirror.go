@@ -265,10 +265,38 @@ type mirrorManager struct {
 	adbMu          sync.Mutex
 	adbServerKnown bool
 	adbStarted     bool
+
+	// 双端应用协同（手机客户端 /ws/app + UDP 发现 + 配对信任设备）
+	appCollab *appCollabServer
+	pairs     *appPairStore
+	// 网址链接互传历史（电脑 ⇄ 手机 App）
+	links *linkStore
+	// 电脑 → 已配对手机 App 的文件发送任务（手机不在线时先发 UDP 邀请，再经 /ws/transfer 送达）
+	fileJobsMu sync.Mutex
+	fileJobs   map[string]*appFileJob
 }
 
 func newMirrorManager(a *uiApp) *mirrorManager {
-	return &mirrorManager{app: a, peers: map[*wsPeer]struct{}{}, devices: []mirrorDevice{}}
+	m := &mirrorManager{app: a, peers: map[*wsPeer]struct{}{}, devices: []mirrorDevice{}, links: newLinkStore()}
+	pairPath := ""
+	if a != nil {
+		pairPath = appPairStorePath()
+	}
+	m.pairs = newAppPairStore(pairPath, func() { m.publish() })
+	if a != nil {
+		m.appCollab = newAppCollabServer(m)
+	}
+	return m
+}
+
+// startAppCollab 在正式启动界面服务后开启局域网发现与 /ws/app，接受手机客户端连入。
+func (m *mirrorManager) startAppCollab() {
+	if m == nil || m.appCollab == nil {
+		return
+	}
+	if err := m.appCollab.start(); err != nil {
+		m.setLastError(err.Error())
+	}
 }
 
 func (m *mirrorManager) current() *mirrorSession {
@@ -298,12 +326,20 @@ func (m *mirrorManager) info() map[string]any {
 		out["lastError"] = lastErr
 		out["lastSerial"] = lastSerial
 	}
+	if m.appCollab != nil {
+		out["appCollab"] = m.appCollab.info()
+	}
 	m.devMu.Lock()
 	out["devices"] = append([]mirrorDevice{}, m.devices...)
 	out["devError"] = m.devErr
 	out["devBusy"] = m.devBusy
 	out["devUpdated"] = m.devUpdated
 	m.devMu.Unlock()
+	if m.app != nil && m.app.mdns != nil {
+		out["adbDiscovery"] = m.app.mdns.adbEndpoints()
+	} else {
+		out["adbDiscovery"] = []adbMDNSEndpoint{}
+	}
 	m.wsMu.Lock()
 	out["peers"] = len(m.peers)
 	m.wsMu.Unlock()
@@ -374,7 +410,7 @@ func (m *mirrorManager) onNoPeers() {
 	if !empty {
 		return
 	}
-	if s := m.current(); s != nil {
+	if s := m.current(); s != nil && s.app == nil {
 		s.finish("界面已离开投屏，已自动断开")
 	}
 }
@@ -725,6 +761,7 @@ type mirrorSession struct {
 	bytesIn    int64
 	since      time.Time
 	audioState string // off / pending / on / unsupported
+	vidCfg     []byte // 最近一次 SPS/PPS 配置帧，供新接入/重连的页面立即重放
 
 	cmd    *exec.Cmd
 	logs   ringLog
@@ -737,6 +774,9 @@ type mirrorSession struct {
 	cmdDone chan struct{}
 	done    chan struct{}
 	once    sync.Once
+
+	// app != nil 表示这是手机端光埠快传 App 主动连入的协同会话（非 adb/scrcpy）
+	app *appCollabConn
 }
 
 func newMirrorSession(m *mirrorManager, serial string, opts mirrorOptions) *mirrorSession {
@@ -764,7 +804,7 @@ func newMirrorSession(m *mirrorManager, serial string, opts mirrorOptions) *mirr
 func (s *mirrorSession) info() map[string]any {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return map[string]any{
+	out := map[string]any{
 		"state":      s.state,
 		"serial":     s.serial,
 		"name":       s.name,
@@ -782,6 +822,24 @@ func (s *mirrorSession) info() map[string]any {
 		"since":      s.since.UnixMilli(),
 		"wireless":   strings.Contains(s.serial, ":"),
 	}
+	if s.app != nil {
+		out["app"] = true
+		out["platform"] = s.app.platform
+		out["deviceId"] = s.app.deviceID
+		if s.app.e2eeEnabled() {
+			out["e2ee"] = true
+			out["e2eeAlg"] = appE2EEAlg
+			if s.app.sec != nil && s.app.sec.e2ee != nil {
+				out["sas"] = s.app.sec.e2ee.sas
+			}
+		}
+		controlReady, controlHint := s.app.controlState()
+		out["controlReady"] = controlReady
+		if controlHint != "" {
+			out["controlHint"] = controlHint
+		}
+	}
+	return out
 }
 
 func (s *mirrorSession) isStopped() bool {
@@ -800,6 +858,34 @@ func (s *mirrorSession) setState(st, errMsg string) {
 	}
 	s.mu.Unlock()
 	s.m.publish()
+}
+
+// storeVideoConfig 缓存 H.264 参数集（SPS/PPS，Annex-B）。含 SPS(NAL 7) 时整体替换，
+// 只含 PPS(NAL 8) 或其它配置时追加以避免重复。双端 App 协同（appcollab）和 ADB 投屏共用，
+// 供 resync 时给新接入/重连的网页立即补发解码配置，避免 WebCodecs 只收到裸 IDR 关键帧报错。
+func (s *mirrorSession) storeVideoConfig(payload []byte) bool {
+	if len(payload) == 0 {
+		return false
+	}
+	hasSPS := false
+	for _, nal := range splitAnnexB(payload) {
+		if len(nal) > 0 && nal[0]&0x1F == 7 {
+			hasSPS = true
+			break
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if hasSPS {
+		s.vidCfg = append([]byte(nil), payload...)
+		return true
+	}
+	if len(s.vidCfg) == 0 {
+		s.vidCfg = append([]byte(nil), payload...)
+	} else if !bytes.Contains(s.vidCfg, payload) {
+		s.vidCfg = append(s.vidCfg, payload...)
+	}
+	return true
 }
 
 // setVideoSize 更新分辨率与 codec 串；返回是否有变化。
@@ -826,8 +912,16 @@ func (s *mirrorSession) finish(reason string) {
 			s.err = reason
 		}
 		video, audio, ctrl, cmd := s.video, s.audio, s.ctrl, s.cmd
-		port := s.port
+		port, app := s.port, s.app
 		s.mu.Unlock()
+		if app != nil {
+			// 先给手机端发一条端到端加密的 end（忽略错误：手机已离线时写入有 6 秒超时），
+			// 手机端收到后立即停止共享并进入“已停止”状态，不再自动重连；然后关闭连接。
+			if app.sec != nil {
+				_ = app.sec.writeText(mustJSON(map[string]any{"t": "end", "reason": reason}))
+			}
+			app.closeSocket()
+		}
 		if video != nil {
 			_ = video.Close()
 		}
@@ -941,7 +1035,11 @@ func (s *mirrorSession) finalErr() string {
 func (s *mirrorSession) sendCtrl(b []byte) bool {
 	s.mu.Lock()
 	ctrl := s.ctrl
+	app := s.app
 	s.mu.Unlock()
+	if app != nil {
+		return app.sendScrcpyCtrl(b)
+	}
 	if ctrl == nil {
 		return false
 	}
@@ -1072,7 +1170,10 @@ func (s *mirrorSession) run() {
 		return
 	}
 
-	// 5) 连视频 socket（先到）：等服务端启动并回 dummy 字节
+	// 5) 连视频 socket（先到）：等服务端启动并回 dummy 字节。
+	//    scrcpy 3.x 的 tunnel_forward=true 会按「视频 → 音频（若开启）→ 控制」顺序依次
+	//    accept 三个本地 socket，全部接上之后才会发设备名与编码参数；所以这里必须先
+	//    把音频/控制 socket 也连上，再读视频握手的 64 字节设备名 + 12 字节 codec 头。
 	video, err := s.dialServer(port, 22*time.Second, true)
 	if err != nil {
 		s.finish(err.Error())
@@ -1082,8 +1183,31 @@ func (s *mirrorSession) run() {
 		return
 	}
 
-	// 读 64 字节设备名 + 12 字节 codec 头
-	_ = video.SetReadDeadline(time.Now().Add(4 * time.Second))
+	// 6) 连音频 socket（仅开启声音时）：排在视频之后、控制之前，不带 dummy。
+	var audioConn net.Conn
+	if s.opts.Audio {
+		ac, aerr := s.dialServer(port, 5*time.Second, false)
+		if aerr != nil {
+			s.setAudioState("unsupported")
+		} else if !s.setAudio(ac) {
+			return
+		} else {
+			audioConn = ac
+		}
+	}
+
+	// 7) 连控制 socket（音频之后；不带 dummy）
+	ctrl, err := s.dialServer(port, 5*time.Second, false)
+	if err != nil {
+		s.finish("连接控制通道失败：" + err.Error())
+		return
+	}
+	if !s.setCtrl(ctrl) {
+		return
+	}
+
+	// 8) 读 64 字节设备名 + 12 字节 video codec 头（设备端软件编码启动较慢时多等一会）
+	_ = video.SetReadDeadline(time.Now().Add(10 * time.Second))
 	var devName [64]byte
 	if _, err = io.ReadFull(video, devName[:]); err != nil {
 		s.finish("读取设备端握手失败：" + err.Error())
@@ -1112,40 +1236,21 @@ func (s *mirrorSession) run() {
 	s.w, s.h = mw, mh
 	s.mu.Unlock()
 
-	// 6) 连音频 socket（仅开启声音时）：排在视频之后、控制之前，只带 4 字节 codec 头。
-	// 老系统（Android 10 及以下）不支持内录会回 0，此时继续只投画面。
-	var audioConn net.Conn
-	if s.opts.Audio {
-		ac, aerr := s.dialServer(port, 6*time.Second, false)
-		if aerr != nil {
-			s.setAudioState("unsupported")
-		} else if !s.setAudio(ac) {
-			return
+	// 9) 校验音频 codec 头（raw PCM）：老系统（Android 10 及以下）不支持内录会回 0，此时继续只投画面。
+	if audioConn != nil {
+		_ = audioConn.SetReadDeadline(time.Now().Add(5 * time.Second))
+		var ah [4]byte
+		_, rerr := io.ReadFull(audioConn, ah[:])
+		aid := binary.BigEndian.Uint32(ah[:])
+		if rerr == nil && aid == scrcpyCodecRaw {
+			_ = audioConn.SetReadDeadline(time.Time{})
+			s.setAudioState("on")
 		} else {
-			_ = ac.SetReadDeadline(time.Now().Add(5 * time.Second))
-			var ah [4]byte
-			_, rerr := io.ReadFull(ac, ah[:])
-			aid := binary.BigEndian.Uint32(ah[:])
-			if rerr == nil && aid == scrcpyCodecRaw {
-				_ = ac.SetReadDeadline(time.Time{})
-				audioConn = ac
-				s.setAudioState("on")
-			} else {
-				_ = ac.Close()
-				s.setAudio(nil)
-				s.setAudioState("unsupported")
-			}
+			_ = audioConn.Close()
+			s.setAudio(nil)
+			s.setAudioState("unsupported")
+			audioConn = nil
 		}
-	}
-
-	// 7) 连控制 socket（后到，不带 dummy）
-	ctrl, err := s.dialServer(port, 5*time.Second, false)
-	if err != nil {
-		s.finish("连接控制通道失败：" + err.Error())
-		return
-	}
-	if !s.setCtrl(ctrl) {
-		return
 	}
 
 	if s.isStopped() {
@@ -1260,9 +1365,18 @@ func (s *mirrorSession) videoLoop() {
 		pts := ptsFlags & ((uint64(1) << 62) - 1)
 
 		if isConfig {
-			if w, h, codec, ok := parseScrcpyConfig(payload); ok {
-				if s.setVideoSize(w, h, codec) {
-					s.m.broadcastText(mustJSON(map[string]any{"t": "size", "w": w, "h": h, "codec": codec}))
+			cfgW, cfgH, cfgCodec, cfgOK := parseScrcpyConfig(payload)
+			s.mu.Lock()
+			if cfgOK {
+				// 新的 SPS：重置配置缓存（可能和 PPS 合在一包，也可能分成两包到达）
+				s.vidCfg = append([]byte(nil), payload...)
+			} else {
+				s.vidCfg = append(s.vidCfg, payload...)
+			}
+			s.mu.Unlock()
+			if cfgOK {
+				if s.setVideoSize(cfgW, cfgH, cfgCodec) {
+					s.m.broadcastText(mustJSON(map[string]any{"t": "size", "w": cfgW, "h": cfgH, "codec": cfgCodec}))
 				}
 			}
 		}
@@ -1583,6 +1697,9 @@ func (m *mirrorManager) stop(reason string) {
 
 // shutdown 退出时调用：停会话、断对端、停轮询，必要时关掉本次启动的 adb server。
 func (m *mirrorManager) shutdown() {
+	if m.appCollab != nil {
+		m.appCollab.stopServer()
+	}
 	m.wsMu.Lock()
 	if m.grace != nil {
 		m.grace.Stop()
@@ -1765,6 +1882,11 @@ func (m *mirrorManager) startClipWatch() {
 				if strings.TrimSpace(txt) == "" || txt == lastPC {
 					continue
 				}
+				// 投屏/协同会话在线时，电脑新复制的文字自动写入手机剪贴板；
+				// 与手机 → 电脑的 clipboard_autosync 一起构成双向自动同步。
+				if s := m.current(); s != nil && s.info()["state"] == "streaming" {
+					s.sendClipboard(txt, false)
+				}
 				m.addClip(txt, "pc")
 			}
 		}
@@ -1899,9 +2021,23 @@ func (m *mirrorManager) pair(addr, code string) error {
 }
 
 // scanWifi 扫当前网段里开着 :5555 无线调试（或之前开过 tcpip）的设备，逐个 connect。
+// 同时优先接入 mDNS 发现的 Android 11+ 无线调试连接端口（_adb-tls-connect._tcp）。
 func (m *mirrorManager) scanWifi() []string {
 	seen := map[string]bool{}
 	var hosts []string
+	var mdnsOut []string
+	// 先试 mDNS 发现的无线调试端口（随机端口，端口探测 5555 扫不到）
+	if m.app != nil && m.app.mdns != nil {
+		for _, ep := range m.app.mdns.adbEndpoints() {
+			if ep.Kind != "connect" || ep.Addr == "" || seen[ep.Addr] {
+				continue
+			}
+			seen[ep.Addr] = true
+			if o, e := m.adbCombined(7*time.Second, "connect", ep.Addr); e == nil && (strings.Contains(o, "connected to") || strings.Contains(o, "already connected")) {
+				mdnsOut = append(mdnsOut, ep.Addr)
+			}
+		}
+	}
 	own := map[string]bool{}
 	for _, l := range m.app.activeLANs() {
 		if l == nil || l.Network == nil {
@@ -1938,7 +2074,11 @@ func (m *mirrorManager) scanWifi() []string {
 		}
 	}
 	if len(hosts) == 0 {
-		return []string{}
+		if mdnsOut == nil {
+			mdnsOut = []string{}
+		}
+		m.refreshDevices()
+		return mdnsOut
 	}
 	sem := make(chan struct{}, 64)
 	var mu sync.Mutex
@@ -1962,7 +2102,7 @@ func (m *mirrorManager) scanWifi() []string {
 	}
 	wg.Wait()
 	sort.Strings(found)
-	var out []string
+	out := append([]string{}, mdnsOut...)
 	for i, ip := range found {
 		if i >= 8 {
 			break
@@ -2138,9 +2278,17 @@ func (m *mirrorManager) handleClientMsg(p *wsPeer, raw []byte) {
 		}
 		s.mu.Lock()
 		w, h, codec := s.w, s.h, s.codec
+		cfg := append([]byte(nil), s.vidCfg...)
 		s.mu.Unlock()
 		if codec != "" {
 			p.sendText(mustJSON(map[string]any{"t": "size", "w": w, "h": h, "codec": codec}))
+		}
+		if len(cfg) > 0 {
+			// 新页面/重连的页面错过了开头的 SPS/PPS 配置帧：这里补发一份，否则关键帧无法解码
+			buf := make([]byte, 5+len(cfg))
+			buf[0] = 1
+			copy(buf[5:], cfg)
+			p.send(2, buf)
 		}
 		s.sendCtrl(ctrlSingle(17, 0))
 	case "power":
@@ -2207,10 +2355,23 @@ func (a *uiApp) mirrorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mirror/connect", m.handleConnect)
 	mux.HandleFunc("/api/mirror/disconnect", m.handleDisconnect)
 	mux.HandleFunc("/api/mirror/push", m.handlePush)
+	mux.HandleFunc("/api/mirror/push-device", m.handlePushDevice)
 	mux.HandleFunc("/api/mirror/wireless", m.handleWireless)
 	mux.HandleFunc("/api/mirror/connect-wifi", m.handleConnectWifi)
 	mux.HandleFunc("/api/mirror/pair", m.handlePair)
 	mux.HandleFunc("/api/mirror/scan-wifi", m.handleScanWifi)
+	mux.HandleFunc("/api/app/pairs", m.handleAppPairs)
+	mux.HandleFunc("/api/app/discover", m.handleAppDiscover)
+	mux.HandleFunc("/api/app/pair/cancel", m.handleAppPairCancel)
+	mux.HandleFunc("/api/app/pair/unpair", m.handleAppUnpair)
+	mux.HandleFunc("/api/app/invite", m.handleAppInvite)
+	mux.HandleFunc("/api/app/send", m.handleAppSend)
+	mux.HandleFunc("/api/app/decline", m.handleAppDecline)
+	mux.HandleFunc("/api/app/nearby/invite", m.handleAppNearbyInvite)
+	mux.HandleFunc("/api/links", m.handleLinks)
+	mux.HandleFunc("/api/links/send", m.handleLinkSend)
+	mux.HandleFunc("/api/links/open", m.handleLinkOpen)
+	mux.HandleFunc("/api/links/clear", m.handleLinkClear)
 	mux.HandleFunc("/ws/mirror", m.handleWS)
 }
 
@@ -2310,6 +2471,21 @@ func (m *mirrorManager) handlePush(w http.ResponseWriter, r *http.Request) {
 	}
 	defer f.Close()
 	name := cleanPushName(fh.Filename)
+
+	// 手机端光埠快传 App 直连会话：不经过 adb，按自定义协议把文件分块发给手机保存。
+	if s.app != nil {
+		n, err := s.app.sendFile(name, fh.Size, f)
+		if err != nil {
+			msg := "发送到手机失败：" + err.Error()
+			m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": false, "kind": "file", "name": name, "error": msg}))
+			writeAPIError(w, errors.New(msg))
+			return
+		}
+		m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "kind": "file", "name": name, "dest": "手机「下载/Lumferry」", "size": n}))
+		writeAPIOK(w, map[string]any{"name": name, "kind": "file", "dest": "手机「下载/Lumferry」", "size": n})
+		return
+	}
+
 	tmp, err := os.CreateTemp("", "lb-mirror-push-*")
 	if err != nil {
 		writeAPIError(w, fmt.Errorf("创建临时文件失败：%v", err))
@@ -2362,6 +2538,136 @@ func (m *mirrorManager) handlePush(w http.ResponseWriter, r *http.Request) {
 	go m.adbSerial(15*time.Second, serial, "shell", "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "+shellSingleQuote("file://"+dest))
 	m.broadcastText(mustJSON(map[string]any{"t": "push", "ok": true, "kind": "file", "name": name, "dest": dest, "size": n}))
 	writeAPIOK(w, map[string]any{"name": name, "kind": "file", "dest": dest, "size": n})
+}
+
+// pushLocalFileToDevice 把本机一个已暂存文件推送到 ADB 设备「下载」目录；APK 先尝试安装。
+func (m *mirrorManager) pushLocalFileToDevice(serial, localPath, name string) (map[string]any, error) {
+	st, err := os.Stat(localPath)
+	if err != nil {
+		return nil, fmt.Errorf("找不到文件：%v", err)
+	}
+	if !st.Mode().IsRegular() {
+		return nil, errors.New("只能发送具体文件，不能发送文件夹")
+	}
+	name = cleanPushName(name)
+	low := strings.ToLower(name)
+	if strings.HasSuffix(low, ".apk") {
+		out, ierr := m.adbSerial(10*time.Minute, serial, "install", "-r", localPath)
+		olow := strings.ToLower(out)
+		if ierr == nil && strings.Contains(olow, "success") {
+			return map[string]any{"name": name, "kind": "apk", "installed": true, "size": st.Size()}, nil
+		}
+		detail := adbErrText(out, ierr)
+		if detail == "" {
+			detail = "手机拒绝了安装"
+		}
+		dest := "/sdcard/Download/" + name
+		if _, perr := m.adbSerial(10*time.Minute, serial, "push", localPath, dest); perr == nil {
+			note := "自动安装失败（" + detail + "），已保存到手机「下载」目录"
+			go m.adbSerial(15*time.Second, serial, "shell", "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "+shellSingleQuote("file://"+dest))
+			return map[string]any{"name": name, "kind": "file", "installed": false, "dest": dest, "size": st.Size(), "note": note}, nil
+		}
+		return nil, fmt.Errorf("安装 APK 失败：%s", detail)
+	}
+	dest := "/sdcard/Download/" + name
+	if _, err := m.adbSerial(30*time.Minute, serial, "push", localPath, dest); err != nil {
+		return nil, fmt.Errorf("发送到手机失败：%s", adbErrText("", err))
+	}
+	go m.adbSerial(15*time.Second, serial, "shell", "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "+shellSingleQuote("file://"+dest))
+	return map[string]any{"name": name, "kind": "file", "dest": dest, "size": st.Size()}, nil
+}
+
+// handlePushDevice 从首页雷达直接给某台已授权 ADB 设备发送文件（不要求先打开投屏）。
+// 支持两种请求：
+//   - multipart/form-data：serial + file（拖拽/单文件上传）
+//   - application/json：{serial, files:[本机暂存路径]}（发送台已上传队列，避免二次传输）
+func (m *mirrorManager) handlePushDevice(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "application/json") {
+		var req struct {
+			Serial string   `json:"serial"`
+			Files  []string `json:"files"`
+		}
+		if err := readJSON(r, &req); err != nil {
+			writeAPIError(w, err)
+			return
+		}
+		serial := strings.TrimSpace(req.Serial)
+		if !validSerial(serial) {
+			writeAPIError(w, errors.New("设备标识不合法，请重新扫描设备"))
+			return
+		}
+		if len(req.Files) == 0 {
+			writeAPIError(w, errors.New("没有要发送的文件"))
+			return
+		}
+		if len(req.Files) > 200 {
+			writeAPIError(w, errors.New("一次最多发送 200 个文件"))
+			return
+		}
+		results := make([]map[string]any, 0, len(req.Files))
+		failed := 0
+		firstErr := ""
+		for _, p := range req.Files {
+			base := filepath.Base(p)
+			res, err := m.pushLocalFileToDevice(serial, p, base)
+			if err != nil {
+				failed++
+				if firstErr == "" {
+					firstErr = err.Error()
+				}
+				results = append(results, map[string]any{"name": base, "ok": false, "error": err.Error()})
+				continue
+			}
+			res["ok"] = true
+			results = append(results, res)
+		}
+		if failed > 0 {
+			writeJSON(w, map[string]any{"ok": false, "error": fmt.Sprintf("%d 个文件发送失败：%s", failed, firstErr), "results": results, "failed": failed})
+			return
+		}
+		writeAPIOK(w, map[string]any{"results": results, "count": len(results), "dest": "/sdcard/Download/"})
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 2<<30)
+	if err := r.ParseMultipartForm(16 << 20); err != nil {
+		writeAPIError(w, fmt.Errorf("上传数据格式错误：%v", err))
+		return
+	}
+	serial := strings.TrimSpace(r.FormValue("serial"))
+	if !validSerial(serial) {
+		writeAPIError(w, errors.New("设备标识不合法，请重新扫描设备"))
+		return
+	}
+	f, fh, err := r.FormFile("file")
+	if err != nil {
+		writeAPIError(w, errors.New("没有收到文件"))
+		return
+	}
+	defer f.Close()
+	name := cleanPushName(fh.Filename)
+	tmp, err := os.CreateTemp("", "lb-device-push-*")
+	if err != nil {
+		writeAPIError(w, fmt.Errorf("创建临时文件失败：%v", err))
+		return
+	}
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+	if _, err := io.Copy(tmp, f); err != nil {
+		_ = tmp.Close()
+		writeAPIError(w, fmt.Errorf("保存上传文件失败：%v", err))
+		return
+	}
+	_ = tmp.Close()
+	res, err := m.pushLocalFileToDevice(serial, tmpPath, name)
+	if err != nil {
+		writeAPIError(w, err)
+		return
+	}
+	writeAPIOK(w, res)
 }
 
 func (m *mirrorManager) handleWireless(w http.ResponseWriter, r *http.Request) {
@@ -2431,7 +2737,15 @@ func (m *mirrorManager) handleScanWifi(w http.ResponseWriter, r *http.Request) {
 	}
 	_, _ = io.Copy(io.Discard, r.Body)
 	found := m.scanWifi()
-	writeAPIOK(w, map[string]any{"found": found})
+	pairing := []string{}
+	if m.app != nil && m.app.mdns != nil {
+		for _, ep := range m.app.mdns.adbEndpoints() {
+			if ep.Kind == "pairing" && ep.Addr != "" {
+				pairing = append(pairing, ep.Addr)
+			}
+		}
+	}
+	writeAPIOK(w, map[string]any{"found": found, "pairing": pairing})
 }
 
 func (m *mirrorManager) handleWS(w http.ResponseWriter, r *http.Request) {

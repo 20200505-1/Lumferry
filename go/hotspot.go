@@ -169,7 +169,8 @@ func (h *hotspotManager) start() (map[string]any, error) {
 			warn = "接收端未能自动开启：" + err.Error()
 		}
 	}
-	if h.a.lanForIP(net.ParseIP(ip)) == nil {
+	lanPending := h.a.lanForIP(net.ParseIP(ip)) == nil
+	if lanPending {
 		warn = "热点已开启，但本机还没识别到热点网卡，请稍等几秒或重新打开"
 	}
 
@@ -193,8 +194,52 @@ func (h *hotspotManager) start() (map[string]any, error) {
 	h.mu.Unlock()
 
 	h.publish()
+	if lanPending {
+		go h.watchLANReady(gen)
+	}
 	go h.idleWatch(gen)
 	return st, nil
+}
+
+// watchLANReady 在热点网卡尚未被系统枚举出来时短暂轮询；网卡一就绪就清掉
+// 启动阶段的临时提示并推送状态，避免界面一直停在“还没识别到热点网卡”。
+func (h *hotspotManager) watchLANReady(gen int) {
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	deadline := time.Now().Add(45 * time.Second)
+	for {
+		select {
+		case <-h.a.ctx.Done():
+			return
+		case <-t.C:
+		}
+		h.mu.Lock()
+		live := h.on && h.gen == gen
+		ip := h.ip
+		h.mu.Unlock()
+		if !live || ip == "" {
+			return
+		}
+		h.a.refreshLANs()
+		if h.a.lanForIP(net.ParseIP(ip)) == nil {
+			if time.Now().After(deadline) {
+				return
+			}
+			continue
+		}
+		h.mu.Lock()
+		if !h.on || h.gen != gen {
+			h.mu.Unlock()
+			return
+		}
+		changed := h.warn != ""
+		h.warn = ""
+		h.mu.Unlock()
+		if changed {
+			h.publish()
+		}
+		return
+	}
 }
 
 func (h *hotspotManager) snapshotLocked() map[string]any {
@@ -214,7 +259,17 @@ func (h *hotspotManager) snapshotLocked() map[string]any {
 		"error":     h.err,
 		"warn":      h.warn,
 		"expiresAt": exp,
+		"webUrl":    h.webUrlLocked(),
 	}
+}
+
+// webUrlLocked 返回手机连上热点后打开「网页接收页」的地址（走热点网关 IP）。
+// 调用方需持有 h.mu；锁顺序固定为先 h.mu 后 ws.mu（webshare 从不反锁 h.mu）。
+func (h *hotspotManager) webUrlLocked() string {
+	if !h.on || h.ip == "" || h.a == nil {
+		return ""
+	}
+	return h.a.webShareURLForIP(h.ip)
 }
 
 func (h *hotspotManager) stop(reason string) error {
@@ -357,12 +412,14 @@ func (a *uiApp) handleHotspotStart(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "POST only", http.StatusMethodNotAllowed)
 		return
 	}
-	st, err := a.hot.start()
+	_, err := a.hot.start()
 	if err != nil {
 		writeAPIError(w, err)
 		return
 	}
-	writeAPIOK(w, map[string]any{"hotspot": st})
+	// start() 返回的快照是在 defer 清除 starting 之前取的；这里重新取一次快照，
+	// 否则前端会一直收到 starting=true，把开关置为禁用而无法关闭热点。
+	writeAPIOK(w, map[string]any{"hotspot": a.hot.snapshot()})
 }
 
 func (a *uiApp) handleHotspotStop(w http.ResponseWriter, r *http.Request) {
@@ -388,6 +445,48 @@ func (a *uiApp) handleHotspotQR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	png, err := qrcode.Encode(payload, qrcode.Medium, 512)
+	if err != nil {
+		http.Error(w, "二维码生成失败", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(png)
+}
+
+// handleHotspotPrepareWeb 确保网页互传已开启，让手机连上热点后扫码即可打开接收页收电脑发来的内容。
+func (a *uiApp) handleHotspotPrepareWeb(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	if !a.webShareEnabled() {
+		if err := a.setWebShareEnabled(true); err != nil {
+			writeAPIError(w, err)
+			return
+		}
+	}
+	if a.hot != nil {
+		a.hot.publish()
+	}
+	writeAPIOK(w, map[string]any{"hotspot": a.hot.snapshot(), "webshare": a.webShareInfo()})
+}
+
+// handleHotspotWebQR 生成「手机连热点后打开网页接收页」的二维码。
+func (a *uiApp) handleHotspotWebQR(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		http.Error(w, "GET only", http.StatusMethodNotAllowed)
+		return
+	}
+	h := a.hot
+	h.mu.Lock()
+	link := h.webUrlLocked()
+	h.mu.Unlock()
+	if link == "" {
+		http.Error(w, "网页接收页尚未就绪", http.StatusNotFound)
+		return
+	}
+	png, err := qrcode.Encode(link, qrcode.Medium, 512)
 	if err != nil {
 		http.Error(w, "二维码生成失败", http.StatusInternalServerError)
 		return

@@ -37,6 +37,10 @@ type pendingSendStore struct {
 // 启动完服务后会交给它的 pendingSendStore，再打开窗口。
 var pendingShellSend []pendingSendItem
 
+// popupShareSend 是 Windows 迷你分享窗专用队列：--send / 发送到 传进来的文件
+// 只给分享浮窗消费，不进入主界面待发送队列，避免主界面轮询抢先取走。
+var popupShareSend pendingSendStore
+
 func (s *pendingSendStore) add(items []pendingSendItem) int {
 	if s == nil || len(items) == 0 {
 		return 0
@@ -185,7 +189,7 @@ func shellSendMain(args []string) int {
 	if st, ok := aliveService(); ok {
 		body, _ := json.Marshal(map[string]any{"paths": raw})
 		client := http.Client{Timeout: 12 * time.Second}
-		resp, err := client.Post(strings.TrimRight(st.URL, "/")+"/api/send/enqueue", "application/json", bytes.NewReader(body))
+		resp, err := client.Post(strings.TrimRight(st.URL, "/")+"/api/send/share-enqueue", "application/json", bytes.NewReader(body))
 		if err != nil {
 			messageBox("无法把文件加入待发送列表："+err.Error(), "光埠快传")
 			return 1
@@ -205,7 +209,7 @@ func shellSendMain(args []string) int {
 			messageBox("无法把文件加入待发送列表："+msg, "光埠快传")
 			return 1
 		}
-		spawnUIWindow(st.URL)
+		spawnSharePopup(st.URL)
 		return 0
 	}
 	items, skipped := resolveShellSendPaths(raw, 3000)
@@ -249,6 +253,52 @@ func (a *uiApp) handleSendEnqueue(w http.ResponseWriter, r *http.Request) {
 
 func (a *uiApp) handlePendingSend(w http.ResponseWriter, r *http.Request) {
 	writeAPIOK(w, map[string]any{"items": a.pendingSend.list()})
+}
+
+// handleShareEnqueue 是迷你分享窗的入队入口（与主界面待发送队列隔离）。
+func (a *uiApp) handleShareEnqueue(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Paths []string `json:"paths"`
+	}
+	if err := readJSON(r, &req); err != nil {
+		writeAPIError(w, err)
+		return
+	}
+	items, skipped := resolveShellSendPaths(req.Paths, 3000)
+	if len(items) == 0 {
+		msg := "没有可发送的文件"
+		if len(skipped) > 0 {
+			msg += "：" + strings.Join(skipped, "、")
+		}
+		writeAPIError(w, errors.New(msg))
+		return
+	}
+	n := popupShareSend.add(items)
+	writeAPIOK(w, map[string]any{"count": len(items), "added": n, "skipped": skipped})
+}
+
+func (a *uiApp) handleSharePending(w http.ResponseWriter, r *http.Request) {
+	writeAPIOK(w, map[string]any{"items": popupShareSend.list()})
+}
+
+func (a *uiApp) handleShareAck(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		IDs []string `json:"ids"`
+	}
+	if err := readJSON(r, &req); err != nil {
+		writeAPIError(w, err)
+		return
+	}
+	popupShareSend.ack(req.IDs)
+	writeAPIOK(w, nil)
 }
 
 func (a *uiApp) handlePendingAck(w http.ResponseWriter, r *http.Request) {

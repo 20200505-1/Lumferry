@@ -191,8 +191,21 @@ Copyright (c) 2026 Lumferry contributors
 | 许可证 | 与本项目一致：GPL-3.0-only |
 | 用途 | 补充读取附近 BLE 广播中的设备名与厂商信息，仅用于品牌识别，不连接外设、不参与分享协议 |
 
+
 ---
 
+## 3.4 小米互联轻量版 mi-hyperconnect-lite（MIT，基于上游源码裁剪重编译的可选组件）
+
+| 字段 | 内容 |
+| --- | --- |
+| 项目 | mi-hyperconnect-lite v2.7.0（基于上游 MIT 源码裁剪重编译为 Windows x64 无界面后台引擎，headless-lite） |
+| 上游地址 | <https://github.com/Aurum807/mi-hyperconnect-lite> |
+| 版权 | Copyright (c) 2026 Aurum807 |
+| 许可证 | MIT（全文见 [`LICENSES/MIT-mi-hyperconnect-lite.txt`](LICENSES/MIT-mi-hyperconnect-lite.txt)，并随内嵌包附带） |
+| 引用方式 | 将基于上游 v2.7.0 源码裁剪重编译的 `mi-hyperconnect.exe`（仅保留无界面 `--daemon` 宿主及协议核心）与 `LICENSE`、`THIRD_PARTY_NOTICES.md` 打包为 `go/assets/mi-hyperconnect-win64.zip`（默认关闭的可选内置插件）；用户启用后按需释放到 `%LOCALAPPDATA%\Lumferry\tools\mi-hyperconnect`，以无界面后台进程运行，通过其本地认证 IPC 把设备发现、扫码登录、文件发送、接收确认与妙享投屏接入光埠快传自己的界面；不打开独立窗口 |
+| 本项目对应文件 | `go/mihc.go`、`go/mihc_bridge.go`、`go/mihc_windows.go`、`go/mihc_other.go`、`go/web/index.html`、`go/about.go` |
+| 修改说明 | 基于上游 v2.7.0 MIT 源码裁剪重编译：移除 `eframe`/`egui` 界面、托盘、原生弹窗、独立窗口、更新器、右键发送与开机自启写入，仅保留 `--daemon`、协议核心、扫码登录、设备发现、MiShare 收发、妙享投屏与手机扩展；新增本地认证 IPC 事件 `ReceiveOffer` 与命令 `RespondReceiveOffer`，把小米设备来文件的接收确认请求交给光埠快传自有弹窗，并始终向宿主转发入站 `TransferUpdated`（接收进度/结果）；上游 60 秒超时与拒绝/接收语义保持不变；发布包内附修改说明。其余集成通过 `UpdateConfig` 把设备名称/接收目录同步给引擎，并强制关闭其托盘、弹窗、右键菜单与自启 |
+| 数据说明 | 小米账号凭据、配置与日志由该组件保存在 `%APPDATA%\aurum807\mi-hyperconnect-lite` / `%LOCALAPPDATA%\aurum807\mi-hyperconnect-lite`，不经过光埠快传；停用插件会停止引擎并删除释放目录，保留本机账号数据 |
 ## 4. 协议与设计参考（未复制代码）
 
 | 名称 | 地址 | 说明 |
@@ -220,6 +233,7 @@ Copyright (c) 2026 Lumferry contributors
 | [`LICENSES/BSD-3-Clause-golang-text.txt`](LICENSES/BSD-3-Clause-golang-text.txt) | `golang.org/x/text` |
 | [`LICENSES/Unlicense-tweetnacl-js.txt`](LICENSES/Unlicense-tweetnacl-js.txt) | TweetNaCl.js v1.0.3 |
 | [`LICENSES/ISC-winres.txt`](LICENSES/ISC-winres.txt) | winres v0.3.1（仅构建期） |
+| [`LICENSES/MIT-mi-hyperconnect-lite.txt`](LICENSES/MIT-mi-hyperconnect-lite.txt) | mi-hyperconnect-lite v2.7.0（内嵌可选组件，原样分发） |
 
 ---
 

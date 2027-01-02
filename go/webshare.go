@@ -104,6 +104,7 @@ type webShare struct {
 	sess    map[string]*wsSess
 	up      map[string]*wsUpload
 	batches map[string]*wsBatch
+	outbox  []*wsOutboxItem // 电脑端主动发给网页设备的文件 / 链接
 }
 
 func newWebShare(a *uiApp) *webShare {
@@ -166,6 +167,22 @@ func (a *uiApp) refreshWebShareLinks() {
 	}
 	links, link := buildWebShareLinks(a.activeLANs(), a.primaryLAN(), ws.port, ws.token)
 	ws.links, ws.url = links, link
+}
+
+// webShareURLForIP 返回经指定本机 IP（例如热点网关 192.168.137.1）访问网页互传的地址；
+// 网页互传未运行或没有 IP 时返回空串。
+func (a *uiApp) webShareURLForIP(ip string) string {
+	ws := a.ws
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	if !ws.on || ws.port == 0 || ws.token == "" {
+		return ""
+	}
+	ip = strings.TrimSpace(ip)
+	if ip == "" {
+		return ws.url
+	}
+	return fmt.Sprintf("http://%s/w/%s/", net.JoinHostPort(ip, strconv.Itoa(ws.port)), ws.token)
 }
 
 func (a *uiApp) webShareEnabled() bool {
@@ -254,7 +271,11 @@ func (a *uiApp) startWebShare() error {
 	ws.sess = map[string]*wsSess{}
 	ws.up = map[string]*wsUpload{}
 	ws.batches = map[string]*wsBatch{}
+	ws.outbox = nil
 	ws.mu.Unlock()
+	if a.hot != nil {
+		a.hot.publish()
+	}
 
 	go func() {
 		err := srv.Serve(ln)
@@ -322,10 +343,17 @@ func (a *uiApp) stopWebShare(markOff bool) {
 	ws.up = map[string]*wsUpload{}
 	batches := ws.batches
 	ws.batches = map[string]*wsBatch{}
+	outbox := ws.outbox
+	ws.outbox = nil
 	if markOff {
 		ws.off = true
 	}
 	ws.mu.Unlock()
+	for _, it := range outbox {
+		if it != nil && it.path != "" {
+			_ = os.Remove(it.path)
+		}
+	}
 	for _, up := range pending {
 		if up.f != nil {
 			_ = up.f.Close()
@@ -348,6 +376,9 @@ func (a *uiApp) stopWebShare(markOff bool) {
 	if markOff {
 		a.persistWebShare(true)
 	}
+	if a.hot != nil {
+		a.hot.publish()
+	}
 	a.publishWebShare()
 }
 
@@ -363,6 +394,12 @@ func (a *uiApp) webShareInfo() map[string]any {
 	ws := a.ws
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
+	outbox := make([]wsOutboxItem, 0, len(ws.outbox))
+	for _, it := range ws.outbox {
+		if it != nil {
+			outbox = append(outbox, it.publicCopy())
+		}
+	}
 	return map[string]any{
 		"enabled":      !ws.off,
 		"running":      ws.on,
@@ -373,6 +410,7 @@ func (a *uiApp) webShareInfo() map[string]any {
 		"lastActivity": ws.lastAct,
 		"uploads":      ws.uploads,
 		"downloads":    ws.downloads,
+		"outbox":       outbox,
 		"e2e":          true, // 网页互传已启用端到端加密（LB-E2E v1）
 	}
 }
@@ -464,7 +502,17 @@ func (a *uiApp) wsRemoteAllowed(r *http.Request) bool {
 	if a.onLocalSegment(ip) {
 		return true
 	}
-	return a.lanForIP(ip) != nil
+	if a.lanForIP(ip) != nil {
+		return true
+	}
+	// 临时专属通道（电脑热点 192.168.137.0/24）：手机扫码连上热点后访问接收页，
+	// 网卡列表热更新可能稍有延迟，这里直接放行该网段。
+	if a.hot != nil && a.hot.active() {
+		if v4 := ip.To4(); v4 != nil && v4[0] == 192 && v4[1] == 168 && v4[2] == 137 {
+			return true
+		}
+	}
+	return false
 }
 
 func writeWSJSON(w http.ResponseWriter, status int, v any) {
@@ -516,6 +564,8 @@ func (a *uiApp) handleWebShare(w http.ResponseWriter, r *http.Request) {
 		a.wsE2EList(w, r)
 	case "api/e2e/dl":
 		a.wsE2EDownload(w, r)
+	case "api/e2e/outbox/dl":
+		a.wsE2EOutboxDownload(w, r)
 	case "api/e2e/ul/init":
 		a.wsE2EUploadInit(w, r)
 	case "api/e2e/ul/chunk":
@@ -790,7 +840,8 @@ func (a *uiApp) wsE2EList(w http.ResponseWriter, r *http.Request) {
 	if files == nil {
 		files = []wsFileEntry{}
 	}
-	wsWriteEnc(w, &sess.key, map[string]any{"name": a.localName(), "files": files})
+	outbox := a.wsOutboxSnapshot()
+	wsWriteEnc(w, &sess.key, map[string]any{"name": a.localName(), "files": files, "outbox": outbox})
 }
 
 // wsE2EDownload 按分片返回加密后的文件内容：响应体 = nonce(24) || secretbox(明文分片)。

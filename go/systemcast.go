@@ -93,6 +93,9 @@ func sysCastStatePath() string {
 // 若短时间内仍没有调试连接则自动弹出连接设置弹窗。
 const sysCastActionQuickConnect = "quick-connect"
 
+// sysCastActionOpenControl 让接收端把「连接手机控制」设置弹窗打开（首页协同胶囊 / 超级终端用）。
+const sysCastActionOpenControl = "open-control"
+
 // sysCastActionPath 返回接收端动作指令文件路径（与 LumferryCast.exe 约定一致）。
 func sysCastActionPath() string {
 	return filepath.Join(filepath.Dir(sysCastStatePath()), "cast_action.txt")

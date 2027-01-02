@@ -1,48 +1,59 @@
 {
-  "version": "0.1.12",
-  "version_code": 1012,
-  "released": "2026-12-27",
+  "version": "0.1.23",
+  "version_code": 1023,
+  "released": "2027-01-02",
   "notes": [
-    "投屏页全面重做：新增系统级投屏（自研 Miracast 无线显示接收端与 DLNA 媒体投屏）和调试投屏（低延迟 / 均衡 / 高清 / 直播 / 自定义画质档位，分辨率、帧率与码率可调，支持设备声音同步、无线调试配对、全屏沉浸、键鼠直输与文件上传）。",
-    "投屏页新增「华为终端 · 超级终端」拖拽协同与 HDC 协同控制：把设备圆圈拖近电脑即可一键协同，连接后可用鼠标点击、长按、滑动、右键返回、滚轮翻页与文字输入；未开启调试授权时仍可正常投屏。",
-    "界面与体验优化：传输请求改为独立全局置顶提醒窗；接收台整合「自动接收」与「临时专属通道 · 热点直连」，重做最近接收空状态；发送台与接收台统一玻璃视觉，窄窗口布局更协调。",
-    "设置 → 关于与更新新增「感谢捐赠」专区：内嵌支付宝与微信收款码、感谢说明、自愿捐赠与防诈骗提示，并补充 GitHub Issues 问题反馈指引。",
-    "提供 0.1.11 / 0.1.10 / 0.1.9 → 0.1.12 增量补丁，仅覆盖原主程序（Lumferry.exe，旧版 LinkBeam.exe 同样兼容）；安装位置、用户设置、保存目录、身份密钥与已收到的文件保持不变。",
+    "双端应用协同与端到端加密：Android / HarmonyOS NEXT 客户端与电脑 App 协同，协议 v3 全程 ECDH P-256 + AES-256-GCM 端到端加密；支持 6 位配对码、设备令牌免配对重连、屏幕共享、鼠标 / 键盘 / 触控、剪贴板双向同步、链接互传与拖拽发送文件。",
+    "附近匿名发现与手机 / 平板直传：每台设备仅在本机随机生成独立 ID 与密钥，通过 Wi-Fi 与蓝牙广播每 10 分钟轮换的匿名标签，不读取硬件标识、不上传服务器；支持手机 / 平板之间直连互传文件、文字与链接，并识别手机、平板、电脑与电视形态。",
+    "设备雷达与互传体验升级：已配对设备圆球点按连接 / 断开，断开后仍保留扫描并可再次点按重连；支持把文件拖到圆球直接发送、在发送台切换已配对设备、多选多台设备同时发送，网页互传与临时专属通道也支持电脑主动发送文件与链接。",
+    "手机端体验焕新：发送 / 接收 / 协同三标签与切换动效、接收前确认卡片、接收中进度 / 速度 / 剩余时间、后台高优先级通知提醒（带忽略 / 接收操作），以及收到文件后直接打开或打开所在位置。",
+    "小米互联融合为内置可选插件：采用基于 MIT 开源源码裁剪重编译的无界面后台引擎（默认关闭，启用后按需释放），小米设备以橙色圆球融入设备雷达，支持点按直传、拖拽投屏与多选发送；文件接收确认与进度展示均使用光埠快传自有界面，不再打开独立软件窗口。",
+    "桌面端细节完善：新增桌面图标添加、监测与修复，右键菜单与「发送到」迷你分享窗，系统分享入口与手机端品牌图标同步更新；Windows 端升至 0.1.23（主程序约 21.3 MB）。",
+    "增量补丁：提供 0.1.12 / 0.1.11 / 0.1.10 / 0.1.9 → 0.1.23 的 LBPATCH1 增量补丁，仅覆盖主程序；更早版本请下载完整包，升级不影响原有配置、保存位置与已收文件。",
     "更新日志不含任何设备名、IP、文件路径或运行环境隐私信息。"
   ],
   "full": {
-    "file": "Lumferry-0.1.12.exe",
-    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.12.exe",
-    "size": 17435136,
-    "sha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6"
+    "file": "Lumferry-0.1.23.exe",
+    "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.23.exe",
+    "size": 22375936,
+    "sha256": "db6dbb2e9df18f4baa5fa38e79d0f65f6899c4cc213a3d74512541df6e817434"
   },
   "patches": [
     {
+      "from": "0.1.12",
+      "file": "Lumferry-0.1.12-to-0.1.23.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.12-to-0.1.23.patch",
+      "size": 8726194,
+      "sha256": "d9c6b50626fc95c8d05a347b7ca9204bb5684a37439636ee275d24116e8eeb5e",
+      "targetSha256": "db6dbb2e9df18f4baa5fa38e79d0f65f6899c4cc213a3d74512541df6e817434",
+      "targetSize": 22375936
+    },
+    {
       "from": "0.1.11",
-      "file": "Lumferry-0.1.11-to-0.1.12.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.11-to-0.1.12.patch",
-      "size": 3736910,
-      "sha256": "683dd02d685a8ef9aeba0a175c94a7ce86337ab31baefab5883fae6eade75efc",
-      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
-      "targetSize": 17435136
+      "file": "Lumferry-0.1.11-to-0.1.23.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.11-to-0.1.23.patch",
+      "size": 9081666,
+      "sha256": "c41fb8513769fa94d3fead4e47bab58834caf37a24ad975f4ab89614a696d81d",
+      "targetSha256": "db6dbb2e9df18f4baa5fa38e79d0f65f6899c4cc213a3d74512541df6e817434",
+      "targetSize": 22375936
     },
     {
       "from": "0.1.10",
-      "file": "Lumferry-0.1.10-to-0.1.12.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.10-to-0.1.12.patch",
-      "size": 3798280,
-      "sha256": "ac1e8a4ceb1693d78a3cca2041ecf5f2e1a73f6544a2711d91a8729593f9d2f7",
-      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
-      "targetSize": 17435136
+      "file": "Lumferry-0.1.10-to-0.1.23.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.10-to-0.1.23.patch",
+      "size": 9104435,
+      "sha256": "f1a1cb16b5ce502a43dfe250095848e4da32d4345dfee4a2ed15e186afaebd45",
+      "targetSha256": "db6dbb2e9df18f4baa5fa38e79d0f65f6899c4cc213a3d74512541df6e817434",
+      "targetSize": 22375936
     },
     {
       "from": "0.1.9",
-      "file": "Lumferry-0.1.9-to-0.1.12.patch",
-      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.12/Lumferry-0.1.9-to-0.1.12.patch",
-      "size": 3801875,
-      "sha256": "e2a9d0a640208f547cacef18f36bef60800b7dc1fbfc5b46316ef8d06e1047b0",
-      "targetSha256": "a0f200d5ee229bacb17be6b991abdd26ca94f4e11a9c8fae1f93356ff993d7b6",
-      "targetSize": 17435136
+      "file": "Lumferry-0.1.9-to-0.1.23.patch",
+      "url": "https://github.com/20200505-1/Lumferry/releases/download/v0.1.23/Lumferry-0.1.9-to-0.1.23.patch",
+      "size": 9108695,
+      "sha256": "9420162b12206f3b4456978ef6dd4bc7dce2f640ef2b9475420c8d5d344fe711",
+      "targetSha256": "db6dbb2e9df18f4baa5fa38e79d0f65f6899c4cc213a3d74512541df6e817434",
+      "targetSize": 22375936
     }
   ]
 }

@@ -41,6 +41,24 @@ func splitAnnexB(b []byte) [][]byte {
 	return out
 }
 
+// extractAnnexBParamSets 从一帧 Annex-B H.264 中抽出 SPS(7)/PPS(8) 参数集并还原为带 4 字节起始码的字节流。
+// 用于关键帧自带参数集（如 MediaCodec 把 SPS/PPS 前置到 IDR）时补存解码配置。
+func extractAnnexBParamSets(b []byte) []byte {
+	var out []byte
+	for _, nal := range splitAnnexB(b) {
+		if len(nal) == 0 {
+			continue
+		}
+		t := nal[0] & 0x1F
+		if t != 7 && t != 8 {
+			continue
+		}
+		out = append(out, 0, 0, 0, 1)
+		out = append(out, nal...)
+	}
+	return out
+}
+
 func findAnnexBStart(b []byte, from int) int {
 	for i := from; i+2 < len(b); i++ {
 		if b[i] != 0 || b[i+1] != 0 {

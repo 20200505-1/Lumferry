@@ -100,6 +100,7 @@ func (a *uiApp) settingsPayload() map[string]any {
 		"shellMenu":          !cfg.ShellMenuOff,
 		"shellMenuActive":    isShellMenuEnabled(),
 		"shellMenuSupported": runtime.GOOS == "windows",
+		"desktopIcon":        desktopIconSnapshot(),
 		"pair":               a.pair.snapshot(),
 		"clip":               a.clip.snapshot(),
 	}
@@ -271,8 +272,8 @@ func (a *uiApp) handleSettings(w http.ResponseWriter, r *http.Request) {
 		if want == "" {
 			// 空 = 自动：所有在线网卡同时启用（主网卡走默认路由那张）
 			cfg.LANAddress = ""
-			all := collectLANs()
-			prim, _ := detectLAN()
+			all := autoLANs()
+			prim := detectLANFrom(all, outboundIPv4())
 			same := len(all) == len(cur)
 			if same {
 				have := map[string]bool{}

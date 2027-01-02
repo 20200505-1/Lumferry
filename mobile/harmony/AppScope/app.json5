@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.lumferry.harmony",
+    "vendor": "lumferry",
+    "versionCode": 1000006,
+    "versionName": "1.0.6",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

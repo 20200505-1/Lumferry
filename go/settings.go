@@ -38,6 +38,12 @@ type appConfig struct {
 	CloseAction string `json:"closeAction,omitempty"`
 	// ShellMenuOff：关闭资源管理器右键「用光埠快传发送」（默认开启，启动时自动登记）。
 	ShellMenuOff bool `json:"shellMenuOff,omitempty"`
+	// DesktopIconOn：桌面图标守护已开启（用户点过「添加桌面图标」）。
+	// 开启后后台每 3 秒检查一次：快捷方式被删除、被改坏或仍指向旧版本 exe 时自动重建。
+	DesktopIconOn bool `json:"desktopIconOn,omitempty"`
+	// MiHCPluginOn：可选内置插件「小米互联」已启用。默认关闭：不释放、不启动协议引擎，也不随系统自启；
+	// 启用后由光埠快传在后台管理无界面引擎，所有操作都在光埠快传内完成，不打开任何独立窗口。
+	MiHCPluginOn bool `json:"mihcPluginOn,omitempty"`
 }
 
 var configMu sync.Mutex
@@ -168,6 +174,22 @@ func saveConfigLocked(cfg appConfig) error {
 	}
 	_ = os.Remove(p)
 	return os.Rename(tmp, p)
+}
+
+// miHCPluginEnabled 返回可选内置插件「小米互联」是否已启用（默认关闭）。
+func miHCPluginEnabled() bool {
+	configMu.Lock()
+	defer configMu.Unlock()
+	return loadConfigLocked().MiHCPluginOn
+}
+
+// setMiHCPluginEnabled 持久化插件启用状态，使其在重开光埠快传后保持。
+func setMiHCPluginEnabled(on bool) error {
+	configMu.Lock()
+	defer configMu.Unlock()
+	cfg := loadConfigLocked()
+	cfg.MiHCPluginOn = on
+	return saveConfigLocked(cfg)
 }
 
 // cleanDeviceName 校验并规整用户输入的设备名：去掉首尾空白与控制字符，限 40 字。
